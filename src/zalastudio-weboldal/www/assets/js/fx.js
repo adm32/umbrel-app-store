@@ -57,7 +57,6 @@
   $$("[data-layer]").forEach(function (el) { L[el.getAttribute("data-layer")] = el; });
   var tilt = $("#heroTilt"), device = $("#heroDevice");
   var hz = $("#hz"), hzPin = $(".hz__pin"), track = $("#hzTrack"), cards = $$(".proj");
-  var marqRows = $$("[data-marq]");
   var manifesto = $("#miert-h"), words = [];
   var steps = $(".steps"), stepsSvg = $("#stepsSvg"), stepsBase = $("#stepsBase"), stepsLine = $("#stepsLine"), stepEls = $$("[data-pstep]");
   var process = $("#folyamat"), foot = $(".foot");
@@ -125,7 +124,7 @@
   }
 
   /* ---------- Measurements (on load, resize and any change of the page height) ---------- */
-  var M = { vw: 0, vh: 0, docH: 0, wide: false, hero: null, hz: null, marq: null, man: null, steps: null, stepTops: [], hearth: null, foot: null, nav: [], stage: null, dark: [] };
+  var M = { vw: 0, vh: 0, docH: 0, wide: false, hero: null, hz: null, man: null, steps: null, stepTops: [], hearth: null, foot: null, nav: [], stage: null, dark: [] };
   var mode = "";
   function box(el) { if (!el) return null; var r = el.getBoundingClientRect(); return { top: r.top + window.scrollY, h: r.height }; }
   function measure() {
@@ -154,8 +153,6 @@
     M.hero = box(hero); if (M.hero) M.hero.pin = pin ? pin.offsetHeight : vh;
     if (L.stage && grid) M.stage = { top: grid.offsetTop + L.stage.offsetTop, h: L.stage.offsetHeight };
     M.hz = box(hz); if (M.hz) { M.hz.dist = dist; M.hz.cx = cards.map(function (c) { return c.offsetLeft + c.offsetWidth / 2; }); }
-    M.marq = box($(".marq"));
-    marqRows.forEach(function (r) { var s = r.firstElementChild; r.__w = s ? s.offsetWidth : 0; });
     M.man = box(manifesto);
     M.steps = box(steps);
     M.stepTops = stepEls.map(function (s) { return box(s).top; });
@@ -195,7 +192,6 @@
 
     if (motion) {
       busy = heroFx(t) || busy;
-      busy = marqFx(f) || busy;
       worksFx();
       manifestoFx(); stepsFx(); hearthFx(); footFx();
       busy = canvases(t) || busy;
@@ -214,10 +210,8 @@
     heroP = p;
     var ip = sceneStart ? 1 - out3(clamp((t - sceneStart) / 1600, 0, 1)) : 1;
     var mx = fine ? ptr.lx : 0, my = fine ? ptr.ly : 0;
-    css(L.glow, "transform", tr(-mx * 14, -p * vh * .08));
     css(L.river, "transform", tr(-mx * 22, -p * vh * .16 + ip * vh * .08));
     css(L.veil, "transform", "translate3d(0," + ((1 - inOut(clamp((p - .62) / .38, 0, 1))) * 104).toFixed(2) + "%,0)");
-    css(L.cue, "opacity", clamp(1 - p * 9, 0, 1).toFixed(3));
 
     var copyO, rx, ry;
     if (M.wide) {
@@ -246,18 +240,31 @@
     if (motion && M.hero && window.scrollY > M.hero.top + 40) window.scrollTo(0, M.hero.top);
   });
 
-  /* ---------- Marquee: runs on its own, faster (and backwards) with the scroll ---------- */
-  var mq = { off: [0, 0], skew: 0 };
-  function marqFx(f) {
-    if (!marqRows.length || !vis(M.marq, 100)) return false;
-    mq.skew += (clamp(-svel * .5, -12, 12) - mq.skew) * (1 - Math.pow(.85, f));
-    marqRows.forEach(function (r, i) {
-      var dir = parseFloat(r.getAttribute("data-marq")) || 1, w = r.__w || 1;
-      mq.off[i] = (mq.off[i] + (1.1 + svel * .55) * dir * f) % w;
-      var x = mq.off[i]; if (x > 0) x -= w;
-      css(r, "transform", "translate3d(" + x.toFixed(1) + "px,0,0) skewX(" + mq.skew.toFixed(2) + "deg)");
+  /* ---------- Who for: the row on the reading line (or under the mouse) comes forward ---------- */
+  var kinRows = $$(".kin__row"), kinHover = null, kinLine = null;
+  function kinSet(row) { kinRows.forEach(function (r) { r.classList.toggle("is-on", r === row); }); }
+  if (kinRows.length) {
+    kinSet(kinRows[0]);
+    if ("IntersectionObserver" in window) {
+      var kinIn = [];
+      var kio = new IntersectionObserver(function (es) {
+        es.forEach(function (e) {
+          var i = kinIn.indexOf(e.target);
+          if (e.isIntersecting && i < 0) kinIn.push(e.target); else if (!e.isIntersecting && i > -1) kinIn.splice(i, 1);
+        });
+        // two rows on the line: the one closer to the middle of the screen wins
+        var mid = window.innerHeight / 2, best = Infinity;
+        kinIn.forEach(function (r) { var b = r.getBoundingClientRect(), d = Math.abs(b.top + b.height / 2 - mid); if (d < best) { best = d; kinLine = r; } });
+        if (!kinHover && kinLine) kinSet(kinLine);
+      }, { rootMargin: "-47% 0px -47% 0px" });
+      kinRows.forEach(function (r) { kio.observe(r); });
+    }
+    kinRows.forEach(function (r) {
+      r.addEventListener("pointerenter", function (e) { if (e.pointerType === "mouse") { kinHover = r; kinSet(r); } });
+      r.addEventListener("focus", function () { kinSet(r); });
     });
-    return true;
+    var kinList = $("#kinList");
+    if (kinList) kinList.addEventListener("pointerleave", function () { kinHover = null; if (kinLine) kinSet(kinLine); });
   }
 
   /* ---------- Work: sideways gallery (desktop) or a stack of cards (phone) ---------- */
@@ -405,7 +412,7 @@
       if (M.hero && window.scrollY < M.hero.top + M.hero.h) kick();
     }, { passive: true });
 
-    $$("[data-tilt], .plan").forEach(function (el) {
+    $$("[data-tilt], .plan--featured").forEach(function (el) {
       var amp = el.classList.contains("plan") ? 4 : 8;
       el.addEventListener("pointermove", function (e) {
         if (e.pointerType !== "mouse") return;

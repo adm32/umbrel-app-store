@@ -179,12 +179,12 @@
   /* ---------- Hero demo phone + interactive industry switcher ---------- */
   var heroScreen = $("#heroScreen");
   var DEMOS = [
-    { type: "etterem", style: "meleg", features: ["rendeles", "galeria"], word: "az éttermednek.", tint: "rgba(240,139,83,.26)" },
-    { type: "szepseg", style: "lagy", features: ["arlista", "foglalas", "galeria"], word: "a szalonodnak.", tint: "rgba(208,118,154,.24)" },
-    { type: "szaki", style: "friss", features: ["arlista", "ajanlat", "galeria"], word: "a cégednek.", tint: "rgba(92,150,248,.22)" },
-    { type: "szallas", style: "termeszetes", features: ["foglalas", "galeria", "nyelv"], word: "a szállásodnak.", tint: "rgba(122,174,116,.24)" },
-    { type: "bolt", style: "termeszetes", features: ["arlista", "galeria", "kozosseg"], word: "a boltodnak.", tint: "rgba(164,186,112,.22)" },
-    { type: "egyeb", style: "elegans", features: ["arlista", "ajanlat"], word: "az irodádnak.", tint: "rgba(214,174,104,.24)" }
+    { type: "etterem", style: "meleg", features: ["rendeles", "galeria"], word: "az éttermednek", tint: "rgba(240,139,83,.26)" },
+    { type: "szepseg", style: "lagy", features: ["arlista", "foglalas", "galeria"], word: "a szalonodnak", tint: "rgba(208,118,154,.24)" },
+    { type: "szaki", style: "friss", features: ["arlista", "ajanlat", "galeria"], word: "a cégednek", tint: "rgba(92,150,248,.22)" },
+    { type: "szallas", style: "termeszetes", features: ["foglalas", "galeria", "nyelv"], word: "a szállásodnak", tint: "rgba(122,174,116,.24)" },
+    { type: "bolt", style: "termeszetes", features: ["arlista", "galeria", "kozosseg"], word: "a boltodnak", tint: "rgba(164,186,112,.22)" },
+    { type: "egyeb", style: "elegans", features: ["arlista", "ajanlat"], word: "az irodádnak", tint: "rgba(214,174,104,.24)" }
   ];
   var heroWord = $("#heroWord");
   var heroTry = $("#heroTry");
@@ -640,7 +640,7 @@
         track("cfg_sent", { plan: data.csomag });
         store.del(DRAFT);
         var first = nev.split(/\s+/).pop();
-        $("#doneTitle").innerHTML = "Köszönjük, " + esc(first) + '! <span class="serif">Megkaptuk.</span>';
+        $("#doneTitle").innerHTML = "Köszönjük, " + esc(first) + '! <span class="serif">Megkaptuk</span>';
         setStep(STEPS.length - 1, 1);
         haptic();
       })

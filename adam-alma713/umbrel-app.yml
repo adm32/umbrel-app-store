@@ -1,0 +1,34 @@
+manifestVersion: 1
+id: adam-alma713
+category: social
+name: Apartman Alma 713
+version: "1.0.0"
+tagline: Az Apartman Alma 713 weboldala, Zalakaros
+icon: https://raw.githubusercontent.com/adm32/umbrel-app-store/main/adam-alma713/icon.svg
+description: >-
+  Website of Apartman Alma 713 (Zalakaros, Alma u. 3., next to the Karos Spa): the
+  apartment, gallery, prices, a booking calendar with a live price calculator, the
+  surroundings and contact. Hungarian, German and English, no cookies, fonts served
+  locally. A small Go program, the site is compiled into it.
+
+
+  Demo version: the booking request is not sent anywhere yet (the booking app comes
+  later), and the page asks search engines not to index it.
+
+
+  To publish it, point a Cloudflare Tunnel public hostname (for example
+  apartman-alma-713.admcore.hu) at Tükör, port 14800.
+developer: Adam
+website: https://zalastudio.hu
+dependencies: []
+repo: https://github.com/adm32/umbrel-app-store
+support: https://github.com/adm32/umbrel-app-store/issues
+port: 4800
+gallery: []
+path: ""
+defaultUsername: ""
+defaultPassword: ""
+submitter: Adam
+submission: https://github.com/adm32/umbrel-app-store
+releaseNotes: >-
+  1.0.0 – első, bemutató változat: apartman, galéria, árak, foglalási naptár árkalkulátorral, környék, kapcsolat; magyarul, németül és angolul.

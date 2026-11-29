@@ -9,6 +9,7 @@ adam-admcore/              Zala Studio website (zalastudio.hu)              ← 
 adam-core-iranyitopult/    Zala Studio Irányítópult (leads, payments, tax)  ← built from src/zalastudio-iranyitopult
 adam-csaszko/              Csaszko Barbershop website                       ← built from src/csaszko-weboldal
 adam-csaszko-foglalasok/   Csaszko Foglalások (bookings back office + API)  ← built from src/csaszko-foglalasok
+adam-alma713/              Apartman Alma 713 website (Zalakaros, demo)      ← built from src/alma713-weboldal
 adam-tukor/                Tükör (standby server, failover)                 ← built from src/tukor
 adam-szikra/               Szikra (érettségi study app, profiles)           ← built from src/szikra
 adam-router/               Router (opens the home router's admin page; nginx, no own code)
@@ -89,6 +90,22 @@ reinstalling the apps.
 ### Csaszko Barbershop – `src/csaszko-weboldal` → `adam-csaszko` (port 4770)
 
 `main.go` serves the one-page site from `www/` (`index.html`, `app.js`, `styles.css`) and passes `/api/` through to Csaszko Foglalások (`BOOKING_API`).
+
+### Apartman Alma 713 – `src/alma713-weboldal` → `adam-alma713` (port 4800)
+
+Holiday apartment in Zalakaros (Rendelés & Foglalás package, HU/DE/EN). Demo for now: the booking
+request goes nowhere and the page has `noindex`. The booking app comes later; then `main.go` passes
+`/api/` through to it like the Csaszko website does.
+
+| File | What it does |
+|---|---|
+| `main.go` | Serves `www/` compiled into the program: gzip, ETag, `?v=<hash>` cache busting for every .css/.js |
+| `www/index.html` | The one-page site. Hungarian text lives here; every translated element has `data-i="key"` |
+| `www/assets/js/lang.js` | German and English texts for the `data-i` keys, plus the texts the program writes (`js`) |
+| `www/assets/js/app.js` | Language switch, scroll effects, thermal-water canvas, gallery lightbox, booking calendar, price calculator (`RATE`, `GARAGE`, `DEMO_BUSY`), form |
+| `www/assets/css/site.css` | All styles: tokens at the top, then sections in page order, tablet and phone at the end |
+| `www/assets/img/foto/` | Photos `01-terasz.jpg` … `08-zalakaros.jpg`. Replace a file with the same name to swap a photo |
+| `www/assets/fonts/` | Lora (headings) and Inter (text), subset to Hungarian + German characters |
 
 ### Csaszko Foglalások – `src/csaszko-foglalasok` → `adam-csaszko-foglalasok` (ports 4771, 4773)
 

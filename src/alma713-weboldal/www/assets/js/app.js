@@ -1,4 +1,4 @@
-/* Apartman Alma 713 – nyelvváltás, effektek, galéria, foglalási naptár és árkalkulátor. */
+/* Apartman Alma 713 – nyelvváltás, mozgás, galéria, foglalási naptár és árkalkulátor. */
 (function () {
   "use strict";
   var $ = function (s, r) { return (r || document).querySelector(s); };
@@ -81,17 +81,23 @@
   });
   nav.addEventListener("click", function (e) { if (e.target.closest("a")) { nav.classList.remove("is-open"); menuBtn.setAttribute("aria-expanded", "false"); } });
 
-  /* ---------- Görgetés: fejléc, parallax, foglalás gomb ---------- */
-  var par = $("[data-par] img"), heroEl = $(".hero"), bookbar = $("#bookbar"), bookSec = $("#foglalas");
+  /* ---------- Görgetés: fejléc, lassú parallax a fotókon, foglalás gomb ---------- */
+  var pars = $$("img[data-par]"), heroEl = $(".hero"), bookbar = $("#bookbar"), bookSec = $("#foglalas");
   var bookVisible = false, ticking = false;
   function onScroll() {
     ticking = false;
-    var y = window.scrollY;
+    var y = window.scrollY, vh = window.innerHeight;
     top.classList.toggle("is-scrolled", y > 8);
-    if (par && !calm && y < window.innerHeight * 1.2) par.style.transform = "translate3d(0," + (-y * 0.06).toFixed(1) + "px,0)";
+    if (!calm) pars.forEach(function (im) {
+      var box = im.parentElement.getBoundingClientRect();
+      if (box.bottom < -50 || box.top > vh + 50) return;
+      var extra = im.offsetHeight - box.height, k = (vh - box.top) / (vh + box.height);
+      im.style.transform = "translate3d(0," + (-Math.max(0, Math.min(1, k)) * extra).toFixed(1) + "px,0)";
+    });
     bookbar.classList.toggle("is-on", y > heroEl.offsetTop + heroEl.offsetHeight * 0.6 && !bookVisible);
   }
   window.addEventListener("scroll", function () { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } }, { passive: true });
+  window.addEventListener("resize", onScroll);
   if ("IntersectionObserver" in window) {
     new IntersectionObserver(function (es) { bookVisible = es[0].isIntersecting; onScroll(); }, { threshold: 0.05 }).observe(bookSec);
   }
@@ -107,62 +113,19 @@
     var io = new IntersectionObserver(function (es) {
       es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add("is-in"); io.unobserve(e.target); } });
     }, { rootMargin: "0px 0px -8% 0px", threshold: 0.12 });
-    $$(".reveal, .map").forEach(function (el) { io.observe(el); });
+    $$(".reveal").forEach(function (el) { io.observe(el); });
   } else {
-    $$(".reveal, .map").forEach(function (el) { el.classList.add("is-in"); });
+    $$(".reveal").forEach(function (el) { el.classList.add("is-in"); });
   }
-
-  /* ---------- Termálvíz: hullámzó víz a sötét sávban ---------- */
-  (function water() {
-    var c = $("#water"); if (!c || !c.getContext) return;
-    var ctx = c.getContext("2d"), w = 0, h = 0, dpr = Math.min(window.devicePixelRatio || 1, 1.5), on = false, raf = 0;
-    var bubbles = [];
-    for (var i = 0; i < 26; i++) bubbles.push({ x: Math.random(), y: Math.random(), s: 0.012 + Math.random() * 0.03, r: 1.5 + Math.random() * 3.5, p: Math.random() * 6 });
-    function size() { w = c.width = Math.round(c.clientWidth * dpr); h = c.height = Math.round(c.clientHeight * dpr); }
-    function draw(t) {
-      ctx.clearRect(0, 0, w, h);
-      for (var g = 0; g < 3; g++) {
-        var gx = w * (0.18 + 0.32 * g) + Math.sin(t * 0.00021 + g * 2.1) * w * 0.08;
-        var gy = h * 0.55 + Math.cos(t * 0.00027 + g * 1.3) * h * 0.22, r = Math.max(w, h) * 0.42;
-        var gr = ctx.createRadialGradient(gx, gy, 0, gx, gy, r);
-        gr.addColorStop(0, g === 1 ? "rgba(201,154,91,.16)" : "rgba(37,96,224,.32)");
-        gr.addColorStop(1, "rgba(13,26,49,0)");
-        ctx.fillStyle = gr; ctx.fillRect(0, 0, w, h);
-      }
-      ctx.lineWidth = 1.2 * dpr;
-      for (var j = 0; j < 12; j++) {
-        var y0 = h * (0.1 + j * 0.075);
-        ctx.strokeStyle = "rgba(141,178,255," + (0.05 + 0.035 * (j % 3)) + ")";
-        ctx.beginPath();
-        for (var x = -10; x <= w + 12; x += 12 * dpr) {
-          var y = y0 + Math.sin(x * 0.005 / dpr + t * 0.0006 + j) * 11 * dpr + Math.sin(x * 0.013 / dpr - t * 0.0009 + j * 1.7) * 4 * dpr;
-          if (x < 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
-        }
-        ctx.stroke();
-      }
-      ctx.strokeStyle = "rgba(255,255,255,.16)";
-      bubbles.forEach(function (b) {
-        var by = ((b.y - t * b.s * 0.001) % 1 + 1) % 1;
-        ctx.beginPath();
-        ctx.arc(b.x * w + Math.sin(t * 0.001 + b.p) * 6 * dpr, by * (h + 20 * dpr) - 10 * dpr, b.r * dpr, 0, 7);
-        ctx.stroke();
-      });
-    }
-    function loop(t) { draw(t); if (on) raf = requestAnimationFrame(loop); }
-    size(); draw(8000);
-    window.addEventListener("resize", function () { size(); draw(performance.now()); });
-    if (calm || !("IntersectionObserver" in window)) return;
-    new IntersectionObserver(function (es) {
-      on = es[0].isIntersecting; cancelAnimationFrame(raf); if (on) raf = requestAnimationFrame(loop);
-    }).observe(c);
-  })();
 
   /* ---------- Galéria nagyítva ---------- */
   var shots = $$("#galGrid .ph"), lb = $("#lb"), lbImg = $("#lbImg"), lbCap = $("#lbCap"), cur = 0, lastFocus = null;
   function showShot(n) {
     cur = (n + shots.length) % shots.length;
     var im = $("img", shots[cur]);
-    lbImg.src = im.currentSrc || im.src; lbImg.alt = im.alt; lbCap.textContent = im.alt;
+    lbImg.style.animation = "none"; void lbImg.offsetWidth; lbImg.style.animation = "";
+    lbImg.src = im.getAttribute("data-big") || im.src; lbImg.alt = im.alt; lbCap.textContent = im.alt;
+    var nx = $("img", shots[(cur + 1) % shots.length]); if (nx) (new Image()).src = nx.getAttribute("data-big") || nx.src;
   }
   function openLb(n) { lastFocus = document.activeElement; showShot(n); lb.hidden = false; document.body.style.overflow = "hidden"; $("#lbX").focus(); }
   function closeLb() { lb.hidden = true; document.body.style.overflow = ""; if (lastFocus) lastFocus.focus(); }

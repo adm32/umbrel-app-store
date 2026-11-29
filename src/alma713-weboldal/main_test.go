@@ -3,6 +3,7 @@ package main
 import (
 	"net/http"
 	"net/http/httptest"
+	"regexp"
 	"strings"
 	"testing"
 )
@@ -39,8 +40,15 @@ func TestSite(t *testing.T) {
 	if g := get(t, "/nincs-ilyen"); g.Code != http.StatusFound {
 		t.Errorf("unknown path: %d", g.Code)
 	}
-	// every file the page refers to must exist
-	for _, ref := range []string{"assets/img/logo.svg", "assets/img/foto/01-terasz.jpg", "assets/fonts/lora.woff", "favicon.svg"} {
+	// every file the page and the stylesheet refer to must exist (src, srcset, data-big, url())
+	refs := regexp.MustCompile(`(?:assets/[\w./-]+|favicon\.svg)`).FindAllString(body, -1)
+	for _, u := range regexp.MustCompile(`url\("\.\./([\w./-]+)"\)`).FindAllStringSubmatch(string(files["/assets/css/site.css"].body), -1) {
+		refs = append(refs, "assets/"+u[1])
+	}
+	if len(refs) < 20 {
+		t.Errorf("only %d asset references found", len(refs))
+	}
+	for _, ref := range refs {
 		if files["/"+ref] == nil {
 			t.Errorf("missing %s", ref)
 		}

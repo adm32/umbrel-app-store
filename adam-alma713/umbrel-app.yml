@@ -2,7 +2,7 @@ manifestVersion: 1
 id: adam-alma713
 category: social
 name: Apartman Alma 713
-version: "1.0.0"
+version: "1.1.0"
 tagline: Az Apartman Alma 713 weboldala, Zalakaros
 icon: https://raw.githubusercontent.com/adm32/umbrel-app-store/main/adam-alma713/icon.svg
 description: >-
@@ -31,4 +31,7 @@ defaultPassword: ""
 submitter: Adam
 submission: https://github.com/adm32/umbrel-app-store
 releaseNotes: >-
+  1.1.0 – elegánsabb, letisztult megjelenés vékonyabb betűkkel, a tulajdonos valódi fotóival és magázó szöveggel.
+
+
   1.0.0 – első, bemutató változat: apartman, galéria, árak, foglalási naptár árkalkulátorral, környék, kapcsolat; magyarul, németül és angolul.

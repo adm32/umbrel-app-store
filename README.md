@@ -100,12 +100,12 @@ request goes nowhere and the page has `noindex`. The booking app comes later; th
 | File | What it does |
 |---|---|
 | `main.go` | Serves `www/` compiled into the program: gzip, ETag, `?v=<hash>` cache busting for every .css/.js |
-| `www/index.html` | The one-page site. Hungarian text lives here; every translated element has `data-i="key"` |
-| `www/assets/js/lang.js` | German and English texts for the `data-i` keys, plus the texts the program writes (`js`) |
-| `www/assets/js/app.js` | Language switch, scroll effects, thermal-water canvas, gallery lightbox, booking calendar, price calculator (`RATE`, `GARAGE`, `DEMO_BUSY`), form |
-| `www/assets/css/site.css` | All styles: tokens at the top, then sections in page order, tablet and phone at the end |
-| `www/assets/img/foto/` | Photos `01-terasz.jpg` … `08-zalakaros.jpg`. Replace a file with the same name to swap a photo |
-| `www/assets/fonts/` | Lora (headings) and Inter (text), subset to Hungarian + German characters |
+| `www/index.html` | The one-page site. Hungarian text lives here (formal register, magázás); every translated element has `data-i="key"` |
+| `www/assets/js/lang.js` | German (Sie) and English texts for the `data-i` keys, plus the texts the program writes (`js`) |
+| `www/assets/js/app.js` | Language switch, header and slow photo parallax (`img[data-par]`), reveals, gallery lightbox, booking calendar, price calculator (`RATE`, `GARAGE`, `DEMO_BUSY`), form |
+| `www/assets/css/site.css` | All styles: tokens at the top (ivory, forest, brass), then sections in page order, tablet and phone at the end. Quiet luxury look: no pills, eyebrows, italics, gradients or boxed cards |
+| `www/assets/img/foto/` | The owner's photos, each as `-800.webp` and `-1600.webp` (`01-nappali` … `08-erkely`). Not used on purpose: the lift photo (shows the Wi-Fi password) and the garage photo (licence plates) |
+| `www/assets/fonts/` | Cardo 400 (headings) and Inter 300/400/500 (text), WOFF, subset to Hungarian + German characters |
 
 ### Csaszko Foglalások – `src/csaszko-foglalasok` → `adam-csaszko-foglalasok` (ports 4771, 4773)
 

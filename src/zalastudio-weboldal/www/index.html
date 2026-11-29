@@ -23,13 +23,13 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="site.webmanifest">
 <link rel="preload" href="assets/fonts/schibsted-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/css/site.css?v=45">
-<link rel="stylesheet" href="assets/css/home.css?v=45">
-<script src="assets/js/boot.js?v=45"></script>
-<script src="assets/js/preview.js?v=45" defer></script>
-<script src="assets/js/site.js?v=45" defer></script>
-<script src="/assets/js/consent.js?v=45" defer></script>
-<script src="assets/js/fx.js?v=45" defer></script>
+<link rel="stylesheet" href="assets/css/site.css?v=46">
+<link rel="stylesheet" href="assets/css/home.css?v=46">
+<script src="assets/js/boot.js?v=46"></script>
+<script src="assets/js/preview.js?v=46" defer></script>
+<script src="assets/js/site.js?v=46" defer></script>
+<script src="/assets/js/consent.js?v=46" defer></script>
+<script src="assets/js/fx.js?v=46" defer></script>
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -106,23 +106,25 @@
   <section class="hero dk" id="top" data-scroll="hero">
     <div class="hero__pin">
       <div class="hero__scene" aria-hidden="true">
+        <span class="hero__glow" data-layer="glow"></span>
         <canvas class="river" id="river" data-layer="river"></canvas>
         <span class="hero__veil" data-layer="veil"></span>
       </div>
 
       <div class="wrap hero__grid">
         <div class="hero__copy" data-layer="copy">
-          <h1 class="enter" style="--i:0">
-            <span class="sr">Weboldal a vállalkozásodnak</span>
+          <p class="kicker hero__eyebrow enter" style="--i:0">Weboldalak vállalkozásoknak</p>
+          <h1 class="enter" style="--i:1">
+            <span class="sr">Weboldal a vállalkozásodnak.</span>
             <span aria-hidden="true">
               <span class="hero__line">Weboldal</span>
-              <span class="rot" id="heroWord"><span class="serif">az éttermednek</span></span>
+              <span class="rot" id="heroWord"><span class="serif">az éttermednek.</span></span>
             </span>
           </h1>
-          <p class="hero__lead enter" style="--i:1">
+          <p class="hero__lead enter" style="--i:2">
             <b>Előbb látod, utána fizetsz.</b> Ingyen elkészítjük a bemutatót — ha tetszik, pár nap alatt élesítjük.
           </p>
-          <div class="hero__cta enter" style="--i:2">
+          <div class="hero__cta enter" style="--i:3">
             <a class="btn btn--primary btn--lg" href="#tervezes" data-planner data-src="hero">
               <span>Ingyenes bemutatót kérek</span>
               <svg><use href="#i-arrow"/></svg>
@@ -132,6 +134,7 @@
         </div>
 
         <figure class="stage" data-layer="stage" aria-label="Élő példa: így nézhet ki egy weboldal telefonon (kitalált adatokkal)">
+          <div class="stage__halo" aria-hidden="true"></div>
           <div class="stage__pills" id="heroSwitch" role="tablist" aria-label="Példa vállalkozások">
             <span class="stage__thumb" id="heroThumb" aria-hidden="true"></span>
             <button type="button" role="tab" aria-selected="true" class="is-on" data-demo="0">Étterem</button>
@@ -148,13 +151,14 @@
               </div>
             </div>
           </div>
-          <a class="stage__try" id="heroTry" href="#tervezes" data-planner data-src="telefon">
+          <a class="btn btn--glass btn--sm stage__try" id="heroTry" href="#tervezes" data-planner data-src="telefon">
             <span>Próbáld ki a saját neveddel</span>
             <svg><use href="#i-arrow"/></svg>
           </a>
         </figure>
       </div>
 
+      <a class="hero__cue" href="#munkaink" aria-label="Tovább a munkáinkhoz" data-layer="cue"><span></span></a>
     </div>
   </section>
 
@@ -192,7 +196,8 @@
   <section class="sec works" id="munkaink" aria-labelledby="munkaink-h">
     <div class="wrap">
       <header class="sec__head rv">
-        <h2 id="munkaink-h">Étterem, szalon, borbély <span class="muted">– mind élőben</span></h2>
+        <p class="kicker">01 — Munkáink</p>
+        <h2 id="munkaink-h">Étterem, szalon, borbély. <span class="muted">Mind élőben.</span></h2>
         <p class="sec__sub">Valódi vállalkozások működő oldalai. Koppints rá, és nézd meg.</p>
       </header>
     </div>
@@ -201,44 +206,49 @@
       <div class="hz__pin">
         <div class="hz__track" id="hzTrack">
           <a class="proj proj--vv" href="https://vadviragetterem.com" target="_blank" rel="noopener">
+            <span class="proj__glow" aria-hidden="true"></span>
             <span class="proj__phones" aria-hidden="true">
               <span class="ph ph--a"><img src="assets/img/vadvirag-top.webp" width="560" height="1212" loading="lazy" decoding="async" alt=""></span>
               <span class="ph ph--b"><img src="assets/img/vadvirag-etlap.webp" width="560" height="1212" loading="lazy" decoding="async" alt=""></span>
             </span>
             <span class="proj__txt">
-              <span class="proj__no">Étterem, Zalaudvarnok</span>
+              <span class="proj__no">01 / 03 · Étterem</span>
               <span class="proj__name">Vadvirág Étterem</span>
               <span class="proj__desc">Étlap három nyelven és online rendelés, közvetlenül a konyhára.</span>
               <span class="link">vadviragetterem.com <svg><use href="#i-ext"/></svg></span>
             </span>
           </a>
           <a class="proj proj--es" href="https://esszenciakozmetika.hu" target="_blank" rel="noopener">
+            <span class="proj__glow" aria-hidden="true"></span>
             <span class="proj__phones" aria-hidden="true">
               <span class="ph ph--a"><img src="assets/img/esszencia-top.webp" width="560" height="1212" loading="lazy" decoding="async" alt=""></span>
               <span class="ph ph--b"><img src="assets/img/esszencia-kezelesek.webp" width="560" height="1212" loading="lazy" decoding="async" alt=""></span>
             </span>
             <span class="proj__txt">
-              <span class="proj__no">Szépségszalon, Sénye</span>
+              <span class="proj__no">02 / 03 · Szépségszalon</span>
               <span class="proj__name">Esszencia Szépségműhely</span>
               <span class="proj__desc">Szalonoldal négy nyelven, kezeléslistával és online időpontkéréssel.</span>
               <span class="link">esszenciakozmetika.hu <svg><use href="#i-ext"/></svg></span>
             </span>
           </a>
           <a class="proj proj--cs" href="https://csaszkobarbershop.hu" target="_blank" rel="noopener">
+            <span class="proj__glow" aria-hidden="true"></span>
             <span class="proj__phones" aria-hidden="true">
               <span class="ph ph--a"><img src="assets/img/csaszko-top.webp" width="560" height="1212" loading="lazy" decoding="async" alt=""></span>
               <span class="ph ph--b"><img src="assets/img/csaszko-foglalas.webp" width="560" height="1212" loading="lazy" decoding="async" alt=""></span>
             </span>
             <span class="proj__txt">
-              <span class="proj__no">Borbély, Zalaszentgrót</span>
+              <span class="proj__no">03 / 03 · Borbély</span>
               <span class="proj__name">Csaszko Barbershop</span>
               <span class="proj__desc">Online foglalás valódi szabad időpontokkal és saját kezelővel.</span>
               <span class="link">csaszkobarbershop.hu <svg><use href="#i-ext"/></svg></span>
             </span>
           </a>
           <div class="proj proj--next">
+            <span class="proj__glow" aria-hidden="true"></span>
             <span class="proj__txt">
-              <span class="proj__name">A következő lehet a tiéd</span>
+              <span class="proj__no">04 / ?</span>
+              <span class="proj__name">A következő lehet a tiéd.</span>
               <span class="proj__desc">Két perc, néhány koppintás, és pár napon belül megnézheted a saját bemutatódat.</span>
               <a class="btn btn--primary btn--lg" href="#tervezes" data-planner data-src="munkak"><span>Ingyenes bemutató</span><svg><use href="#i-arrow"/></svg></a>
             </span>
@@ -252,12 +262,14 @@
   <!-- ============ WHY: word-by-word manifesto + 3D bento (fx.js: manifesto, tilt) ============ -->
   <section class="sec craft" id="miert" aria-labelledby="miert-h">
     <div class="wrap">
-      <h2 class="manifesto" id="miert-h" data-scrub-words>Domain, tárhely, mentés, frissítés: nem kell intézned, mi visszük</h2>
+      <p class="kicker rv">02 — Miért mi</p>
+      <h2 class="manifesto" id="miert-h" data-scrub-words>Domain, tárhely, mentés, frissítés. Nem kell intézned — mi visszük.</h2>
 
       <ul class="bento">
         <li class="tile tile--big dk rv" data-tilt>
+          <span class="tile__spot" aria-hidden="true"></span>
           <div class="tile__txt">
-            <h3>Telefonra tervezve</h3>
+            <h3>Telefonra tervezve.</h3>
             <p>A vendég egy koppintással hív, útvonalat kér vagy rendel. Nem kell nagyítania, nem kell keresgélnie.</p>
           </div>
           <div class="vv" role="img" aria-label="A Vadvirág Étterem oldala telefonon: nyitvatartás, Rendelés online és hívás gomb.">
@@ -268,16 +280,22 @@
             <span class="vv__tap" aria-hidden="true"></span>
           </div>
         </li>
-        <li class="tile rv" style="--d:1">
-          <h3>Gyors és biztonságos</h3>
+        <li class="tile rv" style="--d:1" data-tilt>
+          <span class="tile__spot" aria-hidden="true"></span>
+          <span class="tile__ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h9l-1 8 10-12h-9z"/></svg></span>
+          <h3>Gyors <em>és biztonságos</em></h3>
           <p>Pillanatok alatt betölt, titkosított kapcsolaton.</p>
         </li>
-        <li class="tile rv" style="--d:2">
-          <h3>Mindent mi intézünk</h3>
+        <li class="tile rv" style="--d:2" data-tilt>
+          <span class="tile__spot" aria-hidden="true"></span>
+          <span class="tile__ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></span>
+          <h3>Mindent <em>mi intézünk</em></h3>
           <p>Szólsz üzenetben, mi pedig átírjuk helyetted.</p>
         </li>
-        <li class="tile rv" style="--d:3">
-          <h3>Saját .hu domain</h3>
+        <li class="tile rv" style="--d:3" data-tilt>
+          <span class="tile__spot" aria-hidden="true"></span>
+          <span class="tile__ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg></span>
+          <h3>Saját <em>.hu domain</em></h3>
           <p>Minden csomagban benne van, külön díj nélkül.</p>
         </li>
       </ul>
@@ -288,28 +306,29 @@
   <section class="sec process dk" id="folyamat" aria-labelledby="folyamat-h" data-scroll="process">
     <div class="wrap">
       <header class="sec__head rv">
-        <h2 id="folyamat-h">Három lépés, <span class="muted">ebből kettő ingyenes</span></h2>
+        <p class="kicker">03 — Folyamat</p>
+        <h2 id="folyamat-h">Három lépés. <span class="muted">Kettő ingyenes.</span></h2>
       </header>
 
       <div class="steps">
         <svg class="steps__river" id="stepsSvg" viewBox="0 0 100 1000" preserveAspectRatio="none" aria-hidden="true"><path class="steps__base" id="stepsBase" d="M50 6 C 50 130, 86 130, 86 250 S 14 370, 14 500 S 86 630, 86 750 S 50 870, 50 994"/><path class="steps__line" id="stepsLine" d=""/></svg>
         <ol class="how">
           <li class="step" data-pstep="0">
-            <span class="step__no" aria-hidden="true">1</span>
+            <span class="step__no" aria-hidden="true">01</span>
             <div class="step__card">
-              <h3>Megtervezed <span class="how__free">ingyenes</span></h3>
+              <h3>Megtervezed <span class="how__free">Ingyenes</span></h3>
               <p>Két perc, néhány koppintás.</p>
             </div>
           </li>
           <li class="step" data-pstep="1">
-            <span class="step__no" aria-hidden="true">2</span>
+            <span class="step__no" aria-hidden="true">02</span>
             <div class="step__card">
-              <h3>Megkapod a bemutatót <span class="how__free">ingyenes</span></h3>
+              <h3>Megkapod a bemutatót <span class="how__free">Ingyenes</span></h3>
               <p>Pár nap, és megnézed a telefonodon.</p>
             </div>
           </li>
           <li class="step" data-pstep="2">
-            <span class="step__no" aria-hidden="true">3</span>
+            <span class="step__no" aria-hidden="true">03</span>
             <div class="step__card">
               <h3>Ha tetszik, élesítjük</h3>
               <p>Innentől minden módosítást mi intézünk.</p>
@@ -329,7 +348,8 @@
   <section class="sec pricing" id="arak" aria-labelledby="arak-h">
     <div class="wrap">
       <header class="sec__head sec__head--center rv">
-        <h2 id="arak-h">Havonta <span class="nowrap">3&nbsp;490 Ft-tól,</span> <span class="muted">minden benne</span></h2>
+        <p class="kicker">04 — Árak</p>
+        <h2 id="arak-h">Havonta <span class="nowrap">3&nbsp;490 Ft-tól.</span> <span class="muted">Minden benne.</span></h2>
         <p class="sec__sub">Tárhely, mentés és módosítás. Nincs meglepetés a számlán.</p>
       </header>
 
@@ -446,7 +466,7 @@
         <canvas class="hearth__river" id="hearthRiver" aria-hidden="true"></canvas>
         <div class="hearth__grid">
           <div>
-            <h2 id="tervezes-h">Lásd a saját oldalad, <span class="serif">még ezen a héten</span></h2>
+            <h2 id="tervezes-h">Lásd a saját oldalad, <span class="serif">még ezen a héten.</span></h2>
             <p class="hearth__lead">Két perc, kötelezettség nélkül.</p>
             <div class="hearth__cta">
               <a class="btn btn--primary btn--lg" href="#tervezes" data-planner data-src="also"><span>Tervezés indítása</span><svg><use href="#i-arrow"/></svg></a>
@@ -477,7 +497,8 @@
   <section class="sec faqsec" id="kerdesek" aria-labelledby="kerdesek-h">
     <div class="wrap faqwrap">
       <header class="sec__head rv">
-        <h2 id="kerdesek-h">Amit érdemes tudni</h2>
+        <p class="kicker">05 — Kérdések</p>
+        <h2 id="kerdesek-h">Amit érdemes tudni.</h2>
         <p class="sec__sub">Kérdésed van? <a href="mailto:info@zalastudio.hu">info@zalastudio.hu</a></p>
       </header>
       <div class="faq rv">
@@ -635,7 +656,7 @@
 
         <section class="pl__step" data-step="contact">
           <p class="pl__kicker">Utolsó lépés · 30 másodperc</p>
-          <h2>A te ajánlatod</h2>
+          <h2>A te ajánlatod.</h2>
           <div class="rec" id="rec">
             <p class="rec__k">Ezt ajánljuk neked</p>
             <div class="rec__row"><span class="rec__name" id="recName">Vállalkozás</span><span class="amt"><b id="recPrice">6 990</b><span>Ft / hó</span></span></div>

@@ -63,7 +63,7 @@ reinstalling the apps.
 | `www/assets/js/boot.js` | Before first paint: `js` (script on), `mo` (motion allowed, sections may pin) and `intro-pre` (first visit of the session) |
 | `www/assets/js/pay.js` | Payment page button behaviour |
 | `www/assets/css/site.css` | Shared styles for every page: tokens, buttons, header, phone frame + preview (between `@preview-start/end`, copied to the Irányítópult), footer, dock, cookie banner, legal and payment pages, planner |
-| `www/assets/css/home.css` | Home page only: paper (light) sections with graphite `.dk` sections, brand orange used sparingly; hero river, "Kinek készítünk" index (rows open the planner with `data-type`), work gallery, bento with the Vadvirág demo (uses `fonts/lora-latin.woff2` and `img/vadvirag-logo.webp`), process line, pricing columns, CTA, FAQ, footer word, intro. Driven by CSS variables that fx.js sets. Kept free of the usual AI-design tells: no eyebrows or section numbers, pills, boxed cards, gradients, italics, ALL CAPS labels, tight tracking or full stops in headings. |
+| `www/assets/css/home.css` | Home page only: paper (light) sections with graphite `.dk` sections, brand orange used sparingly; hero river, "Kinek készítünk" index (rows open the planner with `data-type`), work gallery, bento with the Vadvirág demo (uses `fonts/lora-latin.woff2` and `img/vadvirag-logo.webp`), process line, pricing cards, CTA, FAQ, footer word, intro. Driven by CSS variables that fx.js sets. |
 | `www/aszf.html`, `www/adatvedelem.html` | Terms (ÁSZF) and privacy notice/impresszum. Legal text: change only when Ádám asks. |
 | `www/koszonom.html`, `www/404.html` | Thank-you page after the no-JS form, and the not-found page |
 | `brand/` | Logo files that are **not** served (kept for later use) |

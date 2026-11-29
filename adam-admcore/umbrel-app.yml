@@ -2,7 +2,7 @@ manifestVersion: 1
 id: adam-admcore
 category: social
 name: Zala Studio (zalastudio.hu)
-version: "6.3.0"
+version: "6.3.1"
 tagline: Zala Studio – weboldalak vállalkozásoknak
 icon: https://raw.githubusercontent.com/adm32/umbrel-app-store/main/adam-admcore/icon.svg
 description: >-
@@ -33,6 +33,9 @@ defaultPassword: ""
 submitter: Adam
 submission: https://github.com/adm32/umbrel-app-store
 releaseNotes: >-
+  6.3.1 – a kezdőlap visszaállt a 6.2.0-s megjelenésre, csak az új „Kinek készítünk” lista maradt meg.
+
+
   6.3.0 – letisztultabb kezdőlap: eltűntek a tipikus „AI-s” elemek (címkék, sorszámok, színátmenetek, keretes kártyák, pontok a címek végén), a futószalag helyére „Kinek készítünk” lista került.
 
 

@@ -210,8 +210,10 @@
     heroP = p;
     var ip = sceneStart ? 1 - out3(clamp((t - sceneStart) / 1600, 0, 1)) : 1;
     var mx = fine ? ptr.lx : 0, my = fine ? ptr.ly : 0;
+    css(L.glow, "transform", tr(-mx * 14, -p * vh * .08));
     css(L.river, "transform", tr(-mx * 22, -p * vh * .16 + ip * vh * .08));
     css(L.veil, "transform", "translate3d(0," + ((1 - inOut(clamp((p - .62) / .38, 0, 1))) * 104).toFixed(2) + "%,0)");
+    css(L.cue, "opacity", clamp(1 - p * 9, 0, 1).toFixed(3));
 
     var copyO, rx, ry;
     if (M.wide) {
@@ -412,7 +414,7 @@
       if (M.hero && window.scrollY < M.hero.top + M.hero.h) kick();
     }, { passive: true });
 
-    $$("[data-tilt], .plan--featured").forEach(function (el) {
+    $$("[data-tilt], .plan").forEach(function (el) {
       var amp = el.classList.contains("plan") ? 4 : 8;
       el.addEventListener("pointermove", function (e) {
         if (e.pointerType !== "mouse") return;

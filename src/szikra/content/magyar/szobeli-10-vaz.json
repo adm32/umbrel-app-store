@@ -1,0 +1,125 @@
+{
+  "unit": "szo-ady",
+  "id": "szo-ady-vaz",
+  "order": 0,
+  "name": "A felelet felépítése",
+  "icon": "🎤",
+  "color": "#ff6fb5",
+  "sum": "Ady helye, perdita-versek, a felelet sorrendje",
+  "links": [
+    {
+      "title": "Zanza: Ady szerelmi költészete",
+      "url": "https://zanza.tv/irodalom/klasszikus-modernseg-realizmus-naturalizmus-szimbolizmus-impresszionizmus-szecesszio/ady-1"
+    },
+    {
+      "title": "Videó: Ady szerelmi lírája (1)",
+      "url": "https://youtu.be/zuRQit2ehME"
+    },
+    {
+      "title": "Videó: Ady szerelmi lírája (2)",
+      "url": "https://youtu.be/Z8RXSfqOIAM"
+    },
+    {
+      "title": "Tétel: erettsegi.com",
+      "url": "https://erettsegi.com/tetelek/irodalom/ady-endre-szerelmi-kolteszete/"
+    }
+  ],
+  "learn": [
+    {
+      "id": "vaz",
+      "title": "Ady szerelmi lírája – a felelet váza",
+      "b": [
+        "1. Ady helye: Nyugat első nemzedéke, Új versek (1906), szimbolizmus, a szerelmi líra megújítója.",
+        "2. Perdita-költészet (Vajda Jánostól): Az én menyasszonyom (1900).",
+        "3. Léda-versek: Meg akarlak tartani, Örök harc és nász, Héja-nász az avaron (MEMORITER), Lédával a bálban.",
+        "4. A szakítás: Elbocsátó, szép üzenet ↔ Valaki útra vált belőlünk (1912) – összehasonlítás.",
+        "5. Csinszka-versek: Őrizem a szemed (MEMORITER), Nézz, Drágám, kincseimre, De ha mégis? → zárás."
+      ]
+    },
+    {
+      "id": "nyito",
+      "title": "Nyitómondatok",
+      "b": [
+        "„Ady Endre a Nyugat első nemzedékének tagja, a 20. század eleji magyar líra megújítója; az Új versek 1906-ban jelent meg.”",
+        "„A szerelmi lírát is megújította: nála a nő nem eszményített múzsa, hanem társ és ellenfél.”",
+        "„Szerelmi költészete három nagy szakaszra bontható: perdita-versek, Léda-versek, Csinszka-versek.”"
+      ]
+    }
+  ],
+  "cards": [
+    {
+      "t": "order",
+      "l": "vaz",
+      "q": "Ady szerelmi lírája: rakd sorba a felelet részeit!",
+      "items": [
+        "Ady helye a magyar lírában (Nyugat, Új versek, szimbolizmus)",
+        "Perdita-költészet: Az én menyasszonyom",
+        "Léda-versek: szenvedély, harc, Héja-nász",
+        "A szakítás: a két búcsúvers összehasonlítása",
+        "Csinszka-versek: menedék, Őrizem a szemed"
+      ],
+      "w": "Időrend = a legbiztosabb vezérfonal szóbelin."
+    },
+    {
+      "t": "flash",
+      "l": "vaz",
+      "q": "Mondd el hangosan 3 mondatban: ki volt Ady, és mi újat hozott a szerelmi lírában?",
+      "a": "A Nyugat első nemzedékének tagja, az Új versekkel (1906) a 20. század eleji líra megújítója, a magyar szimbolizmus megteremtője.\nA szerelmi lírát is megújította: a nő nem eszményített múzsa, hanem partner, ellenfél.\nSzakaszai: perdita-versek, Léda-versek, Csinszka-versek."
+    },
+    {
+      "t": "flash",
+      "l": "vaz",
+      "q": "Mondd el: mi a perdita-költészet? (4 pont)",
+      "a": "Elindítója Vajda János (Gina-szerelem).\nSzabadabb erkölcsű társasági hölgyhöz, szeretőhöz, züllésbe taszított lányhoz szól.\nNem a lelki harmónia, hanem a gyötrő, égető szenvedély a lényeg.\nA nő nem menyasszony, feleség, hanem partner, ellenfél. Pl. Az én menyasszonyom (1900)."
+    },
+    {
+      "t": "match",
+      "l": "vaz",
+      "q": "Párosítsd a verset a szakaszával!",
+      "pairs": [
+        [
+          "Az én menyasszonyom",
+          "perdita-költészet"
+        ],
+        [
+          "Örök harc és nász",
+          "Léda-versek"
+        ],
+        [
+          "Valaki útra vált belőlünk",
+          "szakítás, búcsú"
+        ],
+        [
+          "Nézz, Drágám, kincseimre",
+          "Csinszka-versek"
+        ]
+      ],
+      "w": "Ez a felelet gerince."
+    },
+    {
+      "t": "order",
+      "l": "vaz",
+      "q": "Rakd keletkezési sorrendbe!",
+      "items": [
+        "Az én menyasszonyom",
+        "Meg akarlak tartani",
+        "Héja-nász az avaron",
+        "Örök harc és nász",
+        "Lédával a bálban"
+      ],
+      "w": "1900 → 1904 → 1905 → 1906 → 1907."
+    },
+    {
+      "t": "mc",
+      "l": "nyito",
+      "q": "Melyik a legjobb nyitómondat a tételhez?",
+      "a": "Ady a Nyugat első nemzedékének tagja, a 20. század eleji líra megújítója – a szerelmi lírát is megújította.",
+      "x": [
+        "Ady a 19. század legnépszerűbb regényírója volt.",
+        "Ady szerelmi versei csak egyetlen nőről szólnak.",
+        "Ady a kuruc költészet megteremtője."
+      ],
+      "w": "Mindig a költő helyével kezdj, aztán térj rá a szerelmi lírára."
+    }
+  ]
+}

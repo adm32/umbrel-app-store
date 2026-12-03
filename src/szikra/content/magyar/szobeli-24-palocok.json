@@ -1,0 +1,158 @@
+{
+  "unit": "szo-mik",
+  "id": "szo-mik-palocok",
+  "order": 4,
+  "name": "A jó palócok",
+  "icon": "🏡",
+  "color": "#7cc95a",
+  "sum": "A kötet, Timár Zsófi, A bágyi csoda",
+  "learn": [
+    {
+      "id": "palocok",
+      "title": "A jó palócok (1882)",
+      "b": [
+        "15 rövidebb, balladaszerű novella – novellaciklus (novellafüzér).",
+        "Palóc parasztemberek, közlékenyebbek, mint a tótok; közösségben élnek: Bodok, Majornok, Bágyon (költött nevek!).",
+        "Visszatérő helyszínek és szereplők → egy egységbe tartoznak.",
+        "Az idilli felszín gyakran sorstragédiát takar: az egyszerű falusi emberek is élhetnek bonyolult lelki életet."
+      ]
+    },
+    {
+      "id": "bagy",
+      "title": "Timár Zsófi özvegysége · A bágyi csoda",
+      "b": [
+        "Timár Zsófi: a hűtlen férjet hazavárja; a férj egy év múlva megbánva visszatér, de tragédia folytán meghal → örökös özvegység.",
+        "A bágyi csoda: Vér Klára molnárné megszegi a háborúba induló férjének tett fogadalmát: „Előbb folyik fölfelé a bágyi patak…”",
+        "Helyszín: a malom (pletykáló asszonyok); az őrlés a nemi egyesülés szimbóluma. Klára régi szeretője: Gélyi János.",
+        "Szegény Gélyi János lovai: Klára már Gélyi feleségeként tér vissza – újra hűtlen; Gélyi gyilkosság és öngyilkosság."
+      ]
+    }
+  ],
+  "cards": [
+    {
+      "t": "mc",
+      "l": "palocok",
+      "q": "Hány novellát tartalmaz A jó palócok?",
+      "a": "15",
+      "x": [
+        "4",
+        "10",
+        "21"
+      ],
+      "w": "15 rövidebb, balladaszerű elbeszélés – novellaciklus."
+    },
+    {
+      "t": "tf",
+      "l": "palocok",
+      "q": "Bodok, Majornok, Bágyon és a Bágy patak valóban létező helyek a térképen.",
+      "ok": false,
+      "w": "Költött földrajzi nevek – Mikszáth képzeletbeli térképe (Vadai István)."
+    },
+    {
+      "t": "sort",
+      "l": "palocok",
+      "q": "Tót atyafiak vagy A jó palócok?",
+      "cats": [
+        "Tót atyafiak",
+        "A jó palócok"
+      ],
+      "ca": [
+        "4 hosszabb elbeszélés",
+        "zárkózott, mogorva tótok",
+        "világtól elzárt magányosok"
+      ],
+      "cb": [
+        "15 rövid novella",
+        "közlékeny palóc parasztok",
+        "közösségben élnek"
+      ],
+      "w": "A két kötet összevetése szóbelin sokat ér."
+    },
+    {
+      "t": "mc",
+      "l": "palocok",
+      "q": "Mit takar gyakran az idilli felszín A jó palócokban?",
+      "a": "Sorstragédiát",
+      "x": [
+        "Komoly társadalmi forradalmat",
+        "Politikai összeesküvést",
+        "Semmit, csak idill van"
+      ],
+      "w": "Az egyszerű falusi emberek is élhetnek bonyolult lelki életet."
+    },
+    {
+      "t": "tf",
+      "l": "palocok",
+      "q": "A jó palócok novellái a falu társadalmi problémáit, sorskérdéseit állítják a középpontba.",
+      "ok": false,
+      "w": "Nem érintik a falu sorskérdéseit; lakói patriarkális világban élnek, naivak, őszinték."
+    },
+    {
+      "t": "mc",
+      "l": "bagy",
+      "q": "Mit fogadott Vér Klára a háborúba induló férjének?",
+      "a": "„Előbb folyik fölfelé a bágyi patak, mintsem az én szívem tőled elfordul.”",
+      "x": [
+        "„A törvény, törvény.”",
+        "„Hibás írást küldtünk hozzátok.”",
+        "„Örökké várni foglak a malomban.”"
+      ],
+      "w": "A cím ironikus: a patak valóban felfelé fog folyni."
+    },
+    {
+      "t": "mc",
+      "l": "bagy",
+      "q": "Mi A bágyi csoda helyszíne, és mit jelképez?",
+      "a": "A malom – az őrlés a nemi egyesülés szimbóluma",
+      "x": [
+        "A templom – a hit",
+        "A bíróság – a törvény",
+        "Az akol – a vagyon"
+      ],
+      "w": "A malom a falusi társas élet színtere, a pletykáló asszonyok tanúk."
+    },
+    {
+      "t": "match",
+      "l": "bagy",
+      "q": "Párosítsd a novellát a lényegével!",
+      "pairs": [
+        [
+          "Timár Zsófi özvegysége",
+          "örökös özvegység, hűtlen férj"
+        ],
+        [
+          "A bágyi csoda",
+          "Vér Klára megszegett fogadalma"
+        ],
+        [
+          "Szegény Gélyi János lovai",
+          "gyilkosság és öngyilkosság"
+        ],
+        [
+          "Bede Anna tartozása",
+          "„A törvény, törvény”"
+        ]
+      ],
+      "w": "A jó palócok novellái – visszatérő szereplők."
+    },
+    {
+      "t": "tf",
+      "l": "bagy",
+      "q": "A bágyi csoda és a Szegény Gélyi János lovai főhősei ugyanazok az alakok.",
+      "ok": true,
+      "w": "Visszatérő szereplők: Vér Klára és Gélyi János."
+    },
+    {
+      "t": "mc",
+      "l": "bagy",
+      "q": "Melyik babona jelenik meg A bágyi csodában?",
+      "a": "A vörös hajú nők hűtlenek",
+      "x": [
+        "A fekete macska balszerencsét hoz",
+        "Péntek 13 szerencsétlen",
+        "A tükör eltörése 7 év bajt hoz"
+      ],
+      "w": "Timár Zsófinál: leeső olló, szarka."
+    }
+  ]
+}

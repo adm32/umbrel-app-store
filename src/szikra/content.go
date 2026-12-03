@@ -29,9 +29,10 @@ type Subject struct {
 }
 
 type Unit struct {
-	ID   string `json:"id"`
-	Name string `json:"name"`
-	Sub  string `json:"sub,omitempty"`
+	ID    string `json:"id"`
+	Name  string `json:"name"`
+	Sub   string `json:"sub,omitempty"`
+	Group string `json:"group,omitempty"` // units with the same group share a header and a mixed round
 }
 
 type Link struct {

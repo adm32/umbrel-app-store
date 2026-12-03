@@ -1,0 +1,183 @@
+{
+  "unit": "szo-her",
+  "id": "szo-her-szerk",
+  "order": 2,
+  "name": "Cselekmény és szerkezet",
+  "icon": "🎬",
+  "color": "#f2b84b",
+  "sum": "Két szál, drámai felépítés, expozíció",
+  "learn": [
+    {
+      "id": "szalak",
+      "title": "Két cselekményszál",
+      "b": [
+        "1. Nagypolitikai szál: Bakócz küzdelme a pápai trónért.",
+        "2. Szerelmi szál: Vértesi Tamás (Bakócz keresztfia, unokaöccse) és Fiametta, a római kurtizán – kitalált történet.",
+        "Látszólag a szerelmi szál uralja, de valójában csak megvilágítja a Vatikán cselszövését.",
+        "Chigi Agostino, az idős bankár tartja fenn Fiametta palotáját – a politikai cselszövés „boszorkánykonyhája”."
+      ]
+    },
+    {
+      "id": "szerk",
+      "title": "Drámai szerkezet",
+      "b": [
+        "Alaphelyzet: Bakócz bevonul Rómába.",
+        "Bonyodalom, kibontakozás: Bakócz ↔ II. Gyula; Vértesi és Fiametta kapcsolata.",
+        "Tetőpont (válság): Vértesi és Fiametta utolsó párbeszéde. Megoldás (katasztrófa): Bakóczék kényszerű távozása.",
+        "Sűrített, számokkal elválasztott jelenetek; a politikai jelenetek keretbe foglalják a szerelmi szálat. Előrejelzés: a pápa szerint bárki lehet az utódja, csak Bakócz ne."
+      ]
+    },
+    {
+      "id": "expo",
+      "title": "Expozíció és időkezelés",
+      "b": [
+        "Helyszín: Róma, Fiametta, a kurtizán palotája – egy előkelő társaság beszélget.",
+        "Bakócz a pápaválasztásra jött; a tét: hazája bukása vagy megmenekülése; Itália közömbös.",
+        "„A magyarok az élet kapujában ülnek” – Szent Péter kulcsaival tudnák kinyitni; a kapun túl a nemzeti jövő.",
+        "Időkezelés: drámai sűrítés – látszólag néhány nap / hét, valójában kb. 2 év (1512 január – 1513 tavasz)."
+      ]
+    }
+  ],
+  "cards": [
+    {
+      "t": "mc",
+      "l": "szalak",
+      "q": "Melyik a két cselekményszál?",
+      "a": "Bakócz küzdelme a pápai trónért + Vértesi és Fiametta szerelme",
+      "x": [
+        "Mohácsi csata + Dózsa-felkelés",
+        "II. Ulászló uralkodása + Mátyás király emléke",
+        "A bazilika építése + Chigi bukása"
+      ],
+      "w": "A szerelmi szál csak megvilágítja a Vatikán cselszövését."
+    },
+    {
+      "t": "match",
+      "l": "szalak",
+      "q": "Párosítsd a szereplőket!",
+      "pairs": [
+        [
+          "Vértesi Tamás",
+          "Bakócz keresztfia, unokaöccse"
+        ],
+        [
+          "Fiametta",
+          "ünnepelt római kurtizán"
+        ],
+        [
+          "Chigi Agostino",
+          "idős bankár, Fiametta kitartója"
+        ],
+        [
+          "Bakócz Tamás",
+          "esztergomi érsek"
+        ]
+      ],
+      "w": "Vértesi és Fiametta kitalált szereplők."
+    },
+    {
+      "t": "tf",
+      "l": "szalak",
+      "q": "Vértesi Tamás és Fiametta valós történelmi személyek.",
+      "ok": false,
+      "w": "Kitalált szereplők, alakjuk kidolgozatlan."
+    },
+    {
+      "t": "mc",
+      "l": "szalak",
+      "q": "Mit nevez a mű a politikai cselszövés „boszorkánykonyhájának”?",
+      "a": "Fiametta palotáját, amelyet Chigi tart fenn",
+      "x": [
+        "A Vatikán kertjét",
+        "Bakócz szállását",
+        "A Szent Péter-bazilikát"
+      ],
+      "w": "A szálakat közvetve a pápa és emberei mozgatják."
+    },
+    {
+      "t": "order",
+      "l": "szerk",
+      "q": "Rakd sorba a drámai szerkezet egységeit!",
+      "items": [
+        "Alaphelyzet: Bakócz bevonul Rómába",
+        "Bonyodalom, kibontakozás: Bakócz ↔ II. Gyula; Vértesi és Fiametta",
+        "Tetőpont (válság): Vértesi és Fiametta utolsó párbeszéde",
+        "Megoldás (katasztrófa): Bakóczék kényszerű távozása"
+      ],
+      "w": "Drámai felépítés epikus műben."
+    },
+    {
+      "t": "mc",
+      "l": "szerk",
+      "q": "Hogyan jelzi előre a mű a tragikus véget?",
+      "a": "A pápa azt mondja: bárki lehet az utódja, csak Bakócz ne",
+      "x": [
+        "Fiametta álmot lát",
+        "Vértesi elveszíti a listát az elején",
+        "Bakócz megbetegszik"
+      ],
+      "w": "Már a regény elején sejthető a vég."
+    },
+    {
+      "t": "flash",
+      "l": "szerk",
+      "q": "Miben drámai ez az epikus mű? (4 pont)",
+      "a": "Konfliktusrendszer (a kapu-szimbólum köré épül).\nCselekményépítés: sűrített, gyorsan váltakozó, számokkal elválasztott jelenetek.\nIdőkezelés: drámai sűrítés.\nElőadásmód: sok párbeszéd; a politikai jelenetek keretbe foglalják a szerelmi szálat."
+    },
+    {
+      "t": "tf",
+      "l": "szerk",
+      "q": "A szerelmi jelenetek keretbe foglalják a politikai szálat.",
+      "ok": false,
+      "w": "Fordítva: a politikai jelenetek foglalják keretbe a szerelmi szálat."
+    },
+    {
+      "t": "cloze",
+      "l": "expo",
+      "s": "Az expozícióban elhangzik: a magyarok az élet [kapujában] ülnek, és Szent [Péter] kulcsaival tudnák kinyitni.",
+      "x": [
+        "házában",
+        "István",
+        "Pál"
+      ],
+      "w": "A kapun túl a nemzeti jövő; egyik oldalán pogányság, barbárság, pusztulás."
+    },
+    {
+      "t": "mc",
+      "l": "expo",
+      "q": "Hol játszódik a regény nyitójelenete?",
+      "a": "Rómában, Fiametta, a kurtizán palotájában",
+      "x": [
+        "Esztergomban, az érseki palotában",
+        "Budán, a királyi udvarban",
+        "Mohácson"
+      ],
+      "w": "Egy előkelő társaság beszélgetéséből ismerjük meg az erőviszonyokat."
+    },
+    {
+      "t": "tf",
+      "l": "expo",
+      "q": "Az időkezelésre a drámai sűrítés jellemző: látszólag néhány nap vagy hét, valójában kb. két év eseményei.",
+      "ok": true,
+      "w": "1512 január – 1513 tavasz."
+    },
+    {
+      "t": "sort",
+      "l": "expo",
+      "q": "Romantikus vagy realista a narrátori beszéd?",
+      "cats": [
+        "Romantikus",
+        "Realista"
+      ],
+      "ca": [
+        "Bakócz bevonulása Rómába",
+        "Vértesi és Fiametta első találkozása"
+      ],
+      "cb": [
+        "a város leírása",
+        "a politikai helyzet felvázolása"
+      ],
+      "w": "A narrátor egyszerre romantikus és realista."
+    }
+  ]
+}

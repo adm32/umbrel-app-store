@@ -1,0 +1,139 @@
+{
+  "unit": "szo-her",
+  "id": "szo-her-szereplok",
+  "order": 3,
+  "name": "Szereplők",
+  "icon": "👥",
+  "color": "#f2b84b",
+  "sum": "Bakócz, II. Gyula, Vértesi, Fiametta",
+  "learn": [
+    {
+      "id": "bakocz",
+      "title": "Bakócz Tamás és II. Gyula",
+      "b": [
+        "Bakócz: erőskezű, erős, ravasz és józan; tudja, hogy a magyarság sorsa az európai nagyhatalmaktól függ → szövetségeseket keres.",
+        "Kevésbé tisztességes eszközöket is bevet: listát ír a lefizethető kardinálisokról (megvesztegetés, gátlástalan költekezés).",
+        "A bukás után is megőrzi méltóságát és hitét: keresztes hadjáratban bízik, élére Dózsa Györgyöt képzeli.",
+        "II. Gyula: a „harcos pápa”, betegeskedik; a síremléke, az építkezések fontosabbak neki egy keresztény államnál."
+      ]
+    },
+    {
+      "id": "vertesi",
+      "title": "Vértesi Tamás és Fiametta",
+      "b": [
+        "Vértesi: büszke magyar, kötelességtudó, becsületes, művelt – de a szerelemben ostoba, kiszolgáltatott.",
+        "Feladata: listát készíteni Bakócz támogatóiról és ellenzőiről → naivan átadja Fiamettának a titkosírásos listát → önhibáján kívül áruló lesz.",
+        "Bakócz megbocsát neki (nem ezen múlt a bukás), de a lelkiismeretét ez nem nyugtatja meg.",
+        "Fiametta: ellentmondásos – Chigi eszköze, majd őszintén beleszeret Tamásba; visszautasítva bosszút áll, elárulja, aztán bűntudata van, és magát teszi tönkre."
+      ]
+    }
+  ],
+  "cards": [
+    {
+      "t": "flash",
+      "l": "bakocz",
+      "q": "Jellemezd Bakócz Tamást! (legalább 4 vonás)",
+      "a": "Erőskezű; erős, ravasz és józan.\nTudja, hogy a magyarság sorsa az európai nagyhatalmaktól függ → szövetségeseket keres.\nNemzete érdekében tisztességtelen eszközöket is bevet: listát ír a lefizethető kardinálisokról.\nA háttérben marad.\nA bukás után is megőrzi méltóságát és hitét – keresztes hadjáratban bízik, élére Dózsa Györgyöt képzeli."
+    },
+    {
+      "t": "mc",
+      "l": "bakocz",
+      "q": "Kit képzel Bakócz a keresztes hadjárat élére a bukás után?",
+      "a": "Dózsa Györgyöt",
+      "x": [
+        "Vértesi Tamást",
+        "II. Ulászlót",
+        "Hunyadi Jánost"
+      ],
+      "w": "Megőrzi méltóságát és hitét, mert nincs más út."
+    },
+    {
+      "t": "mc",
+      "l": "bakocz",
+      "q": "Milyen „kevésbé tisztességes” eszközt vet be Bakócz?",
+      "a": "Megvesztegetést: listát ír a lefizethető kardinálisokról",
+      "x": [
+        "Fegyveres fenyegetést",
+        "Hamis okiratokat",
+        "Mérgezést"
+      ],
+      "w": "Nemes cél, de gátlástalan költekezéssel akarja elérni."
+    },
+    {
+      "t": "tf",
+      "l": "bakocz",
+      "q": "A mű eszményítően sugallja, hogy Bakócz nemzetmentő céllal jött Rómába, pedig személyes becsvágy is hajtotta.",
+      "ok": true,
+      "w": "Ezért vonul hamar háttérbe az alakja."
+    },
+    {
+      "t": "mc",
+      "l": "bakocz",
+      "q": "Mi fontosabb II. Gyulának egy keresztény államnál?",
+      "a": "A saját síremléke, az építkezések",
+      "x": [
+        "A magyar királyság",
+        "A török elleni háború",
+        "Fiametta szerelme"
+      ],
+      "w": "Éppen a kereszténységet nem védi, hanem odadobja a török elé."
+    },
+    {
+      "t": "flash",
+      "l": "vertesi",
+      "q": "Jellemezd Vértesi Tamást, és mondd el, hogyan lesz áruló!",
+      "a": "Büszke magyar, kötelességtudó, becsületes, művelt fiatalember – de a szerelemben ostoba.\nFeladata: listát készíteni Bakócz támogatóiról és ellenzőiről.\nNaivan átadja Fiamettának Bakócz titkosírásos listáját → önhibáján kívül áruló lesz.\nBakócz megbocsát neki, de a lelkiismerete nem nyugszik meg."
+    },
+    {
+      "t": "mc",
+      "l": "vertesi",
+      "q": "Mit ad át Vértesi naivan Fiamettának?",
+      "a": "Bakócz titkosírásos listáját a lefizetendő kardinálisokról",
+      "x": [
+        "Bakócz pápai pecsétjét",
+        "A király levelét",
+        "Szent Péter kulcsát"
+      ],
+      "w": "Ezzel válik árulóvá – önhibáján kívül."
+    },
+    {
+      "t": "mc",
+      "l": "vertesi",
+      "q": "Miért áll bosszút Fiametta Vértesin?",
+      "a": "Mert Vértesi visszautasította őt",
+      "x": [
+        "Mert Vértesi elhagyta egy másik nőért",
+        "Mert Bakócz megsértette",
+        "Mert pénzt követelt tőle"
+      ],
+      "w": "Utána bűntudata van, és saját magát teszi tönkre."
+    },
+    {
+      "t": "sort",
+      "l": "vertesi",
+      "q": "Kire jellemző?",
+      "cats": [
+        "Vértesi Tamás",
+        "Fiametta"
+      ],
+      "ca": [
+        "büszke magyar",
+        "kötelességtudó, becsületes",
+        "a szerelemben ostoba"
+      ],
+      "cb": [
+        "ellentmondásos",
+        "Chigi eszköze",
+        "bosszúból árul el"
+      ],
+      "w": "Mindketten kitalált, kidolgozatlan alakok."
+    },
+    {
+      "t": "tf",
+      "l": "vertesi",
+      "q": "Bakócz nem bocsát meg Vértesinek, mert a bukás miatta történt.",
+      "ok": false,
+      "w": "Megbocsát neki, hiszen nem ezen múlt a bukás."
+    }
+  ]
+}

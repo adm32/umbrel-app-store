@@ -1,8 +1,8 @@
 {
- "unit": "ady",
+ "unit": "szo-ady",
  "id": "ady-szerelem",
- "order": 4,
- "name": "Szerelmi líra",
+ "order": 1,
+ "name": "Szerelmi líra – a versek",
  "icon": "💔",
  "color": "#ff6fb5",
  "sum": "Perdita, Léda-versek, Csinszka-versek",

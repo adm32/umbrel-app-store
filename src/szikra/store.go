@@ -43,7 +43,10 @@ type Store struct {
 	last string // date of the last daily copy
 }
 
-var defaultExam = Exam{Name: "Magyar dolgozat – Ady", At: "2026-11-26T08:00"}
+var defaultExam = Exam{Name: "Szóbeli felelet – magyar", At: "2026-12-04T08:00"}
+
+// pastExam is the Ady test of 26 Nov; a profile still showing it moves to defaultExam.
+var pastExam = Exam{Name: "Magyar dolgozat – Ady", At: "2026-11-26T08:00"}
 
 func newProgress() *Progress {
 	return &Progress{V: 1, Cards: map[string]*CardState{}, Learn: map[string]int64{}, Days: map[string]*Day{},

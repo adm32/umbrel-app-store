@@ -226,7 +226,7 @@ func (s *server) session(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	q := SessionQuery{Mode: r.URL.Query().Get("mode"), Subject: r.URL.Query().Get("subject"),
-		Topic: r.URL.Query().Get("topic"), Poem: r.URL.Query().Get("poem"), Kind: r.URL.Query().Get("kind")}
+		Topic: r.URL.Query().Get("topic"), Poem: r.URL.Query().Get("poem"), Kind: r.URL.Query().Get("kind"), Unit: r.URL.Query().Get("unit")}
 	var out Session
 	store.view(func(p *Progress) {
 		s.rngMu.Lock()

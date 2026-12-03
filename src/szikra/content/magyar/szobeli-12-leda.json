@@ -1,0 +1,66 @@
+{
+  "unit": "szo-ady",
+  "id": "szo-ady-leda",
+  "order": 2,
+  "name": "Léda-versek – szóban",
+  "icon": "🦅",
+  "color": "#ff6fb5",
+  "sum": "Léda, Héja-nász, Lédával a bálban – mondd el!",
+  "learn": [
+    {
+      "id": "leda2",
+      "title": "Léda – amit még tudni kell",
+      "b": [
+        "Ady életformája, szerelmi ügyei is más értékrendhez igazodtak: polgárokat riasztó feltűnésvágy, perdita-kultusz.",
+        "Léda: méltó társ, igazi egyéniség, kemény, határozott személyiség → az érzés ambivalenciája.",
+        "A versekben: a női test leírása → életszeretet, evilágiság; érzéki testi szerelem.",
+        "A kapcsolatba befészkelte magát a hiányérzet, a hiábavalóság tudata és a halálhangulat."
+      ]
+    }
+  ],
+  "cards": [
+    {
+      "t": "flash",
+      "l": "leda2",
+      "q": "Mondd el: kicsoda Léda, és miért volt lázadás ez a szerelem?",
+      "a": "Diósy Ödönné Brüll Adél; 1903, Nagyvárad.\nFérjes, idősebb, művelt asszony; Párizsba viszi Adyt, támogatja a pályáját.\nNyíltan vállalt házasságtörő kapcsolat → lázadás a nyárspolgári képmutatás, az úri Magyarország erkölcse ellen.\nTúl sokat vártak tőle (egyéni megváltódás) → diszharmónia; 1912-ben vége."
+    },
+    {
+      "t": "flash",
+      "l": "leda2",
+      "q": "Sorolj fel legalább 5 jellemzőt a Léda-versekről!",
+      "a": "Nagy szenvedély, érzéki forróság, erotika (újszerű a magyar lírában).\nÖröm és kín, boldogság és gyötrelem – ellentmondásos kapcsolat.\nA soha be nem teljesülés érzése → halálhangulat.\nA „szeretlek” nem hangzik el.\nGesztusok: hódolás, könyörgés, fenyegetés, megbánás – az együttlét öröme hiányzik.\nNői test leírása → életszeretet, evilágiság."
+    },
+    {
+      "t": "flash",
+      "l": "leda2",
+      "q": "Elemezd szóban a Héja-nász az avaron versszakait!",
+      "a": "1. vsz.: útra kelés, bántó hanghatások (vijjogva, sírva) kísérik a vágyat.\n2. vsz.: általánosítás – minden szerelem közös sorsa.\n3. vsz.: Nyárból az Őszbe, gyorsuló út, majd megállás.\n4. vsz.: megállás = halál, „utolsó nász”, lehullás az avaron.\nRagadozó héjapár = szerelmesek; mondanivaló: a hiábavalóság sejtetése."
+    },
+    {
+      "t": "flash",
+      "l": "leda2",
+      "q": "Elemezd szóban a Lédával a bálban című verset!",
+      "a": "Két szerelem ellentéte: víg párok ↔ Adyék „fekete párja”.\n1. vsz.: harmónia, gyanútlan párok · 2. vsz.: belép a testet öltött boldogtalanság, rettenet · 3. vsz.: csend, győz a szomorúság, fenyegető elmúlás.\nHangulat: baljós, sejtelmes vízió.\nMondanivaló: nincs megváltó szerelem, a boldogság mögött ott lappang a boldogtalanság."
+    },
+    {
+      "t": "mc",
+      "l": "leda2",
+      "q": "Milyen személyiség volt Léda a tétel szerint?",
+      "a": "Kemény, határozott, igazi egyéniség, méltó társ",
+      "x": [
+        "Naiv, egyszerű falusi lány",
+        "Félénk, alázatos feleség",
+        "Közömbös, hideg idegen"
+      ],
+      "w": "Ezért ambivalens az érzés: társ és ellenfél egyszerre."
+    },
+    {
+      "t": "tf",
+      "l": "leda2",
+      "q": "A Léda-versekben a női test leírása az életszeretetet, az evilágiságot fejezi ki.",
+      "ok": true,
+      "w": "Érzéki testi szerelem – újszerű a magyar lírában."
+    }
+  ]
+}

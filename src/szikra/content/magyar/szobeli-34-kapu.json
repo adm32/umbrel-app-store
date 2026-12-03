@@ -1,0 +1,119 @@
+{
+  "unit": "szo-her",
+  "id": "szo-her-kapu",
+  "order": 4,
+  "name": "A kapu és a zárlat",
+  "icon": "🚪",
+  "color": "#f2b84b",
+  "sum": "Mit jelent a kapu kinek? A magyarság sorsa",
+  "learn": [
+    {
+      "id": "kapu",
+      "title": "A kapu szimbóluma",
+      "b": [
+        "Bakócz: a Vatikán kapuja = a kereszténység védelme a török ellen, a magyarság megmaradása – az élet kapuja; a hűség és árulás kapuja is.",
+        "II. Gyula: a barbár és a civilizált világ határa. Élet = építkezés; halál = a törökellenes liga → bezárja a kaput. Ő maga a halál kapujában áll.",
+        "Vértesi: felemelkedés és boldog szerelem – de mindkét kapu bezárul: a közösségért küzdő ember és a magánember boldogsága nem hangolható össze.",
+        "Fiametta: a megtisztulás kapuja lett volna – végül a halált választja."
+      ]
+    },
+    {
+      "id": "jovo",
+      "title": "Zárlat és a magyarság jövője",
+      "b": [
+        "Herkules-torzó: végtagjait vesztett szobor, épp Bakóczék kivonulásakor tárják fel → a magyar sors metaforája.",
+        "Keserű zárlat, történelmi paradoxon: a keresztény világ érzéketlen, és épp a kereszténységet védő államférfi, pap bukik el.",
+        "Üzenet: a magyarok nem számíthatnak a Nyugat segítségére – a nagypolitikát önös érdekek irányítják → a magyarságnak a saját kezébe kell vennie a sorsát.",
+        "A kortárs olvasónak ismerős: vesztett világháború, bizonytalan jövő, meghiúsult remények; a Nyugat 1918 után is közömbös Kelet-Európa iránt."
+      ]
+    }
+  ],
+  "cards": [
+    {
+      "t": "match",
+      "l": "kapu",
+      "q": "Mit jelent a kapu kinek?",
+      "pairs": [
+        [
+          "Bakócz",
+          "a Vatikán kapuja: a kereszténység és a magyarság megmaradása"
+        ],
+        [
+          "II. Gyula",
+          "a barbár és a civilizált világ határa"
+        ],
+        [
+          "Vértesi Tamás",
+          "felemelkedés és boldog szerelem"
+        ],
+        [
+          "Fiametta",
+          "a megtisztulás lehetősége"
+        ]
+      ],
+      "w": "A címben is megjelenő kapu köré épül a konfliktusrendszer."
+    },
+    {
+      "t": "flash",
+      "l": "kapu",
+      "q": "Magyarázd el: mit jelent a kapu II. Gyulának, és miért zárja be?",
+      "a": "Számára a kapu a barbár és a civilizált világ jelképes ellentéte.\nAz élet = az építkezés folytatása, a műalkotások, Róma hatalma.\nA halál = a törökellenes liga, amely elvonná a pénzt az építkezésektől.\nEzért zárja be Bakócz előtt a Vatikán kapuját – ő maga is a halál kapujában áll, haldoklik."
+    },
+    {
+      "t": "mc",
+      "l": "kapu",
+      "q": "Miért van Vértesi előtt mindkét kapu bezárva?",
+      "a": "Mert a közösségért küzdő ember és a magánember boldogsága nem hangolható össze",
+      "x": [
+        "Mert Bakócz megtiltja a szerelmet",
+        "Mert Fiametta férjhez megy",
+        "Mert hazaküldik Magyarországra"
+      ],
+      "w": "Eleve kudarcra ítélt."
+    },
+    {
+      "t": "tf",
+      "l": "kapu",
+      "q": "Fiametta számára a kapu a megtisztulás lehetősége lett volna, de végül a halált választja.",
+      "ok": true,
+      "w": "A magánéleti boldogság lenne az élet kapuja neki is."
+    },
+    {
+      "t": "mc",
+      "l": "jovo",
+      "q": "Mi a Herkules-torzó szerepe a regény végén?",
+      "a": "A magyar sors metaforája – épp Bakóczék kivonulásakor tárják fel",
+      "x": [
+        "Bakócz ajándéka a pápának",
+        "Fiametta palotájának dísze",
+        "A Szent Péter-bazilika alapköve"
+      ],
+      "w": "Végtagjait vesztett szobor – csonka ország."
+    },
+    {
+      "t": "mc",
+      "l": "jovo",
+      "q": "Miért történelmi paradoxon a zárlat?",
+      "a": "Mert épp a kereszténységet védő államférfi, pap bukik el, a keresztény világ pedig érzéketlen",
+      "x": [
+        "Mert Bakócz lesz a pápa",
+        "Mert a törökök segítenek a magyaroknak",
+        "Mert Fiametta megmenti Bakóczot"
+      ],
+      "w": "Keserű zárlat."
+    },
+    {
+      "t": "flash",
+      "l": "jovo",
+      "q": "Hogyan látja az elbeszélő a magyarság sorsát, jövőjét? (a felelet zárása)",
+      "a": "A magyarok nem számíthatnak a Nyugat segítségére.\nA nagypolitikát sokszor az önös érdekek irányítják.\nHa előre akar jutni, a magyarságnak a saját kezébe kell vennie a sorsát.\nA kortárs olvasónak ismerős volt: vesztett világháború, bizonytalan jövő, meghiúsult remények."
+    },
+    {
+      "t": "tf",
+      "l": "jovo",
+      "q": "A mű szerint a magyarság bízhat abban, hogy a Nyugat megsegíti.",
+      "ok": false,
+      "w": "Épp ellenkezőleg: a Nyugat közömbös, a sorsunkat magunknak kell kézbe venni."
+    }
+  ]
+}

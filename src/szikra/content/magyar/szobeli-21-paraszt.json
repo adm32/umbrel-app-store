@@ -1,0 +1,132 @@
+{
+  "unit": "szo-mik",
+  "id": "szo-mik-paraszt",
+  "order": 1,
+  "name": "Az újszerű parasztábrázolás",
+  "icon": "🧑‍🌾",
+  "color": "#7cc95a",
+  "sum": "A tétel szíve: kisemberek mint főhősök",
+  "learn": [
+    {
+      "id": "uj",
+      "title": "Az újszerű parasztábrázolás",
+      "b": [
+        "Középpontban a tót és palóc kisemberek – főhőssé válnak; szülőföldje patriarkális világát bensőségesen ábrázolja.",
+        "Felfedezi: a durvának, faragatlannak vélt emberek is mély lelki életet élnek, hallgatag mogorvaságuk mögött emberi jóság lappang.",
+        "Erkölcsi tisztaságuk, romlatlanságuk uraik fölé emeli őket. Hősei nem lázadók: türelmesek, békések.",
+        "Saját élményeken és anekdotákon alapul; némileg idealizál, de olykor társadalomkritikával is él. Főszereplő a természet is: a táj él, „társalog”.",
+        "Csanda Sándor: néha az úri szemlélet (a paraszt naiv gyermek), máskor együttérzéssel, belülről nézi – a békés együgyűség mögött hatalmas szenvedélyek."
+      ]
+    },
+    {
+      "id": "vilag",
+      "title": "Az írói világ jellemzői",
+      "b": [
+        "Civilizációtól távol élő emberek; a falu világa különösségében érdekes.",
+        "Összefüggő történetek, közös szereplők; a táj kitüntetett szerepe; sokszor mesei elemek.",
+        "A polgárosuló, megromlott erkölcsű világ ↔ a hegyvidék, az elzárt hely.",
+        "Előadásmódja közel áll az élő beszédhez: élőbeszéd fordulatai, szubjektív előadásmód."
+      ]
+    }
+  ],
+  "cards": [
+    {
+      "t": "flash",
+      "l": "vilag",
+      "q": "Mondd el: milyen Mikszáth írói világa? (legalább 4 pont)",
+      "a": "Civilizációtól távol élő emberek, a falu világa különösségében érdekes.\nÖsszefüggő történetek, közös szereplők.\nÉrdekes, sokszor morális tartalmú történetek, mesei elemek.\nA táj kitüntetett szerepe.\nA megromlott erkölcsű világ ↔ a hegyvidék, az elzárt hely.\nElőadásmódja közel áll az élő beszédhez."
+    },
+    {
+      "t": "tf",
+      "l": "vilag",
+      "q": "Mikszáth előadásmódja távol áll az élő beszédtől, hivatalos, személytelen.",
+      "ok": false,
+      "w": "Közel áll az élő beszédhez: közvetlen, népi mesemondói stílus."
+    },
+    {
+      "t": "mc",
+      "l": "uj",
+      "q": "Mi az újszerű Mikszáth parasztábrázolásában?",
+      "a": "A tót és palóc kisemberek főhősök lesznek, és mély lelki életet élnek",
+      "x": [
+        "A parasztok csak komikus mellékszereplők",
+        "A parasztságot lázadó tömegként ábrázolja",
+        "A falu csak háttér a városi történetekhez"
+      ],
+      "w": "Szülőföldje egyszerű, falusi embereit főhőssé emeli."
+    },
+    {
+      "t": "tf",
+      "l": "uj",
+      "q": "Mikszáth felfedezi, hogy a durvának, faragatlannak vélt emberek hallgatag mogorvasága mögött emberi jóság lappang.",
+      "ok": true,
+      "w": "Ők is mély lelki életet élnek."
+    },
+    {
+      "t": "cloze",
+      "l": "uj",
+      "s": "Erkölcsi [tisztaságuk], [romlatlanságuk] uraik fölé emeli őket.",
+      "x": [
+        "gazdagságuk",
+        "műveltségük"
+      ],
+      "w": "Ez a parasztábrázolás egyik kulcsmondata."
+    },
+    {
+      "t": "tf",
+      "l": "uj",
+      "q": "Mikszáth parasztjai lázadók, akik a falu társadalmi igazságtalanságai ellen harcolnak.",
+      "ok": false,
+      "w": "Hősei nem lázadók: türelmesek, békések; a novellák nem érintik a falu társadalmi problémáit."
+    },
+    {
+      "t": "mc",
+      "l": "uj",
+      "q": "Csanda Sándor szerint mi viharzik a paraszt látszólagos békés együgyűsége mögött?",
+      "a": "Hatalmas szenvedélyek",
+      "x": [
+        "Kapzsiság",
+        "Unalom",
+        "Politikai harag"
+      ],
+      "w": "Ilyenkor az együttérző Mikszáth belülről nézi a parasztot; erkölcsi törvényeit a természet szabja meg, nem a hazug társadalmi szokások."
+    },
+    {
+      "t": "mc",
+      "l": "uj",
+      "q": "Csanda Sándor szerint hogyan nézi a parasztot az „úri, nemesi” szemlélet?",
+      "a": "Naiv gyermeknek – komoly társadalmi tényezőnek nem",
+      "x": [
+        "Veszélyes lázadónak",
+        "Egyenrangú polgárnak",
+        "Művelt gazdának"
+      ],
+      "w": "Mosolygó jóindulattal, de felülről – ez az egyik arca Mikszáthnak."
+    },
+    {
+      "t": "tf",
+      "l": "uj",
+      "q": "Paraszti novellái némileg idealizálják a karaktereket, de olykor társadalomkritikával is él velük szemben.",
+      "ok": true,
+      "w": "Saját élményein és az általa ismert anekdotákon alapulnak."
+    },
+    {
+      "t": "mc",
+      "l": "uj",
+      "q": "Az embereken kívül ki a novellák „főszereplője”?",
+      "a": "A természet – a táj él, „társalog” az emberekkel",
+      "x": [
+        "A falu papja",
+        "A földesúr",
+        "A város"
+      ],
+      "w": "Megszemélyesítés: a falusiak meghitt bizalma a természettel."
+    },
+    {
+      "t": "flash",
+      "l": "uj",
+      "q": "Mondd el: miben újszerű Mikszáth parasztábrázolása? (legalább 5 pont)",
+      "a": "A tót és palóc kisemberek kerülnek a középpontba, főhőssé válnak.\nA durvának, faragatlannak vélt emberek is mély lelki életet élnek; mogorvaságuk mögött jóság lappang.\nErkölcsi tisztaságuk, romlatlanságuk uraik fölé emeli őket.\nNem lázadók: türelmesek, békések; a falu társadalmi problémáit nem érinti.\nSaját élményeken, anekdotákon alapul; némileg idealizál, olykor kritikus.\nA természet is főszereplő: a táj él, társalog."
+    }
+  ]
+}

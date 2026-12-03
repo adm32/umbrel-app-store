@@ -1,0 +1,68 @@
+{
+  "unit": "szo-mik",
+  "id": "szo-mik-jegyek",
+  "order": 6,
+  "name": "A novellák jellegzetességei",
+  "icon": "🗝️",
+  "color": "#7cc95a",
+  "sum": "Szabad függő beszéd, pletyka, balladaszerűség",
+  "learn": [
+    {
+      "id": "jegyek",
+      "title": "A Mikszáth-novellák jellegzetességei",
+      "b": [
+        "Szabad függő beszéd: az elbeszélő és a szereplő nézőpontja egymásra játszik.",
+        "Pletyka, szóbeszéd · elhallgatás és kihagyás → szaggatott előadásmód → balladaszerűség.",
+        "Babonák, hiedelmek · idill ↔ tragédia · bűn és bűnhődés · hűtlenség.",
+        "Állandó jelzők („pogány Filcsik”, „szegény Gélyi János”), anekdoták, romantikus természetfelfogás, esendő alakok."
+      ]
+    }
+  ],
+  "cards": [
+    {
+      "t": "flash",
+      "l": "jegyek",
+      "q": "Sorolj fel legalább 6 jellegzetességet a Mikszáth-novellákról!",
+      "a": "Szabad függő beszéd.\nPletyka, szóbeszéd.\nElhallgatás, kihagyás → balladaszerűség.\nBabonák, hiedelmek.\nIdill ↔ tragédia; bűn és bűnhődés.\nÁllandó jelzők („pogány Filcsik”, „szegény Gélyi János”).\nVisszatérő helyszínek, szereplők; anekdoták; romantikus természetfelfogás; esendő alakok."
+    },
+    {
+      "t": "mc",
+      "l": "jegyek",
+      "q": "Mi a szabad függő beszéd?",
+      "a": "Az elbeszélő és a szereplő nézőpontja, hangja egybeolvad",
+      "x": [
+        "Párbeszéd idézőjelekkel",
+        "Az író levele az olvasóhoz",
+        "Verses betét a prózában"
+      ],
+      "w": "Nem lehet eldönteni, hogy az író vagy a szereplő gondolatai öltenek formát."
+    },
+    {
+      "t": "cloze",
+      "l": "jegyek",
+      "s": "Az [elhallgatás] és a [kihagyás] szaggatott előadásmódot ad → balladaszerűség.",
+      "x": [
+        "ismétlés",
+        "magyarázat"
+      ],
+      "w": "Sugallja, mi történhetett."
+    },
+    {
+      "t": "type",
+      "l": "jegyek",
+      "q": "Állandó jelző Mikszáthnál: „… Filcsik”",
+      "a": "pogány",
+      "alt": [
+        "pogany"
+      ],
+      "w": "„Pogány Filcsik”, „szegény Gélyi János”."
+    },
+    {
+      "t": "tf",
+      "l": "jegyek",
+      "q": "A természet Mikszáthnál csak díszlet, nem kapcsolódik a történethez.",
+      "ok": false,
+      "w": "Fontos szerepe van: keretbe foglal, szinte él, összefonódik a szereplők életével."
+    }
+  ]
+}

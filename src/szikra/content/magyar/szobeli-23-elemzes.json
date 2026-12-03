@@ -1,0 +1,127 @@
+{
+  "unit": "szo-mik",
+  "id": "szo-mik-elemzes",
+  "order": 3,
+  "name": "Az a fekete folt – elemzés",
+  "icon": "🔥",
+  "color": "#7cc95a",
+  "sum": "Cím, helyszín, tűz, stílus, mondanivaló",
+  "learn": [
+    {
+      "id": "folt2",
+      "title": "Az a fekete folt – elemzés",
+      "b": [
+        "Cím: többértelmű – a felégetett akol helye ÉS Olej Tamás lelkén, becsületén esett folt.",
+        "Helyszín: Felvidék, a brezinai völgy – zárt világ, idill, harmónia. Idő: kb. 1 hét.",
+        "A bűn megjelenése az idill és a harmónia felbomlását okozza; a tűz: vezeklés, megtisztulás.",
+        "Stílus: romantikus (váratlan fordulat, lányszöktetés, ellentétes jellemek) + realista (Olej töprengései)."
+      ]
+    }
+  ],
+  "cards": [
+    {
+      "t": "mc",
+      "l": "folt2",
+      "q": "Mire utal a cím: Az a fekete folt?",
+      "a": "A felégetett akol helyére ÉS Olej Tamás lelkén, becsületén esett foltra",
+      "x": [
+        "Anika ruhájára",
+        "A herceg kastélyára",
+        "Egy tintafoltra a levélen"
+      ],
+      "w": "Többértelmű cím: valós és metaforikus jelentés."
+    },
+    {
+      "t": "mc",
+      "l": "folt2",
+      "q": "Mit jelképez a tűz a novellában?",
+      "a": "A vezeklést, a megtisztulást, az erkölcsi igényességet",
+      "x": [
+        "A szerelem lángját",
+        "A háborút",
+        "A gazdagságot"
+      ],
+      "w": "Olej nem tud becstelen módon élni, ezért pusztítja el az aklot."
+    },
+    {
+      "t": "mc",
+      "l": "folt2",
+      "q": "Mi okozza az idill és a harmónia felbomlását?",
+      "a": "A bűn megjelenése – a kívülről jövő erkölcstelenség és a zárt világ gyengesége",
+      "x": [
+        "Egy természeti katasztrófa",
+        "A háború kitörése",
+        "Matyi árulása"
+      ],
+      "w": "A „kinti világból” jövő kéjsóvár herceg ajánlata + a naivitás."
+    },
+    {
+      "t": "sort",
+      "l": "folt2",
+      "q": "Romantikus vagy realista vonás a novellában?",
+      "cats": [
+        "Romantikus",
+        "Realista"
+      ],
+      "ca": [
+        "váratlan fordulat",
+        "lányszöktetés",
+        "ellentétes jellemek"
+      ],
+      "cb": [
+        "Olej töprengéseinek részletes feltárása",
+        "a lelki vívódás ábrázolása"
+      ],
+      "w": "A két stílus keveredése = átmenet a romantikából a realizmusba."
+    },
+    {
+      "t": "match",
+      "l": "folt2",
+      "q": "Az a fekete folt adatai",
+      "pairs": [
+        [
+          "Megjelenés",
+          "1881, Tót atyafiak"
+        ],
+        [
+          "Helyszín",
+          "Felvidék, brezinai völgy"
+        ],
+        [
+          "Idő",
+          "kb. 1 hét"
+        ],
+        [
+          "Téma",
+          "egy apa bűne és bűnhődése"
+        ]
+      ],
+      "w": "Ezzel kezdd az elemzést."
+    },
+    {
+      "t": "tf",
+      "l": "folt2",
+      "q": "A helyszín bemutatása az idillt erősíti: kis ház, gyönyörű vidék, a természet szépsége, elzártság.",
+      "ok": true,
+      "w": "A harmónia és a béke világa – ezt bontja meg a bűn."
+    },
+    {
+      "t": "mc",
+      "l": "folt2",
+      "q": "Kinek a fordulatait utánozza az előadásmód?",
+      "a": "A népi mesemondókét",
+      "x": [
+        "A bibliai prófétákét",
+        "A francia szimbolistákét",
+        "A hivatalos jogi nyelvét"
+      ],
+      "w": "Népies kifejezések, pl. Anika ruhájának leírása."
+    },
+    {
+      "t": "flash",
+      "l": "folt2",
+      "q": "Mi Az a fekete folt mondanivalója? Mondd el!",
+      "a": "A bűn megjelenése az idill, a harmónia felbomlásához vezet.\nA kéjsóvár herceg erkölcstelen ajánlata a naiv szereplők bukásához vezet.\nOlej Tamás nem tud becstelen módon élni, ezért mindent felégetett maga mögött: önmagát vádolja és bünteti.\nEz a fekete folt: az akol helye és a lelkén esett folt."
+    }
+  ]
+}

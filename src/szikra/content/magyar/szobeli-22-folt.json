@@ -1,0 +1,184 @@
+{
+  "unit": "szo-mik",
+  "id": "szo-mik-folt",
+  "order": 2,
+  "name": "Az a fekete folt – történet",
+  "icon": "🐑",
+  "color": "#7cc95a",
+  "sum": "Tót atyafiak, Olej Tamás, Anika, a herceg",
+  "learn": [
+    {
+      "id": "tot",
+      "title": "Tót atyafiak (1881)",
+      "b": [
+        "Négy hosszabb elbeszélés: Az a fekete folt, Az aranykisasszony, Lapaj, a híres dudás, Jasztrabék pusztulása.",
+        "Hősei a világtól elzárt magányosok, hegyek között élő emberek – szorosan kötődnek a természethez.",
+        "Különc emberek: Olej Tamás, Lapaj, Jasztrab György.",
+        "Központi motívum: a bűn és a bűnhődés balladai megjelenítése; szociografikus elbeszélések."
+      ]
+    },
+    {
+      "id": "folt1",
+      "title": "Az a fekete folt – történet",
+      "b": [
+        "Olej Tamás brezinai bacsa (számadó juhász) lányával, Anikával él; 16 éve özvegy.",
+        "Taláry Pál herceg, a birtok ura 3 napig látogatja Anikát, a 4. napon a brezinai aklot ajánlja érte.",
+        "Olej egy pillanatra meginog → bűntudat, önvád gyötri.",
+        "Anika megszökik a herceggel → Olej felgyújtja az aklot a nyájjal együtt, és elhagyja a vidéket."
+      ]
+    }
+  ],
+  "cards": [
+    {
+      "t": "mc",
+      "l": "folt1",
+      "q": "Milyen jellem Taláry Pál herceg?",
+      "a": "Elnagyolt jellem, gátlástalan, a gazdával szemben fölényes",
+      "x": [
+        "Becsületes, szerelmes fiatalember",
+        "Szegény, de jószívű juhász",
+        "Naiv, egyszerű falusi legény"
+      ],
+      "w": "Taktikával szerzi meg Anikát szeretőjének."
+    },
+    {
+      "t": "flash",
+      "l": "folt1",
+      "q": "Jellemezd Olej Tamást!",
+      "a": "Érző szívű, gondos apa, munkáját kifogástalanul végzi.\nÖsszhangban él a természettel és önmagával, szinte természeti lényként.\nA falusiak érzéketlennek hiszik, pedig mély érzésű, sokat gondolkodó ember.\nA gazdagság egy pillanatra megszédíti, de hatalmas árat fizet az erkölcsi megingásért."
+    },
+    {
+      "t": "mc",
+      "l": "tot",
+      "q": "Melyik NEM a Tót atyafiak elbeszélése?",
+      "a": "Bede Anna tartozása",
+      "x": [
+        "Az a fekete folt",
+        "Lapaj, a híres dudás",
+        "Jasztrabék pusztulása"
+      ],
+      "w": "Bede Anna tartozása A jó palócokban van."
+    },
+    {
+      "t": "order",
+      "l": "tot",
+      "q": "A Tót atyafiak négy elbeszélése – rakd a jegyzet sorrendjébe!",
+      "items": [
+        "Az a fekete folt",
+        "Az aranykisasszony",
+        "Lapaj, a híres dudás",
+        "Jasztrabék pusztulása"
+      ],
+      "w": "Négy hosszabb elbeszélés."
+    },
+    {
+      "t": "mc",
+      "l": "tot",
+      "q": "Milyenek a Tót atyafiak hősei?",
+      "a": "A világtól elzárt magányosok, akik szorosan kötődnek a természethez",
+      "x": [
+        "Városi polgárok és kapitalisták",
+        "Közlékeny, közösségben élő palócok",
+        "Elszegényedett dzsentrik"
+      ],
+      "w": "Különc emberek: Olej Tamás, Lapaj, Jasztrab György."
+    },
+    {
+      "t": "mc",
+      "l": "tot",
+      "q": "Mi a Tót atyafiak központi motívuma?",
+      "a": "A bűn és a bűnhődés balladai megjelenítése",
+      "x": [
+        "A háború borzalmai",
+        "A pénz hatalma a városban",
+        "A szerelmi boldogság"
+      ],
+      "w": "Alakjai realisztikusak, de döntéseikben túlzó, naiv (romantikus) figurák."
+    },
+    {
+      "t": "flash",
+      "l": "folt1",
+      "q": "Mondd el Az a fekete folt cselekményét 5 mondatban!",
+      "a": "Olej Tamás, a brezinai bacsa (számadó juhász) lányával, Anikával él; 16 éve özvegy.\nTaláry Pál herceg, a birtok ura 3 napig látogatja Anikát.\nA 4. napon beszél az apával: Anikáért a brezinai aklot ajánlja fel.\nOlej egy pillanatra meginog, utána bűntudat és önvád gyötri.\nAnika megszökik a herceggel; Olej felgyújtja az aklot a nyájjal együtt, és elhagyja a vidéket."
+    },
+    {
+      "t": "match",
+      "l": "folt1",
+      "q": "Párosítsd a szereplőket!",
+      "pairs": [
+        [
+          "Olej Tamás",
+          "brezinai bacsa, számadó juhász"
+        ],
+        [
+          "Anika",
+          "a bacsa 16 éves lánya"
+        ],
+        [
+          "Taláry Pál",
+          "herceg, a birtok ura"
+        ],
+        [
+          "Matyi",
+          "a bacsa segédje, Anika kedvese"
+        ]
+      ],
+      "w": "Négy szereplő – ennyit kell tudni."
+    },
+    {
+      "t": "mc",
+      "l": "folt1",
+      "q": "Mit ajánl fel Taláry Pál herceg Anikáért?",
+      "a": "A brezinai aklot (a birtokot, minden birkájával)",
+      "x": [
+        "Egy pesti házat",
+        "Száz aranyat",
+        "Hogy feleségül veszi"
+      ],
+      "w": "Ez a kísértés: a mesebeli gazdagság."
+    },
+    {
+      "t": "type",
+      "l": "folt1",
+      "q": "Hány éve özvegy Olej Tamás a novella elején?",
+      "a": "16",
+      "alt": [
+        "tizenhat",
+        "16 éve"
+      ],
+      "w": "Anika is 16 éves."
+    },
+    {
+      "t": "tf",
+      "l": "folt1",
+      "q": "A falusiak érzéketlennek tartják Olej Tamást, mert nem sírt a felesége temetésén.",
+      "ok": true,
+      "w": "Valójában mély érzésű: még mindig hallja felesége hangját a lombok susogásában."
+    },
+    {
+      "t": "mc",
+      "l": "folt1",
+      "q": "Mit tesz Olej Tamás a lánya szökése után?",
+      "a": "Felgyújtja az aklot a nyájjal együtt, és elhagyja a vidéket",
+      "x": [
+        "Utánamegy és visszahozza",
+        "Elfogadja a herceg ajándékát",
+        "Bepereli a herceget"
+      ],
+      "w": "Nem tud megbékélni önmagával – ítéletet hoz maga fölött."
+    },
+    {
+      "t": "order",
+      "l": "folt1",
+      "q": "Rakd sorba Az a fekete folt szerkezeti egységeit!",
+      "items": [
+        "Expozíció: a helyszín és Olej Tamás bemutatása",
+        "Bonyodalom: az ifjú herceg el akarja csábítani Anikát",
+        "Kibontakozás: a herceg ajánlata, Olej meginog, önvád",
+        "Tetőpont: Olej szembesül a lánya szökésével",
+        "Megoldás: felgyújtja az aklot, elhagyja a vidéket"
+      ],
+      "w": "Klasszikus öt egység – szóbelin erre építsd az elemzést."
+    }
+  ]
+}

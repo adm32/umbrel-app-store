@@ -1,0 +1,98 @@
+{
+  "unit": "szo-ady",
+  "id": "szo-ady-csinszka",
+  "order": 3,
+  "name": "Búcsúversek és Csinszka – szóban",
+  "icon": "🕊️",
+  "color": "#ff6fb5",
+  "sum": "A két búcsúvers, Őrizem a szemed, zárás",
+  "learn": [
+    {
+      "id": "bucsu2",
+      "title": "A két búcsúvers hasonlóságai",
+      "b": [
+        "Közös a keletkezés oka, az előzmények és a következmények; mindkettő búcsúvers.",
+        "Szóismétlések, motívumismétlések, figura etimologica, fokozások, egyéni szóalkotások.",
+        "Ütemhangsúlyos verselés, ritka rímkapcsolatok, sok rímtelen sor, soráthajlások.",
+        "Mindkettőben fontos a lírai beszélő beszédmódja – és kiegészítik egymást."
+      ]
+    },
+    {
+      "id": "csin2",
+      "title": "Csinszka – zárás",
+      "b": [
+        "Csinszka biztosította a menedéket: az élet szépségei → szimbólum.",
+        "Letisztult szerelem: védte a humánumot, a tegnapot (a háború idején!).",
+        "Zárómondat: „Ady szerelmi lírája így a gyötrő szenvedélytől a menedéket adó, megbékélt szeretetig ível.”"
+      ]
+    }
+  ],
+  "cards": [
+    {
+      "t": "flash",
+      "l": "bucsu2",
+      "q": "Hasonlítsd össze a két búcsúverset! (Elbocsátó, szép üzenet ↔ Valaki útra vált belőlünk)",
+      "a": "Mindkettő 1912, A magunk szerelme – Imádság a csalásért ciklus (1913).\nValaki…: T/1, fájdalmas-szomorú, múlt idő, hiány, elhagyatottság.\nElbocsátó…: E/1, gőgös-sértő, jelen idő, leszámolás, haragos elválás.\nUgyanannak az érzésnek két arca – kiegészítik egymást."
+    },
+    {
+      "t": "flash",
+      "l": "csin2",
+      "q": "Mondd el: kicsoda Csinszka, és milyenek a hozzá írt versek?",
+      "a": "Boncza Berta, Ady távoli rokona, Csucsán élt; 1914 első látogatás, 1915 esküvő; majdnem 20 év korkülönbség.\nAz egyetlen támasz, a menedék.\nNincs vívódás, egyszerű dalforma, idill, letisztult szerelem, a tegnap és a humánum védelme."
+    },
+    {
+      "t": "flash",
+      "l": "csin2",
+      "q": "Elemezd szóban az Őrizem a szemed című verset!",
+      "a": "1916 – az öregedő férfi vallomása, vigaszt keres a társban.\n1. vsz.: nyugalom, kéz és szem; a „vénülő” ismétlése.\n2. vsz.: kozmikus pusztulás, „ősi vad”, eltűnő rímek – I. világháború.\n3. vsz.: az 1. ismétlése, de már riadt kapaszkodás.\n4. vsz.: miért, meddig? – nincs válasz, de megmarad a szeretet igénye."
+    },
+    {
+      "t": "flash",
+      "l": "csin2",
+      "q": "Hogyan zárod a feleletet? (De ha mégis? + összegzés)",
+      "a": "De ha mégis? (1918): elégia, már nagyon beteg; kéri Csinszkát, tartsa meg „tegnapi embernek” – végrendeletszerű megbékélés.\nÖsszegzés: a perdita-versek és Léda gyötrő szenvedélyétől a Csinszka adta menedékig, a megbékélt szeretetig ível Ady szerelmi lírája."
+    },
+    {
+      "t": "mc",
+      "l": "bucsu2",
+      "q": "Melyik formai jegy közös a két búcsúversben?",
+      "a": "Ütemhangsúlyos verselés, ritka rímek, sok rímtelen sor, soráthajlások",
+      "x": [
+        "Időmértékes disztichon",
+        "Szigorú szonettforma",
+        "Felező nyolcas, bokorrím"
+      ],
+      "w": "Plusz: szóismétlések, figura etimologica, fokozások, egyéni szóalkotások."
+    },
+    {
+      "t": "type",
+      "l": "bucsu2",
+      "q": "Melyik alakzat ez: azonos tövű szavak egymás mellett („százszor-tört varázs”, „álmot álmodik”)?",
+      "a": "figura etimologica",
+      "alt": [
+        "figura etymologica",
+        "figura etimológika"
+      ],
+      "w": "Mindkét búcsúversben előfordul."
+    },
+    {
+      "t": "order",
+      "l": "csin2",
+      "q": "Rakd keletkezési sorrendbe!",
+      "items": [
+        "Valaki útra vált belőlünk",
+        "Elbocsátó, szép üzenet",
+        "Őrizem a szemed",
+        "De ha mégis?"
+      ],
+      "w": "1912. ápr. → 1912. máj. → 1916 → 1918."
+    },
+    {
+      "t": "tf",
+      "l": "csin2",
+      "q": "A Csinszka-versek letisztult szerelme a humánumot, a tegnapot védi.",
+      "ok": true,
+      "w": "A háború idején a tegnap, a múlt lesz megtartó érték."
+    }
+  ]
+}

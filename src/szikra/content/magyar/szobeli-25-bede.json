@@ -1,0 +1,115 @@
+{
+  "unit": "szo-mik",
+  "id": "szo-mik-bede",
+  "order": 5,
+  "name": "Bede Anna tartozása",
+  "icon": "⚖️",
+  "color": "#7cc95a",
+  "sum": "„A törvény, törvény” – bűn és bűnhődés",
+  "learn": [
+    {
+      "id": "bede",
+      "title": "Bede Anna tartozása",
+      "b": [
+        "Bűn és bűnhődés: Anna bűne orgazdaság, amelyet szeretője miatt követett el – mire megjön a végzés, már halott.",
+        "Anyja kifizeti a pénzbírságot, húga, Erzsi letöltené a fél év börtönt.",
+        "Tetőpont: kiderül a személycsere. Megoldás: a bírák egy kegyes hazugsággal felmentik.",
+        "Kulcsmondat: „A törvény, törvény” – Bedéné, Erzsi, az elnök, végül a szél is ismétli."
+      ]
+    }
+  ],
+  "cards": [
+    {
+      "t": "mc",
+      "l": "bede",
+      "q": "Milyen erkölcsi értékrendet képvisel Bede Erzsi és az édesanyja?",
+      "a": "Rendkívül szigorút: aki bűnt követett el, annak jóvá kell tennie, vagy bűnhődnie kell érte",
+      "x": [
+        "Laza, megengedő értékrendet",
+        "A városi polgárok értékrendjét",
+        "Semmilyet, csak a pénz számít"
+      ],
+      "w": "A bíróság ezzel szemben az evilági törvények képviselője."
+    },
+    {
+      "t": "tf",
+      "l": "bede",
+      "q": "A bírák a személycsere kiderülése után megenyhülnek, és egy kegyes hazugsággal felmentik Erzsit.",
+      "ok": true,
+      "w": "Eleinte természetesnek tartják a büntetés letöltését."
+    },
+    {
+      "t": "flash",
+      "l": "bede",
+      "q": "Mondd el a Bede Anna tartozása cselekményét!",
+      "a": "Anna orgazdaságot követett el (szeretője miatt), de mire megjön a végzés, már halott.\nAnyja kifizeti a pénzbírságot, húga, Erzsi elmegy letölteni a fél év börtönt, mert hiszi: Anna lelke csak így nyugodhat.\nA bíróságon kiderül a személycsere.\nA bírák egy kegyes hazugsággal felmentik Annát – így Erzsit is."
+    },
+    {
+      "t": "mc",
+      "l": "bede",
+      "q": "Mi volt Bede Anna bűne?",
+      "a": "Orgazdaság, amelyet szeretője miatt követett el",
+      "x": [
+        "Lopás a malomból",
+        "Hamis tanúzás",
+        "Gyújtogatás"
+      ],
+      "w": "Ezért „tartozik”: a büntetést még nem töltötte le."
+    },
+    {
+      "t": "cloze",
+      "l": "bede",
+      "s": "A mű kulcsmondata: „A [törvény], [törvény].”",
+      "x": [
+        "bűn",
+        "igazság",
+        "Isten"
+      ],
+      "w": "Bedéné mondja Erzsinek → Erzsi a bíráknak → az elnök mormogja → végül a szél is ismétli."
+    },
+    {
+      "t": "order",
+      "l": "bede",
+      "q": "Rakd sorba a Bede Anna tartozása szerkezeti egységeit!",
+      "items": [
+        "Bevezetés: a környezet és a tárgyalóterem",
+        "Bonyodalom: Erzsi és a bírósági végzés",
+        "Kibontakozás: megismerjük a bűntettet és a döntést",
+        "Tetőpont: kiderül a személycsere",
+        "Megoldás: kegyes hazugsággal felmentik"
+      ],
+      "w": "Rövid, sűrített novella – Mikszáth a sűrítés mestere."
+    },
+    {
+      "t": "mc",
+      "l": "bede",
+      "q": "Hogyan oldják meg a bírák a helyzetet?",
+      "a": "Egy kegyes hazugsággal felmentik Annát, így Erzsit is",
+      "x": [
+        "Lecsukják Erzsit fél évre",
+        "Az anyát ítélik el",
+        "Elhalasztják a tárgyalást"
+      ],
+      "w": "„Hibás írást küldtünk hozzátok…” – az emberség győz."
+    },
+    {
+      "t": "mc",
+      "l": "bede",
+      "q": "Milyen a környezet szerepe a Bede Anna tartozásában?",
+      "a": "Érzékelteti a hangulatot: tél, hideg, köd, rideg terem – a szél mintha kísértet járna",
+      "x": [
+        "Vidám tavaszi kirándulás",
+        "Nincs semmilyen szerepe",
+        "Nyári aratás"
+      ],
+      "w": "Megelevenedik: a falon lévő képek biztatják Erzsit, a szél megrázza az ablakot."
+    },
+    {
+      "t": "tf",
+      "l": "bede",
+      "q": "Bede Erzsi naiv, vallásos hitére, a túlvilág népies elképzelésére épül a novella.",
+      "ok": true,
+      "w": "Szerinte Anna lelke nem nyugodhat meg, mert bűnösként halt meg."
+    }
+  ]
+}

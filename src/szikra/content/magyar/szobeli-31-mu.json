@@ -1,0 +1,146 @@
+{
+  "unit": "szo-her",
+  "id": "szo-her-mu",
+  "order": 1,
+  "name": "A mű és a történelmi háttér",
+  "icon": "🏛️",
+  "color": "#f2b84b",
+  "sum": "1919, allegória · Bakócz, II. Gyula, Medici",
+  "learn": [
+    {
+      "id": "mu",
+      "title": "A mű: kisregény, 1919",
+      "b": [
+        "Történelmi kisregény; első megjelenés: Új Idők, 1919. január 5. – március 30.",
+        "Háromszor jelölték irodalmi Nobel-díjra (1925, 1926, 1927).",
+        "Történelmi allegória: a mohácsi katasztrófa előtti Magyarország = a Trianon előtti Magyarország.",
+        "Egyértelmű párhuzam a Monarchia összeomlása és Mohács között. Szerb Antal: „nemesen koncentrált történelmi miniatűr”, Kelet és Nyugat ellentéte."
+      ]
+    },
+    {
+      "id": "hatter",
+      "title": "Történelmi háttér (1512–1513)",
+      "b": [
+        "Uralkodó: a gyengekezű II. Ulászló – helyette Bakócz Tamás esztergomi érsek, konstantinápolyi pátriárka az ország erős embere.",
+        "Bakócz felismeri a török veszélyt: ha pápa lenne, a kereszténység összefogna, és megvédené az országot.",
+        "II. Gyula (Julius) pápa a gazdag Medici-család sarját, Giovanni de' Medicit támogatja – 1513-ban X. Leó néven ő lesz a pápa.",
+        "Közös céljuk: a reformtörekvések visszaszorítása, a Szent Péter-bazilika építése, a római művészek támogatása."
+      ]
+    }
+  ],
+  "cards": [
+    {
+      "t": "mc",
+      "l": "mu",
+      "q": "Mikor keletkezett Az élet kapuja?",
+      "a": "1919",
+      "x": [
+        "1894",
+        "1906",
+        "1926"
+      ],
+      "w": "Új Idők, 1919. január 5. – március 30."
+    },
+    {
+      "t": "mc",
+      "l": "mu",
+      "q": "Hányszor jelölték Nobel-díjra?",
+      "a": "Háromszor (1925, 1926, 1927)",
+      "x": [
+        "Egyszer (1919)",
+        "Kétszer (1920, 1921)",
+        "Soha"
+      ],
+      "w": "Esztétikai érdemei mellett a kora miatt is."
+    },
+    {
+      "t": "mc",
+      "l": "mu",
+      "q": "Minek a történelmi allegóriája a mű?",
+      "a": "A Trianon előtti Magyarországnak (Mohács előtt = Trianon előtt)",
+      "x": [
+        "Az 1848-as forradalomnak",
+        "A török hódoltságnak",
+        "A reformkornak"
+      ],
+      "w": "Párhuzam: a Monarchia összeomlása ↔ Mohács."
+    },
+    {
+      "t": "cloze",
+      "l": "mu",
+      "s": "Szerb Antal: Az élet kapuja a „nemesen koncentrált történelmi [miniatűr]”, [Kelet] és Nyugat mesterien kidolgozott ellentéte.",
+      "x": [
+        "regény",
+        "tragédia",
+        "Észak"
+      ],
+      "w": "Ezt az idézetet érdemes a felelet elején megemlíteni."
+    },
+    {
+      "t": "match",
+      "l": "hatter",
+      "q": "Párosítsd a történelmi szereplőket!",
+      "pairs": [
+        [
+          "II. Ulászló",
+          "gyengekezű magyar király"
+        ],
+        [
+          "Bakócz Tamás",
+          "esztergomi érsek, a pápai trónra pályázik"
+        ],
+        [
+          "II. Gyula",
+          "a haldokló „harcos pápa”"
+        ],
+        [
+          "Giovanni de' Medici",
+          "1513-ban X. Leó pápa lesz"
+        ]
+      ],
+      "w": "Ez a történelmi háttér gerince."
+    },
+    {
+      "t": "type",
+      "l": "hatter",
+      "q": "Mely években játszódik a regény? (pl. 1600–1601)",
+      "a": "1512–1513",
+      "alt": [
+        "1512-1513",
+        "1512 1513"
+      ],
+      "w": "1512 januárjától 1513 tavaszáig, Rómában."
+    },
+    {
+      "t": "mc",
+      "l": "hatter",
+      "q": "Miért akar Bakócz pápa lenni?",
+      "a": "Hogy létrehozza a keresztények ligáját a török ellen, és megmentse az országot",
+      "x": [
+        "Mert gazdag akar lenni",
+        "Hogy befejezze a Szent Péter-bazilikát",
+        "Hogy megreformálja az egyházat"
+      ],
+      "w": "A pápaság pénzt és hatalmat jelentett volna a török elleni harchoz."
+    },
+    {
+      "t": "mc",
+      "l": "hatter",
+      "q": "Mit tartott II. Gyula és Medici fő céljának?",
+      "a": "A reformmozgalmak megfékezését és a Szent Péter-bazilika építését",
+      "x": [
+        "A török elleni keresztes hadjáratot",
+        "Magyarország megvédését",
+        "Bakócz támogatását"
+      ],
+      "w": "Plusz a római művészek támogatását."
+    },
+    {
+      "t": "tf",
+      "l": "hatter",
+      "q": "Bakócz Tamás végül pápa lett.",
+      "ok": false,
+      "w": "1513-ban Medici lett a pápa X. Leó néven; Bakóczék csalódottan távoznak."
+    }
+  ]
+}

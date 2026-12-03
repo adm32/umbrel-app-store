@@ -443,8 +443,9 @@ async function viewHome() {
       h('div', { class: 'mr', html: ringSVG(pct(sp.memo), { r: 20, w: 6, vb: 52, grad: ['#b69cff', '#ff6fb5'] }) + `<b>${pct(sp.memo)}%</b>` }),
       h('div', { class: 't' }, p.title), h('div', { class: 's' }, `${n} versszak · ${S.topics[p.topic].name}`));
   }));
-  const tiles = h('div', { class: 'tiles' }, subj.topics.map((t, i) => {
-    const ts = stTopic(t.id);
+  let ti = 0;
+  const tile = t => {
+    const i = ti++, ts = stTopic(t.id);
     const el = h('button', { class: 'tile', style: { '--c': t.color }, onclick: () => location.hash = '#/t/' + t.id },
       h('span', { class: 'em' }, t.icon),
       h('span', {}, h('div', { class: 'nm' }, t.name), h('div', { class: 'sm' }, t.sum || ''), bar(pct(ts.known), t.color)),
@@ -452,10 +453,23 @@ async function viewHome() {
     el.style.setProperty('--c', t.color);
     if (first && !RM()) el.animate([{ opacity: 0, transform: 'translateY(18px) scale(.97)' }, { opacity: 1, transform: 'none' }], { duration: 380, delay: 120 + i * 45, easing: 'cubic-bezier(.34,1.56,.64,1)', fill: 'backwards' });
     return el;
-  }));
+  };
+  // one block per unit; units of a group (the oral exam topics) get a shared header with a
+  // mixed round of all of them, and each its own whole-unit round
+  const live = subj.units.filter(u => subj.topics.some(t => t.unit === u.id));
+  const units = live.map((u, ui) => {
+    const ts = subj.topics.filter(t => t.unit === u.id);
+    const grp = u.group ? live.filter(v => v.group === u.group) : [];
+    const head = u.group && live[ui - 1]?.group !== u.group ? [
+      h('h2', { class: 'grp' }, u.group, h('span', {}, `${grp.length} tétel · a tanár választ közülük`)),
+      grp.length > 1 ? h('button', { class: 'chip mix', onclick: () => start({ mode: 'unit', unit: grp.map(v => v.id).join(',') }) }, `🎲 Mind a ${grp.length} vegyesen`) : null] : null;
+    const all = u.group ? h('button', { class: 'uall', 'aria-label': 'Egész tétel', onclick: () => start({ mode: 'unit', unit: u.id }) }, '▶ Egész', h('i', {}, ' tétel')) : null;
+    const title = u.group ? h('h3', { class: 'sec unit ingrp' }, h('div', {}, u.name, h('span', {}, u.sub || '')), all) : h('h3', { class: 'sec unit' }, u.name, h('span', {}, u.sub || ''));
+    return [head, title, h('div', { class: 'tiles' }, ts.map(tile))];
+  });
   const root = h('div', {}, topBar(st), exam, go, chips,
     memoPoems.length ? [h('h3', { class: 'sec' }, 'Memoriterek', h('span', {}, 'fejből kell tudni')), memos] : null,
-    h('h3', { class: 'sec unit' }, subj.units[0]?.name || subj.name, h('span', {}, subj.units[0]?.sub || '')), tiles,
+    units,
     h('p', { class: 'foot' }, `Szikra ${S.lib.version} · ${subj.topics.reduce((a, t) => a + t.cardCount, 0)} kártya · ${memoPoems.length} memoriter`));
   root._after = () => countUp($('.rv', root), 0, readiness, 1100);
   return root;
@@ -848,7 +862,7 @@ async function viewPlay(qs) {
     const subj = S.lib.subjects[0];
     const rows = [];
     const bs = subj && before.subjects.find(s => s.id === subj.id), as = subj && after?.subjects.find(s => s.id === subj.id);
-    if (bs && as) rows.push([subj.units[0]?.name || subj.name, bs.known, as.known, 'var(--spark)']);
+    if (bs && as) rows.push([subj.name, bs.known, as.known, 'var(--spark)']);
     for (const id of [...play.touched].slice(0, 3)) {
       const b = before.topics.find(t => t.id === id), a = after?.topics.find(t => t.id === id);
       if (b && a) rows.push([`${S.topics[id].icon} ${S.topics[id].name}`, b.known, a.known, S.topics[id].color]);
@@ -1096,11 +1110,23 @@ const R = {
   },
   flash(it, done) {
     const c = it.card; let flipped = false, locked = false;
-    const f = h('div', { class: 'flip' }, h('div', { class: 'inner' }, h('div', { class: 'face' }, h('p', { class: 'q' }, c.q), h('p', { class: 'hint' }, 'gondold végig, aztán koppints')), h('div', { class: 'face bk' }, h('p', { class: 'q' }, c.a))));
+    const lines = String(c.a).split('\n').filter(Boolean);
+    const fr = h('div', { class: 'face fr' }, h('p', { class: 'q' }, c.q), h('p', { class: 'hint' }, '🗣️ Mondd el hangosan, aztán koppints ide'));
+    const bk = h('div', { class: 'face bk', 'aria-hidden': 'true' }, lines.length > 1 ? h('ul', { class: 'fl-ans' }, lines.map(l => h('li', {}, l))) : h('p', { class: 'q' }, c.a));
+    const f = h('div', { class: 'flip', role: 'button', tabindex: '0', 'aria-label': 'Válasz megmutatása' }, h('div', { class: 'inner' }, fr, bk));
     const yes = h('button', { class: 'btn mint', disabled: true, onclick: () => grade(true) }, 'Tudtam ✓'), no = h('button', { class: 'btn coral', disabled: true, onclick: () => grade(false) }, 'Nem ment');
-    f.addEventListener('click', () => { if (flipped) return; flipped = true; f.classList.add('on'); yes.disabled = no.disabled = false; SND.page(); });
-    function grade(ok) { if (locked) return; locked = true; done(ok, { el: f, ans: c.a }); }
-    return { body: [f], foot: h('div', { class: 'grid2' }, no, yes) };
+    function flip() {
+      if (flipped) return; flipped = true;
+      f.classList.add('on'); f.removeAttribute('role'); f.removeAttribute('tabindex'); f.removeAttribute('aria-label');
+      fr.setAttribute('aria-hidden', 'true'); bk.removeAttribute('aria-hidden');
+      yes.disabled = no.disabled = false; SND.page();
+    }
+    f.addEventListener('click', flip);
+    function grade(ok) { if (locked || !flipped) return; locked = true; done(ok, { el: f }); }
+    return {
+      body: [f], foot: h('div', { class: 'grid2' }, no, yes),
+      keys: k => { if (!flipped) { if (k === 'Enter' || k === ' ') flip(); return; } if (k === 'ArrowRight' || k === '2') grade(true); if (k === 'ArrowLeft' || k === '1') grade(false); }
+    };
   }
 };
 

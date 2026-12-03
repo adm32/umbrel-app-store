@@ -32,7 +32,7 @@ type Session struct {
 }
 
 type SessionQuery struct {
-	Mode, Subject, Topic, Poem, Kind string
+	Mode, Subject, Topic, Poem, Kind, Unit string
 }
 
 const roundSize = 10
@@ -65,6 +65,35 @@ func buildSession(lib *Library, subjects []*Subject, p *Progress, q SessionQuery
 		if t := lib.Topics[q.Topic]; t != nil && mine[t.ID] {
 			pool, title = t.Cards, t.Name
 		}
+	case "unit": // one unit, or several ("a,b,c"), with new cards taken from each unit in turn
+		want := map[string]bool{}
+		for _, u := range strings.Split(q.Unit, ",") {
+			want[u] = true
+		}
+		var names []string
+		for _, u := range subj.Units {
+			if want[u.ID] {
+				names = append(names, u.Name)
+				if title == "Napi kör" && u.Group != "" {
+					title = u.Group
+				}
+			}
+		}
+		if len(names) == 1 {
+			title = names[0]
+		}
+		pos := map[string]int{}
+		next := map[string]int{}
+		for _, t := range subj.Topics {
+			if want[t.Unit] && mine[t.ID] {
+				for _, c := range t.Cards {
+					pos[c.ID] = next[t.Unit]
+					next[t.Unit]++
+				}
+				pool = append(pool, t.Cards...)
+			}
+		}
+		sort.SliceStable(pool, func(i, j int) bool { return pos[pool[i].ID] < pos[pool[j].ID] })
 	case "poem":
 		if po := lib.Poems[q.Poem]; po != nil && mine[po.Topic] {
 			title = po.Title
@@ -143,7 +172,7 @@ func buildSession(lib *Library, subjects []*Subject, p *Progress, q SessionQuery
 	total := func() int { return len(reviews) + len(news) }
 
 	switch q.Mode {
-	case "topic", "poem", "memo":
+	case "topic", "unit", "poem", "memo":
 		maxDue := 5
 		if q.Mode == "memo" {
 			maxDue = 6
@@ -224,23 +253,33 @@ func buildSession(lib *Library, subjects []*Subject, p *Progress, q SessionQuery
 				takeR(c)
 			}
 		}
-		// 3) new cards from the least known topic that still has new cards
-		var target *Topic
-		best := 2.0
-		for _, t := range subj.Topics {
-			hasNew := false
-			for _, c := range t.Cards {
-				if fresh(c) && !isMemo(c) {
-					hasNew = true
-					break
+		// 3) new cards from the least known topic that still has new cards; a small topic is
+		// topped up from the next least known one
+		for picked := map[string]bool{}; total() < n; {
+			var target *Topic
+			best := 2.0
+			for _, t := range subj.Topics {
+				if picked[t.ID] {
+					continue
+				}
+				hasNew := false
+				for _, c := range t.Cards {
+					if fresh(c) && !isMemo(c) && !taken[c.ID] {
+						hasNew = true
+						break
+					}
+				}
+				if k := topicKnown(t, p, now); hasNew && k < best {
+					target, best = t, k
 				}
 			}
-			if k := topicKnown(t, p, now); hasNew && k < best {
-				target, best = t, k
+			if target == nil {
+				break
 			}
-		}
-		if target != nil {
-			title = "Napi kör · " + target.Name
+			picked[target.ID] = true
+			if len(picked) == 1 {
+				title = "Napi kör · " + target.Name
+			}
 			for _, c := range target.Cards {
 				if total() < n && fresh(c) && !isMemo(c) && !taken[c.ID] {
 					takeN(c)

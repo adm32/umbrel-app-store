@@ -1,0 +1,167 @@
+{
+  "unit": "szo-her",
+  "id": "szo-her-herczeg",
+  "order": 0,
+  "name": "Herczeg Ferenc",
+  "icon": "🖋️",
+  "color": "#f2b84b",
+  "sum": "A feladat, élete, írói helye",
+  "learn": [
+    {
+      "id": "vaz",
+      "title": "Az élet kapuja – a felelet váza",
+      "b": [
+        "1. Herczeg Ferenc élete és írói helye (Versec, Új Idők, Jókai és Mikszáth a példaképei).",
+        "2. A mű: kisregény, 1919, Nobel-jelölés; történelmi allegória (Mohács előtt = Trianon előtt).",
+        "3. Történelmi háttér: 1512–1513, II. Ulászló, Bakócz Tamás, II. Gyula, Medici.",
+        "4. Cselekmény és szerkezet: két szál, drámai felépítés.",
+        "5. A kapu szimbóluma és a szereplők (Bakócz, II. Gyula, Vértesi, Fiametta).",
+        "6. Zárlat: Herkules-torzó, történelmi paradoxon, a magyarság sorsa és jövője."
+      ]
+    },
+    {
+      "id": "elet",
+      "title": "Herczeg Ferenc élete",
+      "b": [
+        "1863, Versec; német családban, német anyanyelvű (eredeti neve Herczog, sváb származású). Apja gyógyszerész, majd polgármester.",
+        "Temesvár, majd Szeged – itt tanul meg magyarul; jogot végez.",
+        "1887: párbajban megöl egy katonatisztet → 4 hónap fegyház; a börtönben írja első regényét (Fenn és lenn).",
+        "Kisfaludy Társaság, MTA tagja; Jókai halála után a Petőfi-Társaság elnöke; 1894-től országgyűlési képviselő."
+      ]
+    },
+    {
+      "id": "hely",
+      "title": "Írói helye",
+      "b": [
+        "1894-ben alapította az Új Idők hetilapot (1949-ig jelent meg) → a nemzeti-konzervatív irány szervezője.",
+        "A magyar középosztály írója; példaképei: Jókai és Mikszáth. Tudatos író, széles olvasóközönség.",
+        "Két pályaszakasz: kb. 1920 előtt előremutató teljesítmény; utána a Horthy-rendszer reprezentatív írója.",
+        "Történelmi regényeiben a nagy szereplők csak a háttérben bukkannak fel – Bakócz is hamar háttérbe vonul."
+      ]
+    }
+  ],
+  "cards": [
+    {
+      "t": "order",
+      "l": "vaz",
+      "q": "Az élet kapuja: rakd sorba a felelet részeit!",
+      "items": [
+        "Herczeg Ferenc élete és írói helye",
+        "A mű: 1919, kisregény, történelmi allegória",
+        "Történelmi háttér: Bakócz, II. Gyula, 1512–1513",
+        "Cselekmény: a két szál, drámai szerkezet",
+        "A kapu szimbóluma és a szereplők",
+        "Zárlat: a magyarság sorsa és jövője"
+      ],
+      "w": "Pont ezt kéri a feladat: háttér, cselekmény, szerkezet, szereplők, a magyarság sorsa."
+    },
+    {
+      "t": "flash",
+      "l": "vaz",
+      "q": "Mi a tétel feladata? Mondd el, mit kell bemutatnod!",
+      "a": "Világkép és ábrázolásmód Herczeg Ferenc Az élet kapuja című kisregényében.\nMutasd be a regény történelmi hátterét, cselekményét, szerkezetét!\nRöviden jellemezd a szereplőket!\nVilágítsd meg, hogyan látja az elbeszélő a magyarság sorsát, jövőjét!"
+    },
+    {
+      "t": "mc",
+      "l": "elet",
+      "q": "Hol és mikor született Herczeg Ferenc?",
+      "a": "1863-ban, Versecen",
+      "x": [
+        "1847-ben, Szklabonyán",
+        "1877-ben, Érmindszenten",
+        "1863-ban, Szegeden"
+      ],
+      "w": "Német családban, német anyanyelvűként lett magyar író."
+    },
+    {
+      "t": "mc",
+      "l": "elet",
+      "q": "Mi volt Herczeg eredeti neve?",
+      "a": "Herczog",
+      "x": [
+        "Hertzl",
+        "Herzfeld",
+        "Hercegh"
+      ],
+      "w": "Sváb származású, német anyanyelvű."
+    },
+    {
+      "t": "mc",
+      "l": "elet",
+      "q": "Hol tanult meg magyarul?",
+      "a": "Szegeden, a gimnáziumi évei alatt",
+      "x": [
+        "Versecen, otthon",
+        "Pesten, az egyetemen",
+        "Bécsben"
+      ],
+      "w": "Temesvár, majd Szeged – itt tanul meg magyarul."
+    },
+    {
+      "t": "flash",
+      "l": "elet",
+      "q": "Mi történt 1887-ben Herczeg életében?",
+      "a": "Párbajban megölt egy katonatisztet.\n4 hónap fegyházat kapott.\nA börtönben írta meg első regényét: Fenn és lenn."
+    },
+    {
+      "t": "type",
+      "l": "elet",
+      "q": "Mi a címe Herczeg első regényének, amelyet a börtönben írt?",
+      "a": "Fenn és lenn",
+      "alt": [
+        "fenn es lenn"
+      ],
+      "w": "1887 után, a 4 hónapos fegyház alatt."
+    },
+    {
+      "t": "mc",
+      "l": "hely",
+      "q": "Melyik hetilapot alapította 1894-ben?",
+      "a": "Új Idők",
+      "x": [
+        "Nyugat",
+        "Szegedi Napló",
+        "Vasárnapi Újság"
+      ],
+      "w": "1949-ig jelent meg; a nemzeti-konzervatív irány lapja."
+    },
+    {
+      "t": "mc",
+      "l": "hely",
+      "q": "Kik voltak Herczeg példaképei?",
+      "a": "Jókai és Mikszáth",
+      "x": [
+        "Ady és Babits",
+        "Petőfi és Arany",
+        "Vajda és Reviczky"
+      ],
+      "w": "A magyar középosztály írója lett."
+    },
+    {
+      "t": "tf",
+      "l": "hely",
+      "q": "Herczeg Jókai halála után a Petőfi-Társaság elnöke lett.",
+      "ok": true,
+      "w": "Emellett a Kisfaludy Társaság és az MTA tagja."
+    },
+    {
+      "t": "sort",
+      "l": "hely",
+      "q": "Melyik pályaszakaszra jellemző?",
+      "cats": [
+        "Kb. 1920 előtt",
+        "Horthy-korszak"
+      ],
+      "ca": [
+        "lektürszerző, jó témák",
+        "előremutató teljesítmény"
+      ],
+      "cb": [
+        "a rendszer reprezentatív írója",
+        "silányabb munkák",
+        "szembenáll a modern törekvésekkel"
+      ],
+      "w": "Két pályaszakasz – az élet kapuja még az első végén született (1919)."
+    }
+  ]
+}

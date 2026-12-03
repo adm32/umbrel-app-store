@@ -1,0 +1,172 @@
+{
+  "unit": "szo-mik",
+  "id": "szo-mik-bev",
+  "order": 0,
+  "name": "A tétel és Mikszáth",
+  "icon": "📜",
+  "color": "#7cc95a",
+  "sum": "A feladat, az idézetek, Mikszáth helye",
+  "links": [
+    {
+      "title": "Videó: Mikszáth novellái",
+      "url": "https://youtu.be/joBCbvUCawc"
+    }
+  ],
+  "learn": [
+    {
+      "id": "vaz",
+      "title": "Mikszáth – a felelet váza",
+      "b": [
+        "1. Bevezetés: Mikszáth (1847–1910) élete, helye: Jókai után a legolvasottabb, átmenet a romantikából a realizmusba.",
+        "2. Az újszerű parasztábrázolás: a tót és palóc kisemberek főhőssé válnak, mély lelki életük van; az írói világ jellemzői.",
+        "3. Tót atyafiak (1881) → Az a fekete folt részletes elemzése (cím, szerkezet, szereplők, tűz, mondanivaló).",
+        "4. A jó palócok (1882) → Bede Anna tartozása; röviden: Timár Zsófi özvegysége, A bágyi csoda.",
+        "5. A Mikszáth-novellák jellegzetességei (szabad függő beszéd, pletyka, elhallgatás, balladaszerűség) → zárás."
+      ]
+    },
+    {
+      "id": "feladat",
+      "title": "Mikszáth – a 8. tétel és az idézetek",
+      "b": [
+        "Feladat: Jellemezze Mikszáth Kálmán újszerű parasztábrázolását a Tót atyafiak és A jó palócok című elbeszéléskötete alapján!",
+        "Szerb Antal: Mikszáth paraszt-novellái a novella tökéletes mintái – a műfaj törvénye, hogy egy sorsfordulatot mutasson be, és semmi mást.",
+        "Nyilassy Balázs: e világban a legnagyobb bűn a közösség rendjét megbontó külső kapcsolat (Olej, Anika, Bede Erzsi).",
+        "…és ez a bűn még nagyobb, jóvátehetetlenebb, ha kívülről, magasabb társadalmi rétegből jön (pl. Taláry herceg)."
+      ]
+    },
+    {
+      "id": "elet",
+      "title": "Mikszáth Kálmán (1847–1910)",
+      "b": [
+        "Palócföldön, Szklabonyán született (1847), felvidéki, evangélikus kisbirtokos családban.",
+        "Felvidéki élmények: jól ismerte a szlovákokat (tótokat) és a palócembereket – ők lesznek a hősei.",
+        "1881: Tót atyafiak · 1882: A jó palócok → ez a két kötet hozza meg a hírnevét."
+      ]
+    },
+    {
+      "id": "hely",
+      "title": "Helye az irodalomban",
+      "b": [
+        "Jókai mellett a legolvasottabb 19. századi magyar író; nagysága a kisebb műfajokban (novella, karcolat, rajz, kisregény).",
+        "Átmenet a romantikából a realizmusba: folytatja Jókait (életkép, anekdota), de józanabb romantikával, közelebb az élethez.",
+        "Éles megfigyelő, illúziók nélkül ábrázol; a realista művekből már hiányzik az eszményítés, a pátosz."
+      ]
+    }
+  ],
+  "cards": [
+    {
+      "t": "order",
+      "l": "vaz",
+      "q": "Mikszáth: rakd sorba a felelet részeit!",
+      "items": [
+        "Bevezetés: Mikszáth, a tót és palóc világ ismerője",
+        "Az újszerű parasztábrázolás, az írói világ",
+        "Tót atyafiak – Az a fekete folt elemzése",
+        "A jó palócok – Bede Anna tartozása (+ bágyi csoda, Timár Zsófi)",
+        "A Mikszáth-novellák jellegzetességei, összegzés"
+      ],
+      "w": "Életút → írói világ → két kötet egy-egy novellával → jellegzetességek."
+    },
+    {
+      "t": "mc",
+      "l": "feladat",
+      "q": "Szerb Antal szerint mi a novella legnagyobb műfajtörvénye?",
+      "a": "Hogy egy sorsfordulatot mutasson be, és semmi mást",
+      "x": [
+        "Hogy sok szereplőt mozgasson",
+        "Hogy verses formában szóljon",
+        "Hogy boldog véggel záruljon"
+      ],
+      "w": "Mikszáth paraszt-novellái ennek klasszikus, tökéletes mintái."
+    },
+    {
+      "t": "mc",
+      "l": "feladat",
+      "q": "Nyilassy Balázs szerint mi a legnagyobb bűn Mikszáth parasztvilágában?",
+      "a": "A közösség rendjét megbontó külső kapcsolat",
+      "x": [
+        "A lopás",
+        "A szegénység",
+        "A babona"
+      ],
+      "w": "Még nagyobb a bűn, ha magasabb társadalmi rétegből jön – pl. Taláry herceg."
+    },
+    {
+      "t": "flash",
+      "l": "feladat",
+      "q": "Mi a 8. tétel feladata? Mondd el a két idézettel együtt!",
+      "a": "Jellemezd Mikszáth újszerű parasztábrázolását a Tót atyafiak és A jó palócok alapján!\nSzerb Antal: a paraszt-novellák a novella tökéletes mintái – egy sorsfordulatot mutatnak be, semmi mást.\nNyilassy Balázs: a legnagyobb bűn a közösség rendjét megbontó külső kapcsolat (Olej, Anika, Bede Erzsi) – főleg ha magasabb társadalmi rétegből jön."
+    },
+    {
+      "t": "mc",
+      "l": "elet",
+      "q": "Hol született Mikszáth Kálmán?",
+      "a": "Szklabonyán, Palócföldön",
+      "x": [
+        "Szegeden",
+        "Rimaszombatban",
+        "Brezinán"
+      ],
+      "w": "1847, felvidéki evangélikus kisbirtokos család."
+    },
+    {
+      "t": "type",
+      "l": "elet",
+      "q": "Mikszáth Kálmán születési és halálozási éve? (pl. 1800–1850)",
+      "a": "1847–1910",
+      "alt": [
+        "1847-1910",
+        "1847 1910"
+      ],
+      "w": "1847–1910."
+    },
+    {
+      "t": "match",
+      "l": "elet",
+      "q": "Párosítsd az évszámot!",
+      "pairs": [
+        [
+          "1847",
+          "születés, Szklabonya"
+        ],
+        [
+          "1881",
+          "Tót atyafiak"
+        ],
+        [
+          "1882",
+          "A jó palócok"
+        ],
+        [
+          "1910",
+          "halál"
+        ]
+      ],
+      "w": "A két kötet egymás után, 1881 és 1882."
+    },
+    {
+      "t": "mc",
+      "l": "hely",
+      "q": "Melyik irányzatok közötti átmenet írója Mikszáth?",
+      "a": "A romantikából a realizmusba",
+      "x": [
+        "A szimbolizmusból az expresszionizmusba",
+        "A klasszicizmusból a romantikába",
+        "A realizmusból a szecesszióba"
+      ],
+      "w": "Jelentős érdemei vannak a romantikából a realizmusba való átmenetben."
+    },
+    {
+      "t": "mc",
+      "l": "hely",
+      "q": "Kinek a folytatója Mikszáth (életkép, anekdota, típusrajz)?",
+      "a": "Jókai Mórnak",
+      "x": [
+        "Petőfi Sándornak",
+        "Ady Endrének",
+        "Herczeg Ferencnek"
+      ],
+      "w": "Új vonás nála: józanabb romantika, közelebb az élethez."
+    }
+  ]
+}

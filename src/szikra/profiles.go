@@ -33,7 +33,7 @@ type Profiles struct {
 
 var defaultProfiles = []Profile{{ID: "adam", Name: "Ádám", Avatar: "maci", Theme: "szikra"}, {ID: "hanna", Name: "Hanna", Avatar: "nyuszi", Theme: "pink"}}
 
-// examFor is the test date a new profile starts with: Ádám's Thursday test, for everyone else
+// examFor is the test date a new profile starts with: Ádám's next test, for everyone else
 // an érettségi without a date (they set it on the profile page).
 func examFor(id string) Exam {
 	if id == "adam" {
@@ -116,6 +116,14 @@ func (ps *Profiles) store(id string) (*Store, error) {
 	s, err := openStore(filepath.Join(ps.dir, "profiles", id), examFor(id))
 	if err != nil {
 		return nil, err
+	}
+	if id == "adam" {
+		_ = s.update(func(p *Progress) error {
+			if p.Exam == pastExam {
+				p.Exam = defaultExam
+			}
+			return nil
+		})
 	}
 	ps.stores[id] = s
 	return s, nil

@@ -142,7 +142,7 @@ profiles (Ádám 🐻 dark "szikra" theme, Hanna 🐰 "pink" theme), each with i
 
 | File | What it does |
 |---|---|
-| `content/<subject>/*.json` | **The study material.** `subject.json` + one file per topic (notes, poems, cards). Format: `content/README.md`. New material = new topic file, then build. `go test` checks every card. Units with the same `group` (the oral exam tételek, `szobeli-*.json`) share a header on the home page with a mixed round. |
+| `content/<subject>/*.json` | **The study material.** `subject.json` + one file per topic (notes, poems, cards). Format: `content/README.md`. New material = new topic file, then build. `go test` checks every card. A unit, or all units of one `group` (the oral exam tételek, `szobeli-*.json`), is a study set: after picking a profile you choose one, and home, the daily round and the review show only that set. |
 | `content.go` | Loading the material; generates the „Melyik versből való?” cards and the memoriter drills from poem texts |
 | `srs.go` | Spaced repetition: Leitner boxes, intervals capped before the test date, how "known" a card is |
 | `session.go` | Putting a round together (smart / topic / unit / poem / memo / review). `unit=a,b,c` mixes several units, taking new cards from each in turn |

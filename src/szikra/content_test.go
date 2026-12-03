@@ -223,3 +223,43 @@ func TestSessions(t *testing.T) {
 		t.Fatal("no stanza to read in the memo round")
 	}
 }
+
+// A daily or review round with a study set (unit=a,b) only has cards of those units.
+func TestScope(t *testing.T) {
+	lib, err := loadLibrary(contentFS)
+	if err != nil {
+		t.Fatal(err)
+	}
+	subj := lib.Subjects[0]
+	for _, set := range [][]string{{subj.Units[0].ID, subj.Units[1].ID}, {subj.Units[len(subj.Units)-1].ID}} {
+		in := map[string]bool{}
+		for _, u := range set {
+			in[u] = true
+		}
+		p := newProgress()
+		now := time.Date(2026, 12, 3, 19, 0, 0, 0, loc)
+		rng := rand.New(rand.NewPCG(3, 4))
+		for r := 0; r < 25; r++ {
+			mode := ""
+			if r%5 == 4 {
+				mode = "review"
+			}
+			s := buildSession(lib, lib.Subjects, p, SessionQuery{Mode: mode, Unit: strings.Join(set, ",")}, now, rng)
+			if len(s.Items) == 0 && mode == "" {
+				t.Fatalf("%v: empty round %d", set, r)
+			}
+			for _, it := range s.Items {
+				if it.Card == nil {
+					continue
+				}
+				if !in[lib.Topics[it.Card.Topic].Unit] {
+					t.Fatalf("%v round %d: card %s from unit %s", set, r, it.Card.ID, lib.Topics[it.Card.Topic].Unit)
+				}
+				st := &CardState{}
+				schedule(st, r%3 != 0, now, p.examTime())
+				p.Cards[it.Card.ID] = st
+			}
+			now = now.Add(40 * time.Minute)
+		}
+	}
+}

@@ -15,7 +15,7 @@ import (
 	_ "time/tzdata"
 )
 
-const version = "1.2.0"
+const version = "1.2.1"
 
 var loc = time.UTC
 

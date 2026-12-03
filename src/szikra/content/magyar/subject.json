@@ -9,26 +9,35 @@
   "units": [
     {
       "id": "szo-ady",
-      "name": "Ady szerelmi lírája",
+      "name": "Ady szerelmi költészete",
       "sub": "Perdita → Léda → búcsúversek → Csinszka",
-      "group": "Szóbeli tételek"
+      "group": "Szóbeli tételek",
+      "icon": "💘",
+      "color": "#ff6fb5",
+      "groupIcon": "🎤"
     },
     {
       "id": "szo-mik",
       "name": "Mikszáth parasztábrázolása",
       "sub": "Tót atyafiak · A jó palócok",
-      "group": "Szóbeli tételek"
+      "group": "Szóbeli tételek",
+      "icon": "🐑",
+      "color": "#7cc95a"
     },
     {
       "id": "szo-her",
       "name": "Herczeg Ferenc: Az élet kapuja",
       "sub": "kisregény, 1919 · Bakócz Rómában",
-      "group": "Szóbeli tételek"
+      "group": "Szóbeli tételek",
+      "icon": "🚪",
+      "color": "#f2b84b"
     },
     {
       "id": "ady",
       "name": "Ady Endre",
-      "sub": "1877–1919 · a modern magyar líra megújítója"
+      "sub": "1877–1919 · a modern magyar líra megújítója",
+      "icon": "📖",
+      "color": "#ff7a3d"
     }
   ]
 }

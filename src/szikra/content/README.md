@@ -2,8 +2,9 @@
 
 One folder per subject (`magyar/`, later `tori/`, `matek/`). Each folder has a `subject.json`
 (name, icon, colour, units, and `for`: the profile ids who study it, e.g. `["hanna"]`) and one JSON file per topic.
-A unit can have a `group` (e.g. `"Szóbeli tételek"`): units of one group share a header on the home page
-with a „Mind a N vegyesen” round, and each gets an „Egész tétel” round. Files are compiled into the program,
+A unit can have a `group` (e.g. `"Szóbeli tételek"`, with `groupIcon` on one of them). Each group, and each
+unit without one, is a study set: after picking a profile you choose a set („Mit tanulsz most?”), and the
+home page, the daily round and the review show only that set. Every unit has its own page and round. Files are compiled into the program,
 so after a change run `sh src/szikra/build.sh`. `go test` checks every card.
 
 ## A topic file

@@ -32,7 +32,10 @@ type Unit struct {
 	ID    string `json:"id"`
 	Name  string `json:"name"`
 	Sub   string `json:"sub,omitempty"`
-	Group string `json:"group,omitempty"` // units with the same group share a header and a mixed round
+	Group string `json:"group,omitempty"` // units with the same group form one study set
+	GIcon string `json:"groupIcon,omitempty"`
+	Icon  string `json:"icon,omitempty"`
+	Color string `json:"color,omitempty"`
 }
 
 type Link struct {

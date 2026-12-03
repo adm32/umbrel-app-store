@@ -114,16 +114,21 @@ a{color:var(--hi)}
 .row{display:flex;gap:10px}
 .chip{white-space:nowrap;flex:1;display:flex;align-items:center;justify-content:center;gap:8px;min-height:52px;padding:0 14px;border-radius:18px;font-weight:800;background:var(--glass);border:1px solid var(--line);box-shadow:0 4px 0 var(--shade);transition:transform .12s var(--ease),box-shadow .12s var(--ease)}
 .chip:active{transform:translateY(3px);box-shadow:0 1px 0 var(--shade)}
-.chip.mix{width:100%;margin:0 0 4px}
+.chip.mix{width:100%;margin:12px 0 4px}
+.utile .em{width:56px;height:56px;font-size:28px}
+.set.cur{border-color:color-mix(in srgb,var(--c) 70%,transparent);box-shadow:0 4px 0 color-mix(in srgb,var(--c) 45%,transparent)}
+.pickhead{margin:18px 4px 18px}
+.pickhead h1{margin:0 0 6px;font-size:28px;font-weight:900;letter-spacing:-.02em}
+.pickhead .sub{margin:0;text-align:left;color:var(--muted);font-weight:700;line-height:1.4}
+.setbtn{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;margin:4px 0 12px;padding:8px 14px 8px 10px;border-radius:18px;text-align:left;background:var(--glass);border:1px solid var(--line);transition:transform .12s var(--ease)}
+.setbtn:active{transform:scale(.98)}
+.setbtn .ic{width:40px;height:40px;border-radius:13px;display:grid;place-items:center;font-size:22px;flex:none;background:color-mix(in srgb,var(--spark) 18%,transparent)}
+.setbtn .nm{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.setbtn small{font-size:11.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--faint)}
+.setbtn b{font-size:16px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.setbtn .chg{flex:none;font-size:13px;font-weight:800;color:var(--spark)}
 h2.grp{display:flex;flex-direction:column;gap:3px;margin:30px 4px 12px;font-size:22px;font-weight:900;letter-spacing:-.01em}
 h2.grp span{font-size:13px;font-weight:700;color:var(--faint)}
-h3.sec.ingrp{flex-wrap:nowrap;align-items:center;gap:10px;margin-top:22px;color:var(--text)}
-h3.sec.ingrp>div{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
-h3.sec.ingrp span{flex-basis:auto;margin:0}
-.uall{flex:none;white-space:nowrap;min-height:44px;padding:0 14px;border-radius:99px;font-size:13px;font-weight:800;letter-spacing:0;text-transform:none;color:var(--spark);background:color-mix(in srgb,var(--spark) 12%,transparent);transition:transform .12s var(--ease)}
-.uall:active{transform:scale(.94)}
-.uall i{font-style:normal}
-@media (max-width:370px){h3.sec.ingrp{letter-spacing:.06em}.uall{padding:0 12px}.uall i{display:none}}
 .chip .n{min-width:24px;height:24px;padding:0 7px;border-radius:99px;background:var(--gold);color:var(--ink);font-size:13px;display:inline-grid;place-items:center}
 .chip:disabled{opacity:.45}
 

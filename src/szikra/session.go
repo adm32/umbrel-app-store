@@ -49,9 +49,23 @@ func buildSession(lib *Library, subjects []*Subject, p *Progress, q SessionQuery
 			subj = s
 		}
 	}
+	// daily and review rounds stay inside the chosen study set (unit=a,b,c) when one is given
+	scope := map[string]bool{}
+	for _, u := range strings.Split(q.Unit, ",") {
+		if u != "" {
+			scope[u] = true
+		}
+	}
 	inSubject := map[string]bool{}
 	for _, t := range subj.Topics {
-		inSubject[t.ID] = true
+		if len(scope) == 0 || scope[t.Unit] {
+			inSubject[t.ID] = true
+		}
+	}
+	if len(inSubject) == 0 {
+		for _, t := range subj.Topics {
+			inSubject[t.ID] = true
+		}
 	}
 	mine := topicSet(subjects) // a topic or poem round only for the profile's own material
 	st := func(c *Card) *CardState { return p.Cards[c.ID] }
@@ -217,6 +231,9 @@ func buildSession(lib *Library, subjects []*Subject, p *Progress, q SessionQuery
 		memoPoem, memoBest := "", 2.0
 		for _, s := range []*Subject{subj} {
 			for _, t := range s.Topics {
+				if !inSubject[t.ID] {
+					continue
+				}
 				for _, po := range t.Poems {
 					if !po.Memo {
 						continue
@@ -259,7 +276,7 @@ func buildSession(lib *Library, subjects []*Subject, p *Progress, q SessionQuery
 			var target *Topic
 			best := 2.0
 			for _, t := range subj.Topics {
-				if picked[t.ID] {
+				if picked[t.ID] || !inSubject[t.ID] {
 					continue
 				}
 				hasNew := false

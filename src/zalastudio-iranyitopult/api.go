@@ -20,7 +20,7 @@ import (
 
 // ---------- API ----------
 
-var leadPath = regexp.MustCompile(`^/api/leads/([0-9a-f-]{36})(/seen)?$`)
+var leadPath = regexp.MustCompile(`^/api/leads/([0-9a-f-]{36})(/seen|/block)?$`)
 
 func api(w http.ResponseWriter, r *http.Request, p string) {
 	if r.Method != "GET" && r.Header.Get("X-Core") != "1" {
@@ -97,7 +97,18 @@ func api(w http.ResponseWriter, r *http.Request, p string) {
 			return
 		}
 		switch {
-		case m[2] != "" && r.Method == "POST":
+		case m[2] == "/block" && r.Method == "POST":
+			if l.Pay != nil {
+				sendJSON(w, 409, map[string]any{"ok": false, "error": "Ehhez az ügyfélhez fizetés tartozik, ezért nem tiltható le."})
+				return
+			}
+			g := keysOf(l)
+			n, label := blockLead(l)
+			addBlocks(g, label)
+			log.Printf("blocked: %s – %d request(s) removed", label, n)
+			go pushConfig()
+			sendJSON(w, 200, map[string]any{"ok": true, "removed": n})
+		case m[2] == "/seen" && r.Method == "POST":
 			if !l.Seen {
 				l.Seen = true
 				saveLeads()
@@ -215,7 +226,17 @@ func api(w http.ResponseWriter, r *http.Request, p string) {
 		s := publicSettings()
 		si := stripeInfo()
 		mu.Unlock()
-		sendJSON(w, 200, map[string]any{"ok": true, "settings": s, "stripe": si})
+		sendJSON(w, 200, map[string]any{"ok": true, "settings": s, "stripe": si, "blocks": blockList()})
+	case p == "/api/blocks/remove" && r.Method == "POST":
+		var d struct {
+			Label string `json:"label"`
+		}
+		if !readBody(r, 1<<10, &d) || !unblock(d.Label) {
+			sendJSON(w, 404, map[string]any{"ok": false, "error": "Nincs ilyen letiltás."})
+			return
+		}
+		go pushConfig()
+		sendJSON(w, 200, map[string]any{"ok": true, "blocks": blockList()})
 	case p == "/api/settings" && r.Method == "PUT":
 		var d map[string]any
 		if !readBody(r, 16<<10, &d) {

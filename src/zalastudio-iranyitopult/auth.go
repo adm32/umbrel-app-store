@@ -81,14 +81,23 @@ func setSession(w http.ResponseWriter, r *http.Request) {
 	ts := strconv.FormatInt(time.Now().Unix(), 10)
 	http.SetCookie(w, &http.Cookie{Name: cookieName, Value: ts + "." + sign(ts), Path: "/", MaxAge: maxAge, HttpOnly: true, SameSite: http.SameSiteLaxMode, Secure: secure(r)})
 }
+
+// clientIP: forwarded addresses are only believed from inside the Umbrel (app proxy, Cloudflare
+// Tunnel), so a made-up header from outside can't dodge the login limits.
 func clientIP(r *http.Request) string {
+	h, _, err := net.SplitHostPort(r.RemoteAddr)
+	if err != nil {
+		h = r.RemoteAddr
+	}
+	if p := net.ParseIP(h); p == nil || !(p.IsLoopback() || p.IsPrivate()) {
+		return h
+	}
 	if v := r.Header.Get("Cf-Connecting-Ip"); v != "" {
 		return v
 	}
 	if v := r.Header.Get("X-Forwarded-For"); v != "" {
 		return strings.TrimSpace(strings.Split(v, ",")[0])
 	}
-	h, _, _ := net.SplitHostPort(r.RemoteAddr)
 	return h
 }
 

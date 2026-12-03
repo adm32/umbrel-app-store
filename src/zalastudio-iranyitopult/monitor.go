@@ -140,11 +140,13 @@ func check() {
 	stMu.Unlock()
 }
 
-// pushConfig sends what the public website needs: discount places, VAT wording, customer-portal link.
+// pushConfig sends what the public website needs: discount places, VAT wording, customer-portal link,
+// blocked senders (blocks.go).
 func pushConfig() bool {
 	mu.Lock()
 	c := map[string]any{"spots": settings.Spots, "vat": settings.VatMode, "portal": settings.PortalURL}
 	mu.Unlock()
+	c["blocks"] = blocksForSite()
 	b, _ := json.Marshal(c)
 	r, err := httpc.Post(siteURL+"/config", "application/json", bytes.NewReader(b))
 	if err != nil {

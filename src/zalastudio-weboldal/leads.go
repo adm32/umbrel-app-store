@@ -64,6 +64,8 @@ type Lead struct {
 	Message     string   `json:"message"`
 	Device      string   `json:"device"`
 	Journey     *Journey `json:"journey,omitempty"`
+	Client      string   `json:"client,omitempty"`  // hash of the sender's IP address, for blocking (guard.go)
+	Visitor     string   `json:"visitor,omitempty"` // hash of the website cookie, only with consent
 }
 type outItem struct {
 	Lead     Lead `json:"lead"`
@@ -74,7 +76,7 @@ type outItem struct {
 var (
 	obMu      sync.Mutex
 	outbox    []*outItem
-	formLimit = newLimiter(5, 10*time.Minute)
+	formLimit = newLimiter(15, 10*time.Minute) // all tries from one address, valid or not (the guest limits are in guard.go)
 	emailRe   = regexp.MustCompile(`^[^\s@]+@[^\s@]+\.[^\s@]{2,}$`)
 	flushMu   sync.Mutex
 )
@@ -111,7 +113,7 @@ func handleLead(w http.ResponseWriter, r *http.Request) {
 		io.WriteString(w, errorPage(msg))
 	}
 	if !formLimit.allow(clientIP(r)) {
-		reply(429, "Túl sok kérés rövid idő alatt. Próbáld újra később, vagy írj nekünk: info@zalastudio.hu.")
+		reply(429, "Túl sok kérés rövid idő alatt. Próbáld újra később.")
 		return
 	}
 	raw, err := io.ReadAll(io.LimitReader(r.Body, 20001))
@@ -195,6 +197,19 @@ func handleLead(w http.ResponseWriter, r *http.Request) {
 		reply(422, "Add meg a vállalkozás nevét.")
 		return
 	}
+	// protection: same request twice, too many from one guest, blocked sender (guard.go)
+	g := guestOf(r, l.Phone, l.Email)
+	dup, code, why := admit(g, l.Business+"|"+l.Message+"|"+l.Plan+"|"+strings.Join(l.Features, ","))
+	if dup {
+		reply(200, "ok")
+		return
+	}
+	if code != 0 {
+		log.Printf("lead refused (%d): %s", code, firstNonEmpty(l.Business, l.Name))
+		reply(code, why)
+		return
+	}
+	l.Client, l.Visitor = g.client, g.visitor
 	l.Journey = journeyFor(r)
 	obMu.Lock()
 	outbox = append(outbox, &outItem{Lead: l})
@@ -261,6 +276,17 @@ func flush() {
 }
 
 func notifyFallback(l Lead) bool {
+	title, msg := "Új ajánlatkérés", "Új ajánlatkérés érkezett a zalastudio.hu-ról.\n(Az Irányítópult nem érhető el, a kérés a weboldal appban vár.)"
+	if l.Entry == "elallas" {
+		title = "Új fogyasztói elállás"
+		msg = "Fogyasztói elállási nyilatkozat érkezett a zalastudio.hu/elallas oldalról.\n(Az Irányítópult nem érhető el, a nyilatkozat a weboldal appban vár.)"
+	}
+	return notifyText(title, msg)
+}
+
+// notifyText: a push message through this app's own ntfy setting (fallback when the
+// Irányítópult can't be reached).
+func notifyText(title, msg string) bool {
 	raw := setting("NTFY_URL", "ntfy-url.txt")
 	if raw == "" {
 		return false
@@ -268,11 +294,6 @@ func notifyFallback(l Lead) bool {
 	u, err := url.Parse(raw)
 	if err != nil || u.Host == "" {
 		return false
-	}
-	title, msg := "Új ajánlatkérés", "Új ajánlatkérés érkezett a zalastudio.hu-ról.\n(Az Irányítópult nem érhető el, a kérés a weboldal appban vár.)"
-	if l.Entry == "elallas" {
-		title = "Új fogyasztói elállás"
-		msg = "Fogyasztói elállási nyilatkozat érkezett a zalastudio.hu/elallas oldalról.\n(Az Irányítópult nem érhető el, a nyilatkozat a weboldal appban vár.)"
 	}
 	body, _ := json.Marshal(map[string]any{"topic": strings.TrimLeft(u.Path, "/"), "title": title, "message": msg, "tags": []string{"house"}, "priority": 4})
 	req, _ := http.NewRequest("POST", u.Scheme+"://"+u.Host+"/", bytes.NewReader(body))

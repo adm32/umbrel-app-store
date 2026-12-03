@@ -116,7 +116,7 @@
   }
   function loadStats() { return api("/api/stats").then(function (j) { S.stats = j; }); }
   function loadStatus() { return api("/api/status").then(function (j) { S.status = j.status; }); }
-  function loadSettings() { return api("/api/settings").then(function (j) { if (j.ok) { S.settings = j.settings; S.stripe = j.stripe; } }); }
+  function loadSettings() { return api("/api/settings").then(function (j) { if (j.ok) { S.settings = j.settings; S.stripe = j.stripe; S.blocks = j.blocks || []; } }); }
   function updateBadge() {
     var n = S.leads.filter(function (l) { return l.status === "uj"; }).length;
     ["#badgeNew", "#badgeNew2"].forEach(function (id) { var b = $(id); if (b) { b.textContent = n; b.hidden = !n; } });
@@ -342,6 +342,12 @@
       '<div class="stat-li"><i class="dot ' + dotc(st.public.ok) + '"></i><span>Nyilvános elérés' + (s.siteUrl ? " (" + esc(s.siteUrl.replace(/^https?:\/\//, "")) + ")" : "") + "<small>" + (st.public.ok ? "Elérhető, " + st.public.ms + " ms" : st.public.ok === false ? esc(st.public.error) : "Még nem ellenőrizte") + (st.public.at ? " · " + ago(st.public.at) : "") + "</small></span></div>" +
       '<div class="stat-li"><i class="dot ' + dotc(st.site.ok) + '"></i><span>Zala Studio weboldal app<small>' + (st.site.ok ? "Fut" + (st.site.outbox ? ", " + st.site.outbox + " kérés vár továbbításra" : "") : st.site.ok === false ? esc(st.site.error) : "Még nem ellenőrizte") + "</small></span></div>" +
       '</div><div class="btnrow"><button class="btn sec" id="bCheck">Ellenőrzés most</button></div>';
+    if (S.blocks && S.blocks.length) {
+      h += '<div class="lbl">Letiltott küldők</div><div class="set">' + S.blocks.map(function (b, i) {
+        var who = [b.tel ? "…" + b.tel.slice(-4) : "", b.mail || ""].filter(Boolean).join(" · ");
+        return '<div class="li"><span>' + esc(b.label) + "<small>" + (who ? esc(who) + " · " : "") + "eddig: " + fullDate(b.until) + '</small></span><button class="sbtn" data-unblock="' + i + '" style="flex:none">Feloldás</button></div>';
+      }).join("") + "</div>";
+    }
     h += '<div class="lbl">Adatok</div><div class="btnrow" style="margin-top:0"><a class="btn sec" href="/api/export.csv" download>Táblázat letöltése (CSV)</a><a class="btn sec" href="/api/backup.json" download>Biztonsági mentés</a></div>';
     h += '<button class="danger" id="bWipe" style="margin-top:12px">Összes adat törlése…</button>';
     h += '<div class="lbl">Jelszó</div><div class="set"><label><span>Jelenlegi</span><input type="password" id="pOld" autocomplete="current-password"></label><label><span>Új (min. 8 karakter)</span><input type="password" id="pNew" autocomplete="new-password"></label></div><div class="btnrow"><button class="btn sec" id="bPw">Jelszó módosítása</button></div>';
@@ -509,7 +515,8 @@
     h += '<div class="lbl">Előzmények</div><div class="card"><ul class="timeline">' + (l.history || []).slice().reverse().map(function (x) {
       return '<li><span class="chip c-' + x.status + '">' + lab("status", x.status) + "</span><span>" + fullDate(x.at) + "</span></li>";
     }).join("") + "</ul></div>";
-    h += '<button class="danger" id="bDel">Érdeklődő törlése</button>';
+    if (l.source !== "kezi" && !l.pay) h += '<button class="danger" id="bBlock">Kéretlen – letiltás</button>';
+    h += '<button class="danger" id="bDel"' + (l.source !== "kezi" && !l.pay ? ' style="margin-top:10px"' : "") + '>Érdeklődő törlése</button>';
     return h;
   }
   function openLead(id, noHistory) {
@@ -567,6 +574,18 @@
       });
     });
     $("#demoOpen").addEventListener("click", function (e) { if (!demo.value) { e.preventDefault(); demo.focus(); } });
+    var blk = $("#bBlock");
+    if (blk) blk.addEventListener("click", function () {
+      confirmBox("Kéretlen kérés?", "Ez a kérés és a küldő többi új kérése eltűnik, és 30 napig erről a telefonszámról, e-mail-címről és eszközről nem tud új kérést küldeni a weboldalon. A Beállításokban bármikor feloldhatod.", "Letiltás").then(function (ok) {
+        if (!ok) return;
+        api("/api/leads/" + l.id + "/block", { method: "POST" }).then(function (j) {
+          if (!j.ok) return toast(j.error || "Nem sikerült letiltani.");
+          haptic();
+          loadLeads().then(function () { updateBadge(); closeSheet(); toast(j.removed > 1 ? "Letiltva, " + j.removed + " kérés eltűnt" : "Letiltva"); });
+          loadSettings();
+        });
+      });
+    });
     $("#bDel").addEventListener("click", function () {
       confirmBox("Törlöd az érdeklődőt?", (l.business || l.name) + " minden adata végleg törlődik. Ezt nem lehet visszavonni.", "Törlés").then(function (ok) {
         if (!ok) return;
@@ -790,6 +809,18 @@
     $("#bTest").addEventListener("click", function () {
       var b = this; b.disabled = true;
       api("/api/test-ntfy", { method: "POST" }).then(function (j) { b.disabled = false; toast(j.ok ? "Elküldve, nézd meg a telefonod" : j.error || "Nem sikerült"); });
+    });
+    $$("[data-unblock]").forEach(function (b) {
+      b.addEventListener("click", function () {
+        var x = S.blocks[Number(b.getAttribute("data-unblock"))]; if (!x) return;
+        confirmBox("Feloldod a letiltást?", x.label + " újra küldhet kérést a weboldalon.", "Feloldás").then(function (ok) {
+          if (!ok) return;
+          api("/api/blocks/remove", { method: "POST", body: { label: x.label } }).then(function (j) {
+            if (!j.ok) return toast(j.error || "Nem sikerült.");
+            S.blocks = j.blocks || []; render(true); toast("Feloldva");
+          });
+        });
+      });
     });
     $("#bCheck").addEventListener("click", function () {
       var b = this; b.disabled = true; b.textContent = "Ellenőrzés…";

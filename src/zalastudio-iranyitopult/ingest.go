@@ -21,7 +21,7 @@ import (
 
 type leadIn struct {
 	ID, Created, Source, Entry, Type, Business, City, Style, Situation, Link, Timing, Plan, Recommended, Billing string
-	Name, Phone, Email, CallTime, Message, Device, Note                                                          string
+	Name, Phone, Email, CallTime, Message, Device, Note, Client, Visitor                                         string
 	Features                                                                                                     []any
 	Journey                                                                                                      *Journey
 }
@@ -59,6 +59,7 @@ func sanitize(d leadIn, manual bool) *Lead {
 		l.Note = noteText(d.Note)
 	} else {
 		l.Journey = cleanJourney(d.Journey)
+		l.Client, l.Visitor = guestHash(d.Client), guestHash(d.Visitor)
 	}
 	seen := map[string]bool{}
 	for _, f := range d.Features {
@@ -80,7 +81,7 @@ var (
 
 func ingest(w http.ResponseWriter, r *http.Request) {
 	p := r.URL.Path
-	known := (p == "/ingest" && r.Method == "POST") || (p == "/stripe" && r.Method == "POST") || strings.HasPrefix(p, "/pay/")
+	known := (p == "/ingest" && r.Method == "POST") || (p == "/stripe" && r.Method == "POST") || (p == "/alert" && r.Method == "POST") || strings.HasPrefix(p, "/pay/")
 	if !known {
 		http.NotFound(w, r)
 		return
@@ -103,6 +104,9 @@ func ingest(w http.ResponseWriter, r *http.Request) {
 	switch {
 	case p == "/stripe":
 		internalStripe(w, r)
+		return
+	case p == "/alert":
+		floodAlert(w)
 		return
 	case strings.HasPrefix(p, "/pay/"):
 		internalPay(w, r, strings.TrimPrefix(p, "/pay/"))
@@ -161,15 +165,16 @@ func main() {
 		check()
 		for range time.Tick(5 * time.Minute) {
 			check()
+			pushConfig() // keeps the website's block list fresh even if a push was missed
 		}
 	}()
 	go func() { time.Sleep(5 * time.Second); pushConfig() }()
 	go func() {
-		srv := &http.Server{Addr: ":" + ingestPort, Handler: http.HandlerFunc(ingest), ReadTimeout: 10 * time.Second, WriteTimeout: 10 * time.Second}
+		srv := &http.Server{Addr: ":" + ingestPort, Handler: http.HandlerFunc(ingest), ReadHeaderTimeout: 5 * time.Second, ReadTimeout: 10 * time.Second, WriteTimeout: 10 * time.Second, MaxHeaderBytes: 64 << 10}
 		log.Print("ingest on :", ingestPort)
 		log.Fatal(srv.ListenAndServe())
 	}()
-	srv := &http.Server{Addr: ":" + port, Handler: http.HandlerFunc(handler), ReadHeaderTimeout: 10 * time.Second, ReadTimeout: 30 * time.Second, WriteTimeout: 30 * time.Second, IdleTimeout: 120 * time.Second}
+	srv := &http.Server{Addr: ":" + port, Handler: http.HandlerFunc(handler), ReadHeaderTimeout: 10 * time.Second, ReadTimeout: 30 * time.Second, WriteTimeout: 30 * time.Second, IdleTimeout: 120 * time.Second, MaxHeaderBytes: 64 << 10}
 	log.Printf("Zala Studio Irányítópult %s on :%s", version, port)
 	log.Fatal(srv.ListenAndServe())
 }

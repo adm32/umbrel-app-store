@@ -5,7 +5,6 @@ package main
 
 import (
 	"encoding/json"
-	"net"
 	"net/http"
 	"os"
 	"path/filepath"
@@ -42,16 +41,9 @@ func setting(envName, file string) string {
 	return strings.TrimSpace(string(b))
 }
 func dayKey(t time.Time) string { return t.In(budapest).Format("2006-01-02") }
-func clientIP(r *http.Request) string {
-	if v := r.Header.Get("Cf-Connecting-Ip"); v != "" {
-		return v
-	}
-	if v := r.Header.Get("X-Forwarded-For"); v != "" {
-		return strings.TrimSpace(strings.Split(v, ",")[0])
-	}
-	h, _, _ := net.SplitHostPort(r.RemoteAddr)
-	return h
-}
+
+// clientIP: the visitor's address for the rate limiters (see realIP in guard.go).
+func clientIP(r *http.Request) string { return realIP(r) }
 func cut(s string, max int) string {
 	if utf8.RuneCountInString(s) <= max {
 		return s

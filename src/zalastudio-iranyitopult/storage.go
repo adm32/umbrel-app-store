@@ -48,6 +48,8 @@ type Lead struct {
 	History     []Hist   `json:"history"`
 	Pay         *Payment `json:"pay,omitempty"`
 	Journey     *Journey `json:"journey,omitempty"`
+	Client      string   `json:"client,omitempty"`  // hash of the sender's IP (from the website) – for blocking, see blocks.go
+	Visitor     string   `json:"visitor,omitempty"` // hash of the website cookie, only with consent
 }
 
 // Journey: how the visitor used the website before the request. Only sent by the website when

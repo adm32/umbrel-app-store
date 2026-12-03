@@ -27,7 +27,7 @@ import (
 	"unicode/utf8"
 )
 
-const version = "2.1.5"
+const version = "2.2.0"
 
 //go:embed web
 var webFS embed.FS

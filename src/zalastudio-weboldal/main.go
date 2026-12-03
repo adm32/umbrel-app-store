@@ -19,7 +19,7 @@
 //
 //	GET  /stats               aggregated statistics (no personal data) for the Irányítópult app
 //	GET  /health              status of the outbox
-//	POST /config              { spots, vat, portal } – set by the Irányítópult
+//	POST /config              { spots, vat, portal, blocks } – set by the Irányítópult (blocks: guard.go)
 //
 // Page visits on the old address (admcore.hu) and on www.zalastudio.hu get a permanent redirect
 // to https://zalastudio.hu (SITE_URL) – from the first visit that arrives on zalastudio.hu on.
@@ -206,8 +206,9 @@ func internal(w http.ResponseWriter, r *http.Request) {
 			Spots  *float64 `json:"spots"`
 			Vat    *string  `json:"vat"`
 			Portal *string  `json:"portal"`
+			Blocks *[]Block `json:"blocks"`
 		}
-		b, _ := io.ReadAll(io.LimitReader(r.Body, 1000))
+		b, _ := io.ReadAll(io.LimitReader(r.Body, 512<<10))
 		if json.Unmarshal(b, &c) != nil {
 			sendJSON(w, 400, map[string]any{"ok": false})
 			return
@@ -222,6 +223,9 @@ func internal(w http.ResponseWriter, r *http.Request) {
 		if c.Portal != nil && (*c.Portal == "" || strings.HasPrefix(*c.Portal, "https://")) {
 			config.Portal = cut(*c.Portal, 300)
 		}
+		if c.Blocks != nil {
+			config.Blocks = cleanBlocks(*c.Blocks)
+		}
 		err := writeJSON("config.json", config)
 		out := config
 		cfgMu.Unlock()
@@ -229,7 +233,7 @@ func internal(w http.ResponseWriter, r *http.Request) {
 			sendJSON(w, 500, map[string]any{"ok": false})
 			return
 		}
-		sendJSON(w, 200, map[string]any{"ok": true, "config": out})
+		sendJSON(w, 200, map[string]any{"ok": true, "config": map[string]any{"spots": out.Spots, "vat": out.Vat, "portal": out.Portal, "blocks": len(out.Blocks)}})
 	default:
 		http.NotFound(w, r)
 	}
@@ -276,7 +280,7 @@ func main() {
 		}
 	}()
 	go func() {
-		srv := &http.Server{Addr: ":" + internalPort, Handler: http.HandlerFunc(internal), ReadTimeout: 10 * time.Second, WriteTimeout: 10 * time.Second}
+		srv := &http.Server{Addr: ":" + internalPort, Handler: http.HandlerFunc(internal), ReadHeaderTimeout: 5 * time.Second, ReadTimeout: 10 * time.Second, WriteTimeout: 10 * time.Second, MaxHeaderBytes: 64 << 10}
 		log.Print("zalastudio: internal data on :", internalPort)
 		log.Fatal(srv.ListenAndServe())
 	}()
@@ -290,7 +294,7 @@ func main() {
 		stMu.Unlock()
 		os.Exit(0)
 	}()
-	srv := &http.Server{Addr: ":" + port, Handler: http.HandlerFunc(public), ReadHeaderTimeout: 10 * time.Second, ReadTimeout: 20 * time.Second, WriteTimeout: 30 * time.Second, IdleTimeout: 120 * time.Second}
+	srv := &http.Server{Addr: ":" + port, Handler: http.HandlerFunc(public), ReadHeaderTimeout: 10 * time.Second, ReadTimeout: 20 * time.Second, WriteTimeout: 30 * time.Second, IdleTimeout: 120 * time.Second, MaxHeaderBytes: 64 << 10}
 	log.Printf("zalastudio: website %s on :%s", appVersion, port)
 	log.Fatal(srv.ListenAndServe())
 }

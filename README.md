@@ -52,6 +52,7 @@ reinstalling the apps.
 | `files.go` | Serving `www/`, which is compiled in: gzip, cache headers, 404 |
 | `helpers.go` | JSON files in DATA_DIR, client IP, text cleaning, security headers, rate limiter |
 | `leads.go` | Planner and no-JS form requests (`POST /api/ajanlatkeres`), the outbox, handing over to the Irányítópult, ntfy fallback |
+| `guard.go` | Flood protection like Vadvirág's: per-guest limits (phone, e-mail, browser, IP hash), duplicate requests saved once, hourly total cap, blocked senders (list comes from the Irányítópult in `POST /config`), flood alert. Forwarded IPs only trusted from inside the Umbrel. The `/elallas` form is never blocked. |
 | `stats.go` | Page statistics (`POST /api/e`) and the settings the Irányítópult pushes (`POST /config`) |
 | `cookies.go` | Cookie consent (`POST /api/consent`) and the per-visitor record that is kept only with consent |
 | `pay.go` | Payment pages `/fizetes/{kod}` and `/elofizetes`, consumer withdrawal `/elallas`, and the Stripe webhook relay (the Irányítópult holds the keys) |
@@ -74,11 +75,12 @@ reinstalling the apps.
 |---|---|
 | `main.go` | Version, settings, the main HTTP handler, `main()` |
 | `api.go` | The dashboard API `/api/...`: leads, statuses, notes, statistics, settings, export |
-| `ingest.go` | Internal `POST /ingest` (port 9097). The website hands new requests over here. |
+| `ingest.go` | Internal `POST /ingest` (port 9097). The website hands new requests over here, and reports floods on `POST /alert`. |
+| `blocks.go` | „Kéretlen – letiltás”: removes the request and the sender's other new ones, blocks phone / e-mail / IP hash / cookie hash for 30 days (`tiltott.json`), list and unblock in Beállítások, flood alert to ntfy |
 | `storage.go` | `leads.json`, `settings.json`, `jelszo.json` |
 | `labels.go` | Planner codes and their Hungarian labels. They must match `preview.js` on the website. |
 | `auth.go` | Password, sessions, login rate limit |
-| `monitor.go` | Health check of the website, and pushing settings to it |
+| `monitor.go` | Health check of the website, and pushing settings (incl. the block list) to it every 5 minutes and on change |
 | `ntfy.go` | Push notifications (no personal data in them) |
 | `pay.go` | Stripe: payment links, subscriptions, webhooks, "Kiszámlázandó" list |
 | `tax.go` | The "Adó" tab: revenue log, deadlines, estimates |

@@ -24,9 +24,10 @@ import (
 var (
 	cfgMu  sync.Mutex
 	config = struct {
-		Spots  int    `json:"spots"`
-		Vat    string `json:"vat"`
-		Portal string `json:"portal"`
+		Spots  int     `json:"spots"`
+		Vat    string  `json:"vat"`
+		Portal string  `json:"portal"`
+		Blocks []Block `json:"blocks"` // blocked senders, from the Irányítópult (guard.go)
 	}{Spots: 5, Vat: "mentes"}
 )
 

@@ -16,6 +16,7 @@ import (
 	"os"
 	"path/filepath"
 	"runtime"
+	"slices"
 	"sort"
 	"strings"
 	"sync"
@@ -237,34 +238,114 @@ func cleanName(s string, max int) string {
 	return s
 }
 
-func (m *Manager) Add(addr, name, advName string) (Strip, error) {
+// Add saves a strip. A device that doesn't look like an LED controller is connected to first,
+// so a phone or a speaker is never added by mistake.
+func (m *Manager) Add(ctx context.Context, addr, name, advName string) (Strip, error) {
 	addr = strings.ToUpper(strings.TrimSpace(addr))
 	if len(addr) != 17 || strings.Count(addr, ":") != 5 {
 		return Strip{}, errors.New("that doesn't look like a Bluetooth address")
 	}
-	for _, st := range m.store.list() {
-		if st.Addr == addr {
-			return Strip{}, fmt.Errorf("%s is already added", st.Name)
+	if err := m.notAdded(addr); err != nil {
+		return Strip{}, err
+	}
+	// Two strips of one set are the same kind: use the protocol that works on the other one.
+	model, known := detectModel(advName)
+	same := false
+	for _, o := range m.store.list() {
+		if advName != "" && o.AdvName == cleanName(advName, 40) {
+			model, known, same = o.Model, !o.Guessed, true
+			break
 		}
 	}
-	model, known := detectModel(advName)
+	if !same && advName == "" {
+		for _, o := range m.store.list() {
+			if !o.Guessed {
+				model, known = o.Model, true
+				break
+			}
+		}
+	}
+	var layout string
+	if !looksLikeLED(advName) && !m.heardLED(addr) {
+		var err error
+		if layout, err = m.check(ctx, addr); err != nil {
+			return Strip{}, err
+		}
+	}
 	st := &Strip{
 		ID: newID(), Addr: addr, AdvName: cleanName(advName, 40), Model: model, Guessed: !known,
 		Name:  cleanName(name, 40),
 		State: State{On: true, Mode: "color", Color: RGB{255, 255, 255}, Brightness: 100, Speed: 50},
 	}
-	if st.Name == "" {
-		st.Name = fmt.Sprintf("Strip %d", len(m.store.list())+1)
-	}
 	m.store.mu.Lock()
+	for _, o := range m.store.strips {
+		if o.Addr == addr {
+			m.store.mu.Unlock()
+			return Strip{}, fmt.Errorf("%s is already added", o.Name)
+		}
+	}
+	if st.Name == "" {
+		st.Name = fmt.Sprintf("Strip %d", len(m.store.strips)+1)
+	}
 	m.store.strips = append(m.store.strips, st)
 	err := m.store.saveLocked()
 	m.store.mu.Unlock()
 	if err != nil {
 		return Strip{}, err
 	}
-	m.startWorker(st.ID).enqueue("connect", nil)
+	w := m.startWorker(st.ID)
+	w.mu.Lock()
+	w.lastLayout = layout
+	w.mu.Unlock()
+	w.enqueue("connect", nil)
 	return *st, nil
+}
+
+func (m *Manager) notAdded(addr string) error {
+	for _, st := range m.store.list() {
+		if st.Addr == addr {
+			return fmt.Errorf("%s is already added", st.Name)
+		}
+	}
+	return nil
+}
+
+// heardLED: the last scan heard addr advertise an LED controller service.
+func (m *Manager) heardLED(addr string) bool {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	return m.scan.devices[addr].LEDSvc
+}
+
+// check connects to a device to see whether it is an LED controller, and returns its layout.
+func (m *Manager) check(ctx context.Context, addr string) (string, error) {
+	if m.btErr != "" {
+		return "", errors.New(m.btErr)
+	}
+	var chars []uint16
+	for _, md := range models {
+		for _, c := range md.Chars {
+			if !slices.Contains(chars, c) {
+				chars = append(chars, c)
+			}
+		}
+	}
+	ctx, cancel := context.WithTimeout(ctx, m.timeout)
+	defer cancel()
+	l, err := m.radio.Connect(ctx, addr, chars)
+	var nl *notLEDError
+	if errors.As(err, &nl) {
+		if nl.Kind != "" {
+			return "", fmt.Errorf("that's not an LED strip: it looks like %s. Try another device", nl.Kind)
+		}
+		return "", errors.New("that's not an LED strip: it has no LED controls. Try another device")
+	}
+	if err != nil {
+		return "", fmt.Errorf("couldn't connect to it to check: %v", err)
+	}
+	layout := l.Report()
+	l.Close()
+	return layout, nil
 }
 
 func (m *Manager) Update(id, name, model string) error {
@@ -348,6 +429,9 @@ func (m *Manager) Report(id string) (string, error) {
 	}
 	if lastErr != "" {
 		fmt.Fprintf(&b, "Last error: %s\n", lastErr)
+	}
+	if ns := w.isNotStrip(); ns != "" {
+		fmt.Fprintf(&b, "Not an LED strip: it looks like %s. Remove it.\n", ns)
 	}
 	w.mu.Lock()
 	l, layout, events := w.link, w.lastLayout, append([]string(nil), w.events...)
@@ -540,6 +624,9 @@ func (m *Manager) Connect(ctx context.Context, id string) error {
 
 // ---------- scanning ----------
 
+// scanTime is how long Find strips listens. Some controllers advertise only every few seconds.
+const scanTime = 20 * time.Second
+
 func (m *Manager) StartScan(d time.Duration) {
 	m.mu.Lock()
 	if m.scan.running {
@@ -554,9 +641,15 @@ func (m *Manager) StartScan(d time.Duration) {
 		err := m.radio.Scan(ctx, func(s Seen) {
 			m.mu.Lock()
 			defer m.mu.Unlock()
-			old, had := m.scan.devices[s.Addr]
-			if s.Name == "" && had {
-				s.Name = old.Name // names come in the scan response, not every packet
+			if old, had := m.scan.devices[s.Addr]; had {
+				// the name and services come in different packets: keep what was heard
+				if s.Name == "" {
+					s.Name = old.Name
+				}
+				s.LEDSvc = s.LEDSvc || old.LEDSvc
+				if s.Company < 0 {
+					s.Company = old.Company
+				}
 			}
 			m.scan.devices[s.Addr] = s
 		})
@@ -570,11 +663,13 @@ func (m *Manager) StartScan(d time.Duration) {
 }
 
 type seenOut struct {
-	Addr  string `json:"addr"`
-	Name  string `json:"name"`
-	RSSI  int    `json:"rssi"`
-	LED   bool   `json:"led"`
-	Added bool   `json:"added"`
+	Addr     string `json:"addr"`
+	Name     string `json:"name"`
+	RSSI     int    `json:"rssi"`
+	LED      bool   `json:"led"`
+	Added    bool   `json:"added"`
+	Kind     string `json:"kind,omitempty"` // what it is, when the maker says so
+	NotStrip bool   `json:"notStrip"`       // a phone, computer…: no Add button
 }
 
 func (m *Manager) scanSnapshot() (running bool, errText string, out []seenOut) {
@@ -585,11 +680,19 @@ func (m *Manager) scanSnapshot() (running bool, errText string, out []seenOut) {
 	m.mu.Lock()
 	defer m.mu.Unlock()
 	for _, s := range m.scan.devices {
-		out = append(out, seenOut{s.Addr, s.Name, s.RSSI, looksLikeLED(s.Name), added[s.Addr]})
+		o := seenOut{Addr: s.Addr, Name: s.Name, RSSI: s.RSSI, LED: looksLikeLED(s.Name) || s.LEDSvc, Added: added[s.Addr]}
+		if !o.LED {
+			o.Kind = companyKind(s.Company)
+			o.NotStrip = o.Kind != ""
+		}
+		out = append(out, o)
 	}
 	sort.Slice(out, func(i, j int) bool {
 		if out[i].LED != out[j].LED {
 			return out[i].LED
+		}
+		if out[i].NotStrip != out[j].NotStrip {
+			return out[j].NotStrip
 		}
 		if (out[i].Name == "") != (out[j].Name == "") {
 			return out[i].Name != ""
@@ -622,6 +725,7 @@ type worker struct {
 	lastWrite  time.Time
 	events     []string // recent happenings, for the Details page
 	lastLayout string   // the device as seen on the last connection
+	notStrip   string   // the device answered but isn't an LED strip: what it looks like
 }
 
 func (w *worker) logf(format string, a ...any) {
@@ -746,12 +850,21 @@ func (w *worker) ensureLink(st Strip, md Model) (Link, error) {
 		w.setConnecting(false)
 		w.logf("could not connect: %v", err)
 		log.Printf("%s: %v", st.Name, err)
+		var nl *notLEDError
+		if errors.As(err, &nl) {
+			w.mu.Lock()
+			w.lastLayout, w.notStrip = nl.Layout, nl.Kind
+			if w.notStrip == "" {
+				w.notStrip = "a device without LED controls"
+			}
+			w.mu.Unlock()
+		}
 		return nil, err
 	}
 	w.logf("connected")
 	log.Printf("%s: connected", st.Name)
 	w.mu.Lock()
-	w.lastLayout = l.Report()
+	w.lastLayout, w.notStrip = l.Report(), ""
 	w.mu.Unlock()
 	if hs := md.handshake(); len(hs) > 0 {
 		if st.State.On {
@@ -815,4 +928,11 @@ func (w *worker) status() (online, connecting bool, lastErr string) {
 	w.mu.Lock()
 	defer w.mu.Unlock()
 	return w.link != nil && w.link.Alive(), w.connecting, w.lastErr
+}
+
+// isNotStrip: the device answered, but it isn't an LED strip ("" if it is, or not known yet).
+func (w *worker) isNotStrip() string {
+	w.mu.Lock()
+	defer w.mu.Unlock()
+	return w.notStrip
 }

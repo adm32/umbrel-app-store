@@ -56,7 +56,16 @@ func (r *bleRadio) Scan(ctx context.Context, found func(Seen)) error {
 	done := make(chan error, 1)
 	go func() {
 		done <- r.a.Scan(func(_ *bluetooth.Adapter, res bluetooth.ScanResult) {
-			found(Seen{Addr: strings.ToUpper(res.Address.MAC.String()), Name: res.LocalName(), RSSI: int(res.RSSI)})
+			s := Seen{Addr: strings.ToUpper(res.Address.MAC.String()), Name: res.LocalName(), RSSI: int(res.RSSI), Company: -1}
+			if res.AdvertisementPayload != nil {
+				for _, u := range res.ServiceUUIDs() {
+					s.LEDSvc = s.LEDSvc || ledServices[u]
+				}
+				if md := res.ManufacturerData(); len(md) > 0 {
+					s.Company = int(md[0].CompanyID)
+				}
+			}
+			found(s)
 		})
 	}()
 	select {
@@ -73,6 +82,13 @@ func (r *bleRadio) Scan(ctx context.Context, found func(Seen)) error {
 	}
 }
 
+// ledServices are the services LED controllers advertise.
+var ledServices = map[bluetooth.UUID]bool{
+	bluetooth.New16BitUUID(0xfff0): true,
+	bluetooth.New16BitUUID(0xffe0): true,
+	bluetooth.New16BitUUID(0xffd5): true,
+}
+
 func (r *bleRadio) Connect(ctx context.Context, addr string, chars []uint16) (Link, error) {
 	mac, err := bluetooth.ParseMAC(addr)
 	if err != nil {
@@ -85,7 +101,8 @@ func (r *bleRadio) Connect(ctx context.Context, addr string, chars []uint16) (Li
 	ch := make(chan result, 1)
 	go func() {
 		l, err := r.open(mac, chars)
-		if err != nil && ctx.Err() == nil {
+		var nl *notLEDError
+		if err != nil && !errors.As(err, &nl) && ctx.Err() == nil {
 			// BlueZ only knows devices it has heard recently: listen briefly, then try again.
 			if r.heard(ctx, strings.ToUpper(addr), 6*time.Second) {
 				l, err = r.open(mac, chars)
@@ -201,7 +218,7 @@ func (r *bleRadio) open(mac bluetooth.MAC, chars []uint16) (*bleLink, error) {
 	l.layout = b.String()
 	if target == "" {
 		l.Close()
-		return nil, errors.New("this device has no LED control characteristic (fff3 / ffe1). It has:\n" + l.layout)
+		return nil, &notLEDError{Kind: guessDevice(l.layout), Layout: l.layout}
 	}
 	return l, nil
 }

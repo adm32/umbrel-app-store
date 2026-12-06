@@ -13,9 +13,11 @@ import (
 
 // Seen is one device heard during a scan.
 type Seen struct {
-	Addr string
-	Name string
-	RSSI int
+	Addr    string
+	Name    string
+	RSSI    int
+	LEDSvc  bool // advertises an LED controller service (fff0, ffe0, ffd5)
+	Company int  // manufacturer ID from the advertisement, -1 if none
 }
 
 type Radio interface {
@@ -38,6 +40,54 @@ type Link interface {
 
 var errGone = errors.New("the connection was lost")
 
+// notLEDError: the device answered, but has no LED control characteristic.
+type notLEDError struct {
+	Kind   string // what it looks like, e.g. "an iPhone or iPad"; "" if unknown
+	Layout string // its services and characteristics
+}
+
+func (e *notLEDError) Error() string {
+	if e.Kind != "" {
+		return "not an LED strip: it looks like " + e.Kind
+	}
+	return "not an LED strip: it has no LED control characteristic (fff3 / ffe1)"
+}
+
+// guessDevice names a device from the services it offers.
+func guessDevice(layout string) string {
+	l := strings.ToLower(layout)
+	switch {
+	case strings.Contains(l, "7905f431-b5ce-4e99-a40f-4b1e122d00d0"), // Apple Notification Center
+		strings.Contains(l, "89d3502b-0f36-433a-8ef4-c502ad55f8dc"): // Apple Media Service
+		return "an iPhone or iPad"
+	case strings.Contains(l, "d0611e78-bbb4-4591-a5f8-487910ae4366"): // Apple Continuity
+		return "an Apple device (iPhone, iPad or Mac)"
+	case strings.Contains(l, "00001812-"):
+		return "a keyboard, mouse or game controller"
+	case strings.Contains(l, "0000180d-"):
+		return "a watch or fitness tracker"
+	case strings.Contains(l, "0000184e-"), strings.Contains(l, "0000fe2c-"):
+		return "headphones or a speaker"
+	}
+	return ""
+}
+
+// companyKind names a scanned device from its manufacturer ID, for the ones that are surely
+// not LED strips.
+func companyKind(id int) string {
+	switch id {
+	case 0x004c:
+		return "Apple: iPhone, iPad, Mac, Watch or AirPods"
+	case 0x0006:
+		return "Microsoft: a Windows PC or accessory"
+	case 0x0075:
+		return "Samsung: phone, TV, watch or earbuds"
+	case 0x00e0:
+		return "Google: Android phone or Chromecast"
+	}
+	return ""
+}
+
 // ---------- demo radio (--demo, and tests) ----------
 
 type demoRadio struct {
@@ -51,9 +101,11 @@ type demoRadio struct {
 func newDemoRadio() *demoRadio {
 	return &demoRadio{
 		devices: []Seen{
-			{Addr: "BE:58:20:00:1A:01", Name: "ELK-BLEDOM", RSSI: -58},
-			{Addr: "BE:58:20:00:1A:02", Name: "ELK-BLEDOM", RSSI: -71},
-			{Addr: "5C:11:42:9E:00:10", Name: "Galaxy Buds", RSSI: -80},
+			{Addr: "BE:58:20:00:1A:01", Name: "ELK-BLEDOM", RSSI: -58, Company: -1},
+			{Addr: "BE:58:20:00:1A:02", Name: "", RSSI: -71, LEDSvc: true, Company: -1},
+			{Addr: "5C:11:42:9E:00:10", Name: "Galaxy Buds", RSSI: -80, Company: 0x0075},
+			{Addr: "6A:2F:11:C0:7E:31", Name: "", RSSI: -45, Company: 0x004c},
+			{Addr: "F4:0A:22:31:9B:07", Name: "", RSSI: -77, Company: -1},
 		},
 		writes: map[string][][]byte{},
 		fail:   map[string]int{},
@@ -100,7 +152,16 @@ func (d *demoRadio) Connect(ctx context.Context, addr string, chars []uint16) (L
 	if !known || refuse {
 		return nil, fmt.Errorf("%s did not answer", addr)
 	}
+	if layout, ok := demoOthers[strings.ToUpper(addr)]; ok {
+		return nil, &notLEDError{Kind: guessDevice(layout), Layout: layout}
+	}
 	return &demoLink{r: d, addr: addr, alive: true}, nil
+}
+
+// demoOthers are pretend devices that answer but are not LED strips.
+var demoOthers = map[string]string{
+	"6A:2F:11:C0:7E:31": "service 7905f431-b5ce-4e99-a40f-4b1e122d00d0\n  69d1d8f3-45e1-49a8-9821-9bbdfdaad9d9  write\n",
+	"F4:0A:22:31:9B:07": "service 0000180f-0000-1000-8000-00805f9b34fb\n  00002a19-0000-1000-8000-00805f9b34fb  read, notify\n",
 }
 
 func (d *demoRadio) frames(addr string) [][]byte {

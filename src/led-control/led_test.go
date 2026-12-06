@@ -128,15 +128,15 @@ func testManager(t *testing.T) (*Manager, *demoRadio) {
 
 func TestAddSetAndAll(t *testing.T) {
 	m, r := testManager(t)
-	a, err := m.Add("be:58:20:00:1a:01", "Bed", "ELK-BLEDOM")
+	a, err := m.Add(context.Background(), "be:58:20:00:1a:01", "Bed", "ELK-BLEDOM")
 	if err != nil {
 		t.Fatal(err)
 	}
-	b, err := m.Add("BE:58:20:00:1A:02", "", "ELK-BLEDOM")
+	b, err := m.Add(context.Background(), "BE:58:20:00:1A:02", "", "ELK-BLEDOM")
 	if err != nil || b.Name != "Strip 2" {
 		t.Fatalf("second strip: %+v %v", b, err)
 	}
-	if _, err := m.Add("BE:58:20:00:1A:01", "again", ""); err == nil {
+	if _, err := m.Add(context.Background(), "BE:58:20:00:1A:01", "again", ""); err == nil {
 		t.Fatal("duplicate accepted")
 	}
 	ctx := context.Background()
@@ -172,7 +172,7 @@ func filepathDir(p string) string { return p[:strings.LastIndexAny(p, `/\`)] }
 
 func TestQueueMergesSameKind(t *testing.T) {
 	m, r := testManager(t)
-	st, _ := m.Add("BE:58:20:00:1A:01", "Bed", "ELK-BLEDOM")
+	st, _ := m.Add(context.Background(), "BE:58:20:00:1A:01", "Bed", "ELK-BLEDOM")
 	w := m.worker(st.ID)
 	if err := <-w.enqueue("connect", nil); err != nil {
 		t.Fatal(err)
@@ -203,7 +203,7 @@ func TestQueueMergesSameKind(t *testing.T) {
 
 func TestReconnectAfterLostLink(t *testing.T) {
 	m, r := testManager(t)
-	st, _ := m.Add("BE:58:20:00:1A:01", "Bed", "ELK-BLEDOM")
+	st, _ := m.Add(context.Background(), "BE:58:20:00:1A:01", "Bed", "ELK-BLEDOM")
 	if err := m.Connect(context.Background(), st.ID); err != nil {
 		t.Fatal(err)
 	}
@@ -227,7 +227,7 @@ func TestReconnectAfterLostLink(t *testing.T) {
 
 func TestIdentifyRestores(t *testing.T) {
 	m, r := testManager(t)
-	st, _ := m.Add("BE:58:20:00:1A:01", "Bed", "ELK-BLEDOM")
+	st, _ := m.Add(context.Background(), "BE:58:20:00:1A:01", "Bed", "ELK-BLEDOM")
 	m.Set(context.Background(), st.ID, SetCmd{Color: ptr("#123456")})
 	if err := m.Identify(context.Background(), st.ID); err != nil {
 		t.Fatal(err)
@@ -241,7 +241,7 @@ func TestIdentifyRestores(t *testing.T) {
 
 func TestTryModelAndReport(t *testing.T) {
 	m, r := testManager(t)
-	st, _ := m.Add("BE:58:20:00:1A:01", "Bed", "ELK-BLEDOM")
+	st, _ := m.Add(context.Background(), "BE:58:20:00:1A:01", "Bed", "ELK-BLEDOM")
 	if err := m.TryModel(context.Background(), st.ID, "elk-b"); err != nil {
 		t.Fatal(err)
 	}
@@ -282,7 +282,7 @@ func TestTryModelAndReport(t *testing.T) {
 
 func TestRemoveAndUpdate(t *testing.T) {
 	m, _ := testManager(t)
-	st, _ := m.Add("BE:58:20:00:1A:01", "Bed", "Mystery")
+	st, _ := m.Add(context.Background(), "BE:58:20:00:1A:01", "Bed", "Mystery")
 	if !st.Guessed {
 		t.Fatal("unknown name should be a guess")
 	}
@@ -303,17 +303,74 @@ func TestRemoveAndUpdate(t *testing.T) {
 
 func TestScan(t *testing.T) {
 	m, _ := testManager(t)
-	m.Add("BE:58:20:00:1A:02", "", "ELK-BLEDOM")
-	m.StartScan(1500 * time.Millisecond)
-	time.Sleep(1700 * time.Millisecond)
+	m.Add(context.Background(), "BE:58:20:00:1A:02", "", "ELK-BLEDOM")
+	m.StartScan(2500 * time.Millisecond)
+	time.Sleep(2700 * time.Millisecond)
 	running, _, seen := m.scanSnapshot()
-	if running || len(seen) != 3 || !seen[0].LED || seen[2].LED {
+	// strips first (named before unnamed), then unknown devices, then phones and such
+	if running || len(seen) != 5 || seen[0].Name != "ELK-BLEDOM" || !seen[1].LED || seen[2].LED || seen[2].NotStrip ||
+		!seen[3].NotStrip || !seen[4].NotStrip || seen[3].Kind == "" {
 		t.Fatalf("%v %+v", running, seen)
 	}
 	for _, s := range seen {
 		if s.Addr == "BE:58:20:00:1A:02" && !s.Added {
 			t.Fatal("added strip not marked")
 		}
+	}
+}
+
+func TestAddChecksUnknownDevices(t *testing.T) {
+	m, _ := testManager(t)
+	ctx := context.Background()
+	if _, err := m.Add(ctx, "6A:2F:11:C0:7E:31", "", ""); err == nil || !strings.Contains(err.Error(), "iPhone or iPad") {
+		t.Fatalf("phone added: %v", err)
+	}
+	if _, err := m.Add(ctx, "F4:0A:22:31:9B:07", "", ""); err == nil || !strings.Contains(err.Error(), "not an LED strip") {
+		t.Fatalf("battery gadget added: %v", err)
+	}
+	if _, err := m.Add(ctx, "AA:AA:AA:AA:AA:AA", "", ""); err == nil || !strings.Contains(err.Error(), "couldn't connect") {
+		t.Fatalf("silent device added: %v", err)
+	}
+	if len(m.store.list()) != 0 {
+		t.Fatal("something was saved")
+	}
+
+	// The first strip's protocol, once chosen, is used for the second one.
+	a, err := m.Add(ctx, "BE:58:20:00:1A:01", "", "ELK-BLEDOM")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := m.Update(a.ID, "", "elk-b"); err != nil {
+		t.Fatal(err)
+	}
+	b, err := m.Add(ctx, "BE:58:20:00:1A:02", "", "") // unnamed, but answers like a strip
+	if err != nil || b.Model != "elk-b" || b.Guessed {
+		t.Fatalf("%+v %v", b, err)
+	}
+	m.Remove(b.ID)
+	b, _ = m.Add(ctx, "BE:58:20:00:1A:02", "", "ELK-BLEDOM")
+	if b.Model != "elk-b" {
+		t.Fatalf("same name, other protocol: %+v", b)
+	}
+}
+
+func TestNotStripAlreadySaved(t *testing.T) {
+	m, _ := testManager(t)
+	// saved by an older version: a phone with an LED-like name
+	st, err := m.Add(context.Background(), "6A:2F:11:C0:7E:31", "", "LED phone")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := m.Connect(context.Background(), st.ID); err == nil {
+		t.Fatal("connected to a phone")
+	}
+	w := m.worker(st.ID)
+	if w.isNotStrip() != "an iPhone or iPad" {
+		t.Fatalf("%q", w.isNotStrip())
+	}
+	rep, _ := m.Report(st.ID)
+	if !strings.Contains(rep, "Not an LED strip") || !strings.Contains(rep, "7905f431") {
+		t.Fatal(rep)
 	}
 }
 

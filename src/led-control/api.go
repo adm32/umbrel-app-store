@@ -54,6 +54,7 @@ type stripOut struct {
 	Online     bool     `json:"online"`
 	Connecting bool     `json:"connecting"`
 	Error      string   `json:"error,omitempty"`
+	NotStrip   string   `json:"notStrip,omitempty"` // answered, but isn't an LED strip: what it looks like
 	Effects    []Effect `json:"effects"`
 }
 
@@ -63,6 +64,7 @@ func (s *server) state(w http.ResponseWriter, r *http.Request) {
 		o := stripOut{Strip: st}
 		if wk := s.m.worker(st.ID); wk != nil {
 			o.Online, o.Connecting, o.Error = wk.status()
+			o.NotStrip = wk.isNotStrip()
 		}
 		md, _ := modelByID(st.Model)
 		o.Effects = effectSets[md.Effects]
@@ -77,7 +79,7 @@ func (s *server) state(w http.ResponseWriter, r *http.Request) {
 		"version":   version,
 		"bluetooth": map[string]any{"ok": s.m.btErr == "", "error": s.m.btErr},
 		"strips":    strips,
-		"scan":      map[string]any{"running": running, "error": scanErr, "devices": seen},
+		"scan":      map[string]any{"running": running, "error": scanErr, "devices": seen, "seconds": int(scanTime / time.Second)},
 		"models":    modelList(),
 		"local":     local,
 		"remote":    map[string]any{"port": s.remotePort, "password": s.auth.enabled()},
@@ -95,7 +97,7 @@ func (s *server) startScan(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, 503, map[string]string{"error": s.m.btErr})
 		return
 	}
-	s.m.StartScan(10 * time.Second)
+	s.m.StartScan(scanTime)
 	writeJSON(w, 200, map[string]bool{"ok": true})
 }
 
@@ -104,7 +106,7 @@ func (s *server) addStrip(w http.ResponseWriter, r *http.Request) {
 	if !readJSON(w, r, &req) {
 		return
 	}
-	st, err := s.m.Add(req.Addr, req.Name, req.AdvName)
+	st, err := s.m.Add(r.Context(), req.Addr, req.Name, req.AdvName)
 	if err != nil {
 		writeJSON(w, 400, map[string]string{"error": err.Error()})
 		return

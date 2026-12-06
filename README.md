@@ -15,6 +15,7 @@ adam-szikra/               Szikra (érettségi study app, profiles)           �
 adam-router/               Router (opens the home router's admin page; nginx, no own code)
 adam-tv-remote/            TV Remote (single Node.js file: adam-tv-remote/server.js)
 adam-vitals/               Vitals (image built from the adm32/umbrel_apps repository)
+led-control/               LED Control: Windows program for the Lotus Lantern LED strips (NOT an Umbrel app) ← built from src/led-control
 src/                       source code of the Go programs, one folder per program
 check.sh                   builds and tests every program without touching bin/
 ```
@@ -151,6 +152,25 @@ profiles (Ádám 🐻 dark "szikra" theme, Hanna 🐰 "pink" theme), each with i
 | `api.go` | JSON API; every call names its profile (`X-Profile` header or `?p=`). Each profile only gets the subjects whose `subject.json` lists it in `for`. |
 | `auth.go`, `scrypt.go` | Password of the public port (REMOTE_PORT 8082 → 4781); set only from the Umbrel address |
 | `web/app.js`, `web/app.css` | The whole page: views, card types, canvas effects, sounds, themes, avatars |
+
+### LED Control – `src/led-control` → `led-control/LED-Control.exe` (runs on the Windows PC, ports 4820/4821)
+
+Controls the two Lotus Lantern LED strips (ELK-BLEDOM Bluetooth controllers) from any browser.
+It runs on the PC because the Umbrels have no Bluetooth. Not an Umbrel app, and Tükör doesn't
+touch it. It is the only program here with an outside module (`tinygo.org/x/bluetooth`, for
+Windows Bluetooth); `go.sum` pins it. User guide: `led-control/README.md`.
+
+| File | What it does |
+|---|---|
+| `main.go` | Flags (`--demo`, `--no-browser`, ports, data folder), the two listeners, "already running" check, console banner |
+| `protocol.go` | **The strip protocol**: frames per controller family (ELK-BLEDOM, variant B, BLEDOB, BLEDDM, ELK-BLE, MELK, LEDBLE), model detection by name, effect lists |
+| `strips.go` | `strips.json`, one worker per strip (own connection, ordered queue, slider moves merged), scanning |
+| `radio.go` | Radio/Link interface and the demo radio (tests, `--demo`) |
+| `radio_ble.go` | Real Bluetooth (Windows WinRT / Linux BlueZ): scan, connect, find `fff3`/`ffe1`, timed writes |
+| `api.go` | JSON API, guard: home port without password (home host names only), remote port and Cloudflare requests need the password |
+| `auth.go`, `scrypt.go`, `static.go` | Copied from Szikra: password and session, scrypt, serving `web/` |
+| `autostart_windows.go` | "Start with Windows" (a .cmd in the Startup folder), opening the browser |
+| `web/` | The page (`index.html`, `app.js`, `app.css`, icon, manifest) |
 
 Every Cloudflare public hostname points to `http://host.docker.internal:1<port>` (Tükör), not to
 the app directly. Both Umbrels must run the same versions of every app.

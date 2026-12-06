@@ -20,6 +20,7 @@ source. Build with `sh src/<app>/build.sh`, never edit `bin/`.
 | `adam-szikra` | `src/szikra` (study material in `content/`) | study app · 4780 |
 | `adam-tv-remote` | `adam-tv-remote/server.js` (Node, no build) | 8188 |
 | `adam-router`, `adam-vitals` | no source here | 8095, 7468 |
+| `led-control/` (Windows PC program, not an Umbrel app) | `src/led-control` (build.sh → `LED-Control.exe`) | LED strips over the PC's Bluetooth · 4820, remote 4821 |
 
 ## Before you finish any change
 

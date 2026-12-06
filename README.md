@@ -164,8 +164,12 @@ Windows Bluetooth); `go.sum` pins it. User guide: `led-control/README.md`.
 |---|---|
 | `main.go` | Flags (`--demo`, `--no-browser`, ports, data folder), the two listeners, "already running" check, console banner |
 | `protocol.go` | **The strip protocol**: frames per controller family (ELK-BLEDOM, variant B, BLEDOB, BLEDDM, ELK-BLE, MELK, LEDBLE), model detection by name, effect lists |
-| `strips.go` | `strips.json`, one worker per strip (own connection, ordered queue, slider moves merged), scanning |
-| `radio.go` | Radio/Link interface and the demo radio (tests, `--demo`) |
+| `strips.go` | `strips.json` (strips, scenes, timers), one worker per strip (own connection, ordered queue, slider moves merged, reconnects on its own), scanning, add-with-check |
+| `color.go` | Screen colour → LED values: gamma 2.2 and each strip's red/green/blue tuning; HSV, colour temperature, noise |
+| `live.go` | Live effects run by the PC (candle, fire, ocean, aurora, sunset, rainbow flow, breathe, follow the sun, sunrise); the one background loop (animations, keep-alive, fade-out, timers) |
+| `scenes.go` | Built-in and saved scenes (one look per strip) |
+| `schedule.go` | Timers: sleep fade-out, wake-up sunrise, on at sunset, off at night; sunrise/sunset maths |
+| `radio.go` | Radio/Link interface, "not an LED strip" detection, and the demo radio (tests, `--demo`) |
 | `radio_ble.go` | Real Bluetooth (Windows WinRT / Linux BlueZ): scan, connect, find `fff3`/`ffe1`, notifications on `fff4`, timed writes, the device layout for Details (`props_*.go`: characteristic flags) |
 | `api.go` | JSON API, guard: home port without password (home host names only), remote port and Cloudflare requests need the password |
 | `auth.go`, `scrypt.go`, `static.go` | Copied from Szikra: password and session, scrypt, serving `web/` |

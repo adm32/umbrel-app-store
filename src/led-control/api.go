@@ -31,6 +31,68 @@ func (s *server) routes(mux *http.ServeMux) {
 	mux.HandleFunc("POST /api/strips/{id}/try", s.tryModel)
 	mux.HandleFunc("GET /api/strips/{id}/report", s.report)
 	mux.HandleFunc("POST /api/autostart", s.setAutostart)
+	mux.HandleFunc("POST /api/scenes", s.saveScene)
+	mux.HandleFunc("POST /api/scenes/{id}/apply", s.applyScene)
+	mux.HandleFunc("POST /api/scenes/{id}/remove", s.removeScene)
+	mux.HandleFunc("POST /api/schedule", s.setSchedule)
+	mux.HandleFunc("POST /api/sleep", s.setSleep)
+	mux.HandleFunc("POST /api/sunrise", s.testSunrise)
+}
+
+func (s *server) saveScene(w http.ResponseWriter, r *http.Request) {
+	var req struct{ Name string }
+	if !readJSON(w, r, &req) {
+		return
+	}
+	sc, err := s.m.SaveScene(req.Name)
+	if err != nil {
+		writeJSON(w, 400, map[string]string{"error": err.Error()})
+		return
+	}
+	writeJSON(w, 200, map[string]string{"id": sc.ID})
+}
+
+func (s *server) applyScene(w http.ResponseWriter, r *http.Request) {
+	if err := s.m.ApplyScene(r.PathValue("id")); err != nil {
+		writeJSON(w, 404, map[string]string{"error": err.Error()})
+		return
+	}
+	writeJSON(w, 200, map[string]bool{"ok": true})
+}
+
+func (s *server) removeScene(w http.ResponseWriter, r *http.Request) {
+	if err := s.m.RemoveScene(r.PathValue("id")); err != nil {
+		writeJSON(w, 404, map[string]string{"error": err.Error()})
+		return
+	}
+	writeJSON(w, 200, map[string]bool{"ok": true})
+}
+
+func (s *server) setSchedule(w http.ResponseWriter, r *http.Request) {
+	var sc Schedule
+	if !readJSON(w, r, &sc) {
+		return
+	}
+	if err := s.m.SetSchedule(sc); err != nil {
+		writeJSON(w, 400, map[string]string{"error": err.Error()})
+		return
+	}
+	writeJSON(w, 200, map[string]bool{"ok": true})
+}
+
+func (s *server) setSleep(w http.ResponseWriter, r *http.Request) {
+	var req struct{ Minutes int }
+	if !readJSON(w, r, &req) {
+		return
+	}
+	s.m.StartSleep(time.Duration(clamp(req.Minutes, 0, 180)) * time.Minute)
+	writeJSON(w, 200, map[string]bool{"ok": true})
+}
+
+// testSunrise plays the wake-up light quickly, to see what it looks like.
+func (s *server) testSunrise(w http.ResponseWriter, r *http.Request) {
+	s.m.StartSunrise(time.Minute)
+	writeJSON(w, 200, map[string]bool{"ok": true})
 }
 
 func writeJSON(w http.ResponseWriter, code int, v any) {
@@ -81,6 +143,9 @@ func (s *server) state(w http.ResponseWriter, r *http.Request) {
 		"strips":    strips,
 		"scan":      map[string]any{"running": running, "error": scanErr, "devices": seen, "seconds": int(scanTime / time.Second)},
 		"models":    modelList(),
+		"live":      liveEffects,
+		"scenes":    s.m.sceneList(),
+		"timers":    s.m.scheduleInfo(time.Now()),
 		"local":     local,
 		"remote":    map[string]any{"port": s.remotePort, "password": s.auth.enabled()},
 	}
@@ -115,11 +180,14 @@ func (s *server) addStrip(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *server) updateStrip(w http.ResponseWriter, r *http.Request) {
-	var req struct{ Name, Model string }
+	var req struct {
+		Name, Model string
+		Tune        *Tune
+	}
 	if !readJSON(w, r, &req) {
 		return
 	}
-	if err := s.m.Update(r.PathValue("id"), req.Name, req.Model); err != nil {
+	if err := s.m.Update(r.PathValue("id"), req.Name, req.Model, req.Tune); err != nil {
 		writeJSON(w, 400, map[string]string{"error": err.Error()})
 		return
 	}
@@ -141,7 +209,7 @@ func (s *server) set(w http.ResponseWriter, r *http.Request) {
 	}
 	ctx, cancel := context.WithTimeout(r.Context(), 25*time.Second)
 	defer cancel()
-	errs := s.m.Set(ctx, r.PathValue("id"), c)
+	errs := s.m.Set(ctx, r.PathValue("id"), c, r.URL.Query().Get("nowait") == "")
 	code := 200
 	if len(errs) > 0 {
 		code = 502

@@ -7,6 +7,7 @@ import (
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
+	"path/filepath"
 	"strings"
 	"testing"
 	"time"
@@ -90,7 +91,8 @@ func TestPlan(t *testing.T) {
 	st := Strip{Model: "elk", State: State{On: false, Mode: "color", Color: RGB{255, 255, 255}, Brightness: 80, Speed: 50}}
 	// A colour on a strip that is off switches it on first.
 	kind, frames, next, err := plan(st, SetCmd{Color: ptr("#ff0000")})
-	if err != nil || kind != "" || len(frames) != 2 || hx(frames[0]) != "7e0004f00001ff00ef" || !next.On || next.Color != (RGB{255, 0, 0}) {
+	if err != nil || kind != "" || len(frames) != 3 || hx(frames[0]) != "7e0004f00001ff00ef" || hx(frames[2]) != "7e000150ff00ff00ef" ||
+		!next.On || next.Color != (RGB{255, 0, 0}) {
 		t.Fatalf("colour on an off strip: %q %v %+v %v", kind, frames, next, err)
 	}
 	st.State.On = true
@@ -123,6 +125,7 @@ func testManager(t *testing.T) (*Manager, *demoRadio) {
 	r := newDemoRadio()
 	m := newManager(r, store)
 	m.timeout = 2 * time.Second
+	m.keepAlive.Store(false) // tests reconnect by hand
 	return m, r
 }
 
@@ -140,14 +143,14 @@ func TestAddSetAndAll(t *testing.T) {
 		t.Fatal("duplicate accepted")
 	}
 	ctx := context.Background()
-	if errs := m.Set(ctx, a.ID, SetCmd{Color: ptr("#00ff00")}); len(errs) != 0 {
+	if errs := m.Set(ctx, a.ID, SetCmd{Color: ptr("#00ff00")}, true); len(errs) != 0 {
 		t.Fatal(errs)
 	}
 	fr := r.frames(a.Addr)
 	if len(fr) == 0 || hx(fr[len(fr)-1]) != "7e00050300ff0000ef" {
 		t.Fatalf("frames: %x", fr)
 	}
-	if errs := m.Set(ctx, "all", SetCmd{On: ptr(false)}); len(errs) != 0 {
+	if errs := m.Set(ctx, "all", SetCmd{On: ptr(false)}, true); len(errs) != 0 {
 		t.Fatal(errs)
 	}
 	for _, addr := range []string{a.Addr, b.Addr} {
@@ -208,7 +211,7 @@ func TestReconnectAfterLostLink(t *testing.T) {
 		t.Fatal(err)
 	}
 	m.worker(st.ID).link.Close() // the strip dropped off
-	if errs := m.Set(context.Background(), st.ID, SetCmd{Brightness: ptr(30)}); len(errs) != 0 {
+	if errs := m.Set(context.Background(), st.ID, SetCmd{Brightness: ptr(30)}, true); len(errs) != 0 {
 		t.Fatal(errs)
 	}
 	// A strip that doesn't answer reports an error instead of hanging.
@@ -216,7 +219,7 @@ func TestReconnectAfterLostLink(t *testing.T) {
 	r.fail[st.Addr] = 10
 	r.mu.Unlock()
 	m.worker(st.ID).dropLink()
-	errs := m.Set(context.Background(), st.ID, SetCmd{Brightness: ptr(31)})
+	errs := m.Set(context.Background(), st.ID, SetCmd{Brightness: ptr(31)}, true)
 	if errs[st.ID] == "" {
 		t.Fatal("expected an error")
 	}
@@ -228,13 +231,13 @@ func TestReconnectAfterLostLink(t *testing.T) {
 func TestIdentifyRestores(t *testing.T) {
 	m, r := testManager(t)
 	st, _ := m.Add(context.Background(), "BE:58:20:00:1A:01", "Bed", "ELK-BLEDOM")
-	m.Set(context.Background(), st.ID, SetCmd{Color: ptr("#123456")})
+	m.Set(context.Background(), st.ID, SetCmd{Color: ptr("#123456")}, true)
 	if err := m.Identify(context.Background(), st.ID); err != nil {
 		t.Fatal(err)
 	}
 	fr := r.frames(st.Addr)
 	md, _ := modelByID("elk")
-	if hx(fr[len(fr)-2]) != hx(md.color(RGB{0x12, 0x34, 0x56})) {
+	if hx(fr[len(fr)-2]) != hx(md.color(ledColor(RGB{0x12, 0x34, 0x56}, Tune{}))) {
 		t.Fatalf("colour not restored: %x", fr[len(fr)-3:])
 	}
 }
@@ -270,7 +273,7 @@ func TestTryModelAndReport(t *testing.T) {
 	}
 	// Choosing a protocol shows the saved look with its frames.
 	n := len(r.frames(st.Addr))
-	if err := m.Update(st.ID, "", "elk-b"); err != nil {
+	if err := m.Update(st.ID, "", "elk-b", nil); err != nil {
 		t.Fatal(err)
 	}
 	m.Connect(context.Background(), st.ID) // queued after the restore
@@ -286,14 +289,14 @@ func TestRemoveAndUpdate(t *testing.T) {
 	if !st.Guessed {
 		t.Fatal("unknown name should be a guess")
 	}
-	if err := m.Update(st.ID, "  Sofa   back ", "elk-b"); err != nil {
+	if err := m.Update(st.ID, "  Sofa   back ", "elk-b", nil); err != nil {
 		t.Fatal(err)
 	}
 	got, _ := m.store.get(st.ID)
 	if got.Name != "Sofa back" || got.Model != "elk-b" || got.Guessed {
 		t.Fatalf("%+v", got)
 	}
-	if err := m.Update(st.ID, "", "nope"); err == nil {
+	if err := m.Update(st.ID, "", "nope", nil); err == nil {
 		t.Fatal("bad model accepted")
 	}
 	if err := m.Remove(st.ID); err != nil || len(m.store.list()) != 0 || m.worker(st.ID) != nil {
@@ -340,7 +343,7 @@ func TestAddChecksUnknownDevices(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if err := m.Update(a.ID, "", "elk-b"); err != nil {
+	if err := m.Update(a.ID, "", "elk-b", nil); err != nil {
 		t.Fatal(err)
 	}
 	b, err := m.Add(ctx, "BE:58:20:00:1A:02", "", "") // unnamed, but answers like a strip
@@ -484,4 +487,247 @@ func TestGuard(t *testing.T) {
 		t.Fatalf("remote autostart: %d", rec.Code)
 	}
 	_ = s
+}
+
+// ---------- colours, live effects, scenes, timers ----------
+
+func TestColorCorrection(t *testing.T) {
+	if c := ledColor(RGB{255, 122, 0}, Tune{}); c.R != 255 || c.G > 60 || c.B != 0 {
+		t.Fatalf("orange: %+v", c) // linear green at 48 % looks yellow on LEDs
+	}
+	if c := ledColor(RGB{255, 255, 255}, Tune{}); c != (RGB{255, 255, 255}) {
+		t.Fatalf("white: %+v", c)
+	}
+	if c := ledColor(RGB{255, 255, 255}, Tune{100, 80, 60}); c != (RGB{255, 204, 153}) {
+		t.Fatalf("tuned white: %+v", c)
+	}
+	if (Tune{}).norm() != (Tune{100, 100, 100}) || (Tune{5, 200, 50}).norm() != (Tune{30, 100, 50}) {
+		t.Fatal("tune limits")
+	}
+	if c := kelvin(2200); c.R != 255 || c.B > 80 {
+		t.Fatalf("warm white: %+v", c)
+	}
+	if c := hsv(120, 1, 1); c != (RGB{0, 255, 0}) {
+		t.Fatalf("hsv: %+v", c)
+	}
+}
+
+func TestLiveEffectsStayInRange(t *testing.T) {
+	m, _ := testManager(t)
+	now := time.Date(2026, 6, 21, 12, 0, 0, 0, time.Local)
+	for _, e := range liveEffects {
+		for i := 0; i < 400; i++ {
+			c := e.at(float64(i)*0.37, i%2, RGB{200, 100, 50}, now, m)
+			if c.R < 0 || c.R > 255 || c.G < 0 || c.G > 255 || c.B < 0 || c.B > 255 {
+				t.Fatalf("%s: %+v", e.ID, c)
+			}
+		}
+	}
+	if c := sunriseAt(0); c.R > 20 || c.G != 0 {
+		t.Fatalf("sunrise starts dark red: %+v", c)
+	}
+	if c := sunriseAt(1); c != warmWhite {
+		t.Fatalf("sunrise ends warm white: %+v", c)
+	}
+}
+
+func TestLiveRunsInStep(t *testing.T) {
+	m, r := testManager(t)
+	ctx := context.Background()
+	a, _ := m.Add(ctx, "BE:58:20:00:1A:01", "", "ELK-BLEDOM")
+	b, _ := m.Add(ctx, "BE:58:20:00:1A:02", "", "ELK-BLEDOM")
+	m.Connect(ctx, a.ID)
+	m.Connect(ctx, b.ID)
+	if errs := m.Set(ctx, "all", SetCmd{Live: ptr("rainbow")}, true); len(errs) != 0 {
+		t.Fatal(errs)
+	}
+	if errs := m.Set(ctx, a.ID, SetCmd{Live: ptr("nope")}, true); len(errs) == 0 {
+		t.Fatal("unknown live effect accepted")
+	}
+	before := len(r.frames(a.Addr))
+	time.Sleep(600 * time.Millisecond)
+	if n := len(r.frames(a.Addr)) - before; n < 3 {
+		t.Fatalf("animator sent %d frames", n)
+	}
+	// a colour stops it
+	m.Set(ctx, a.ID, SetCmd{Color: ptr("#ff0000")}, true)
+	time.Sleep(150 * time.Millisecond)
+	n := len(r.frames(a.Addr))
+	time.Sleep(300 * time.Millisecond)
+	if len(r.frames(a.Addr)) != n {
+		t.Fatal("still animating after a colour was picked")
+	}
+	if st, _ := m.store.get(b.ID); st.State.Mode != "live" || st.State.Live != "rainbow" {
+		t.Fatalf("%+v", st.State)
+	}
+}
+
+func TestSunTimes(t *testing.T) {
+	cest, cet := time.FixedZone("CEST", 2*3600), time.FixedZone("CET", 3600)
+	check := func(day time.Time, wantRise, wantSet string) {
+		rise, set, ok := sunTimes(day, 47.4979, 19.0402) // Budapest
+		if !ok {
+			t.Fatal("no sun")
+		}
+		near := func(got time.Time, want string) bool {
+			h, m, _ := parseHM(want)
+			w := time.Date(day.Year(), day.Month(), day.Day(), h, m, 0, 0, day.Location())
+			d := got.Sub(w)
+			return d > -5*time.Minute && d < 5*time.Minute
+		}
+		if !near(rise, wantRise) || !near(set, wantSet) {
+			t.Fatalf("%s: %s–%s, want %s–%s", day.Format("01-02"), rise.Format("15:04"), set.Format("15:04"), wantRise, wantSet)
+		}
+	}
+	check(time.Date(2026, 6, 21, 10, 0, 0, 0, cest), "04:46", "20:45")
+	check(time.Date(2026, 12, 21, 10, 0, 0, 0, cet), "07:29", "15:55")
+	if k := daylightK(time.Date(2026, 6, 21, 13, 0, 0, 0, cest), Schedule{Lat: 47.5, Lon: 19}); k != 5000 {
+		t.Fatalf("midday %v K", k)
+	}
+	if k := daylightK(time.Date(2026, 6, 21, 23, 30, 0, 0, cest), Schedule{Lat: 47.5, Lon: 19}); k != 2200 {
+		t.Fatalf("night %v K", k)
+	}
+}
+
+func TestScenes(t *testing.T) {
+	m, r := testManager(t)
+	ctx := context.Background()
+	a, _ := m.Add(ctx, "BE:58:20:00:1A:01", "", "ELK-BLEDOM")
+	b, _ := m.Add(ctx, "BE:58:20:00:1A:02", "", "ELK-BLEDOM")
+	if err := m.ApplyScene("movie"); err != nil {
+		t.Fatal(err)
+	}
+	m.Connect(ctx, a.ID)
+	if st, _ := m.store.get(b.ID); st.State.Brightness != 18 || st.State.Color != (RGB{30, 40, 255}) {
+		t.Fatalf("%+v", st.State)
+	}
+	if len(r.frames(a.Addr)) == 0 {
+		t.Fatal("nothing sent")
+	}
+	m.Set(ctx, a.ID, SetCmd{Color: ptr("#ff0000")}, true)
+	sc, err := m.SaveScene("  Red  and blue ")
+	if err != nil || sc.Name != "Red and blue" {
+		t.Fatal(sc, err)
+	}
+	if _, err := m.SaveScene(" "); err == nil {
+		t.Fatal("nameless scene")
+	}
+	m.ApplyScene("focus")
+	m.ApplyScene(sc.ID)
+	if st, _ := m.store.get(a.ID); st.State.Color != (RGB{255, 0, 0}) {
+		t.Fatalf("%+v", st.State)
+	}
+	if list := m.sceneList(); len(list) != len(builtinScenes)+1 || list[len(list)-1].Builtin {
+		t.Fatalf("%+v", list)
+	}
+	if err := m.RemoveScene("movie"); err == nil {
+		t.Fatal("removed a built-in scene")
+	}
+	if err := m.RemoveScene(sc.ID); err != nil || len(m.store.getScenes()) != len(builtinScenes) {
+		t.Fatal(err)
+	}
+	// saved scenes survive a restart
+	m.SaveScene("Keep")
+	again, _ := openStore(filepath.Dir(m.store.path))
+	if len(again.getScenes()) != len(builtinScenes)+1 {
+		t.Fatal("scene not saved")
+	}
+}
+
+func TestSleepFadesOutAndPowerOnRestores(t *testing.T) {
+	m, r := testManager(t)
+	ctx := context.Background()
+	a, _ := m.Add(ctx, "BE:58:20:00:1A:01", "", "ELK-BLEDOM")
+	m.Set(ctx, a.ID, SetCmd{Brightness: ptr(80)}, true)
+	m.StartSleep(time.Hour)
+	m.mu.Lock()
+	start := m.sleep.start
+	m.mu.Unlock()
+	m.sleepTick(start.Add(30 * time.Minute))
+	m.Connect(ctx, a.ID) // waits for the queue
+	md, _ := modelByID("elk")
+	fr := r.frames(a.Addr)
+	if hx(fr[len(fr)-1]) != hx(md.bright(28)) { // 80 × 0.5^1.5
+		t.Fatalf("half way: %x", fr[len(fr)-1])
+	}
+	m.sleepTick(start.Add(61 * time.Minute))
+	m.Connect(ctx, a.ID)
+	fr = r.frames(a.Addr)
+	if hx(fr[len(fr)-1]) != hx(md.power(false)) {
+		t.Fatalf("not off: %x", fr[len(fr)-1])
+	}
+	if st, _ := m.store.get(a.ID); st.State.On || st.State.Brightness != 80 {
+		t.Fatalf("%+v", st.State)
+	}
+	m.Set(ctx, a.ID, SetCmd{On: ptr(true)}, true)
+	fr = r.frames(a.Addr)
+	if hx(fr[len(fr)-1]) != hx(md.bright(80)) {
+		t.Fatalf("brightness not restored: %x", fr[len(fr)-1])
+	}
+	// touching the lights cancels a fade
+	m.StartSleep(time.Hour)
+	m.Set(ctx, a.ID, SetCmd{Color: ptr("#00ff00")}, true)
+	if m.scheduleInfo(time.Now())["sleepUntil"] != nil {
+		t.Fatal("fade not cancelled")
+	}
+}
+
+func TestScheduleTick(t *testing.T) {
+	m, _ := testManager(t)
+	ctx := context.Background()
+	a, _ := m.Add(ctx, "BE:58:20:00:1A:01", "", "ELK-BLEDOM")
+	sc := defaultSchedule()
+	sc.WakeOn, sc.WakeAt, sc.WakeMin, sc.WakeDays = true, "07:00", 30, [7]bool{true, true, true, true, true, true, true}
+	if err := m.SetSchedule(sc); err != nil {
+		t.Fatal(err)
+	}
+	bad := sc
+	bad.OffAt = "25:00"
+	if m.SetSchedule(bad) == nil {
+		t.Fatal("bad time accepted")
+	}
+	day := time.Date(2026, 3, 2, 6, 29, 0, 0, time.Local)
+	m.scheduleTick(day)
+	if st, _ := m.store.get(a.ID); st.State.Mode == "live" {
+		t.Fatal("too early")
+	}
+	m.scheduleTick(day.Add(90 * time.Second))
+	st, _ := m.store.get(a.ID)
+	if !st.State.On || st.State.Live != "sunrise" || st.State.LiveFor != 1800 {
+		t.Fatalf("%+v", st.State)
+	}
+	m.Set(ctx, a.ID, SetCmd{Color: ptr("#ffffff")}, true)
+	m.scheduleTick(day.Add(100 * time.Second)) // once a day
+	if st, _ := m.store.get(a.ID); st.State.Live == "sunrise" {
+		t.Fatal("ran twice")
+	}
+	// starting the PC late doesn't replay the morning
+	m.scheduleTick(day.AddDate(0, 0, 1).Add(time.Hour))
+	if st, _ := m.store.get(a.ID); st.State.Live == "sunrise" {
+		t.Fatal("ran late")
+	}
+}
+
+func TestKeepAliveReconnects(t *testing.T) {
+	m, _ := testManager(t)
+	ctx := context.Background()
+	a, _ := m.Add(ctx, "BE:58:20:00:1A:01", "", "ELK-BLEDOM")
+	m.Connect(ctx, a.ID)
+	w := m.worker(a.ID)
+	w.mu.Lock()
+	w.link.Close() // lost
+	w.lastTry = time.Now().Add(-time.Hour)
+	w.mu.Unlock()
+	if !w.reconnectDue(time.Now()) || w.reconnectDue(time.Now()) {
+		t.Fatal("reconnect timing")
+	}
+	m.keepAlive.Store(true)
+	deadline := time.Now().Add(8 * time.Second)
+	for time.Now().Before(deadline) {
+		if on, _, _ := w.status(); on {
+			return
+		}
+		time.Sleep(100 * time.Millisecond)
+	}
+	t.Fatal("not reconnected on its own")
 }

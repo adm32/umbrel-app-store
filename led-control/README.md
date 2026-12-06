@@ -25,6 +25,21 @@ This folder is **not** an Umbrel app. Umbrel ignores it. The source is in `src/l
 
 A small black window stays open while it runs. Minimise it; closing it stops LED Control.
 
+## What it can do
+
+- **Colours that match the screen.** Colours are corrected for LEDs, so orange is orange, not
+  yellow. If white still looks blue or green: ⚙ Settings → **Tune colours**.
+- **Colour wheel.** Tap the rainbow circle, then drag across the wheel: the strip follows live.
+- **Live effects** (Effects tab): Candle, Fireplace, Ocean, Aurora, Sunset, Rainbow flow,
+  Breathe in any colour, and Follow the sun (warm white at night, cool white at noon). The PC
+  runs them, so both strips stay in step. The speed slider works for them too.
+- **Scenes** at the top: Relax, Focus, Movie, Cosy, Party, Night light. **+ Save** keeps what
+  every strip shows now as your own scene.
+- **Timers** (moon button): fade out to sleep (15/30/60 min), a wake-up light that rises like the
+  sun, lights on at sunset with a scene, and all off at night. They run on the PC, so your phone
+  can be off.
+- Strips reconnect on their own when they drop, so a tap works at once.
+
 ## Phones and other computers at home
 
 ⚙ Settings → *Open on your phone* lists the address, e.g. `http://192.168.1.23:4820`. Open it on
@@ -47,6 +62,8 @@ Or, without Cloudflare: install Tailscale on the PC and the phone and open
 - While LED Control holds a strip, the Lotus Lantern app can't connect to it. Close
   LED Control first if you want to use the phone app.
 - The strips don't report their state, so the page shows what was last set from here.
+- Find strips lists strips first. A strip that doesn't say its name is under *Other Bluetooth
+  devices*; **Add** checks a device before adding it, so a phone can't be added by mistake.
 - If a strip doesn't react, tap **Not reacting? Find the right protocol** under it. It tries each
   protocol and asks whether the strip blinked. If none works, ⚙ Settings → **Details** → Copy, and
   send that text: it shows what the strip offers over Bluetooth and what happened.
@@ -68,5 +85,6 @@ Source: `src/led-control/` (Go). `sh src/led-control/build.sh` tests it and writ
 
 ## Változások
 
+- 1.2.0 – nem ugrálnak a kártyák, a csúszkák simán húzhatók, azonnali reagálás (a szalagok maguktól újracsatlakoznak); valódi színek (gamma-korrekció, színhangolás szalagonként); színkerék; élő effektek a PC-ről, szinkronban (gyertya, kandalló, óceán, sarki fény, naplemente, szivárvány, lélegzés, a nap követése); jelenetek; időzítők (elalvás, napfelkelte-ébresztő, napnyugtakor be, éjjel ki); a keresés felismeri a telefonokat, és hozzáadás előtt ellenőriz.
 - 1.1.0 – „Nem reagál?” varázsló: sorban kipróbálja a protokollokat, és megkérdezi, villogott-e a szalag; Részletek oldal (mit kínál a szalag Bluetooth-on, mi történt), másolható; csatlakozás után bekapcsolja a szalag értesítéseit, mint a Lotus Lantern app.
 - 1.0.0 – első kiadás: a két Lotus Lantern LED-szalag vezérlése böngészőből, a PC Bluetooth-án át (szín, fényerő, effektek, „Mind” gomb, jelszavas távoli elérés, indítás Windows-zal).

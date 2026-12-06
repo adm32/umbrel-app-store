@@ -65,7 +65,7 @@ var models = []Model{
 		Bright:  []int{0x7e, 0x04, 0x01, pI, 0x01, 0xff, 0x02, 0x01, 0xef},
 		Effect:  []int{0x7e, 0x07, 0x03, pV, 0x03, 0xff, 0xff, 0x00, 0xef},
 		Speed:   []int{0x7e, 0x07, 0x02, pV, 0x00, 0x00, 0x00, 0x00, 0xef},
-		Effects: "std", Settle: 100 * time.Millisecond,
+		Effects: "std", Settle: 60 * time.Millisecond,
 	},
 	{
 		ID: "bleddm", Label: "ELK-BLEDDM", Prefixes: []string{"ELK-BLEDDM"}, Chars: stdChars,
@@ -75,7 +75,7 @@ var models = []Model{
 		Bright:  []int{0x7e, 0x04, 0x01, pI, 0xff, 0x00, 0xff, 0x00, 0xef},
 		Effect:  []int{0x7e, 0x05, 0x03, pV, 0x03, 0xff, 0xff, 0x00, 0xef},
 		Speed:   []int{0x7e, 0x04, 0x02, pV, 0xff, 0xff, 0xff, 0x00, 0xef},
-		Effects: "std", Settle: 300 * time.Millisecond,
+		Effects: "std", Settle: 100 * time.Millisecond,
 	},
 	{
 		ID: "elk-ble", Label: "ELK-BLE", Prefixes: []string{"ELK-BLE"}, Chars: stdChars,
@@ -234,16 +234,18 @@ func (m Model) hasEffect(code int) bool {
 }
 
 // restoreFrames brings a strip back to a saved state: power, then the colour or the effect,
-// then brightness.
-func (m Model) restoreFrames(st State) [][]byte {
+// then brightness. A live effect needs no colour: the animator sends it.
+func (m Model) restoreFrames(st State, t Tune) [][]byte {
 	if !st.On {
 		return [][]byte{m.power(false)}
 	}
 	out := [][]byte{m.power(true)}
-	if st.Mode == "effect" {
+	switch st.Mode {
+	case "effect":
 		out = append(out, m.effect(st.Effect), m.speed(st.Speed))
-	} else {
-		out = append(out, m.color(st.Color))
+	case "live":
+	default:
+		out = append(out, m.color(ledColor(st.Color, t)))
 	}
 	return append(out, m.bright(st.Brightness))
 }

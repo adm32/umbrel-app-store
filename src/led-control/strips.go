@@ -20,6 +20,7 @@ import (
 	"sort"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"time"
 )
 
@@ -59,11 +60,14 @@ func parseHex(s string) (RGB, bool) {
 
 type State struct {
 	On         bool   `json:"on"`
-	Mode       string `json:"mode"` // "color" or "effect"
+	Mode       string `json:"mode"` // "color", "effect" (built into the strip) or "live" (run by this PC)
 	Color      RGB    `json:"color"`
 	Brightness int    `json:"brightness"`
 	Effect     int    `json:"effect"`
 	Speed      int    `json:"speed"`
+	Live       string `json:"live,omitempty"`     // live effect id
+	LiveFrom   int64  `json:"liveFrom,omitempty"` // sunrise: start (Unix ms)
+	LiveFor    int    `json:"liveFor,omitempty"`  // sunrise: length in seconds
 }
 
 type Strip struct {
@@ -73,16 +77,19 @@ type Strip struct {
 	AdvName string `json:"advName"`
 	Model   string `json:"model"`
 	Guessed bool   `json:"guessed"` // the name was unknown, so the model is a guess
+	Tune    Tune   `json:"tune"`    // colour balance
 	State   State  `json:"state"`
 }
 
 // ---------- strips.json ----------
 
 type Store struct {
-	mu     sync.Mutex
-	path   string
-	strips []*Strip
-	dirty  bool
+	mu       sync.Mutex
+	path     string
+	strips   []*Strip
+	scenes   []Scene  // saved by the user
+	schedule Schedule // timers
+	dirty    bool
 }
 
 func openStore(dir string) (*Store, error) {
@@ -94,12 +101,17 @@ func openStore(dir string) (*Store, error) {
 	switch {
 	case err == nil:
 		var f struct {
-			Strips []*Strip `json:"strips"`
+			Strips   []*Strip  `json:"strips"`
+			Scenes   []Scene   `json:"scenes"`
+			Schedule *Schedule `json:"schedule"`
 		}
 		if err := json.Unmarshal(b, &f); err != nil {
 			return nil, fmt.Errorf("%s: %w", s.path, err)
 		}
-		s.strips = f.Strips
+		s.strips, s.scenes = f.Strips, f.Scenes
+		if f.Schedule != nil {
+			s.schedule = *f.Schedule
+		}
 	case !os.IsNotExist(err):
 		return nil, err
 	}
@@ -107,7 +119,7 @@ func openStore(dir string) (*Store, error) {
 }
 
 func (s *Store) saveLocked() error {
-	b, _ := json.MarshalIndent(map[string]any{"strips": s.strips}, "", " ")
+	b, _ := json.MarshalIndent(map[string]any{"strips": s.strips, "scenes": s.scenes, "schedule": s.schedule}, "", " ")
 	if err := os.WriteFile(s.path+".tmp", b, 0o600); err != nil {
 		return err
 	}
@@ -180,9 +192,11 @@ type Manager struct {
 	btErr   string
 	timeout time.Duration // per connection attempt
 
-	mu      sync.Mutex
-	workers map[string]*worker
-	scan    scanState
+	mu        sync.Mutex
+	workers   map[string]*worker
+	scan      scanState
+	sleep     *sleepState
+	keepAlive atomic.Bool // reconnect lost strips on their own
 }
 
 type scanState struct {
@@ -198,9 +212,11 @@ func newManager(r Radio, s *Store) *Manager {
 		m.btErr = err.Error()
 		log.Printf("bluetooth: %v", err)
 	}
+	m.keepAlive.Store(true)
 	for _, st := range s.list() {
 		m.startWorker(st.ID).enqueue("connect", nil)
 	}
+	go m.loop()
 	go func() {
 		for range time.Tick(2 * time.Second) {
 			s.flush()
@@ -348,13 +364,14 @@ func (m *Manager) check(ctx context.Context, addr string) (string, error) {
 	return layout, nil
 }
 
-func (m *Manager) Update(id, name, model string) error {
+func (m *Manager) Update(id, name, model string, tune *Tune) error {
 	if model != "" {
 		if _, ok := modelByID(model); !ok {
 			return errors.New("unknown protocol")
 		}
 	}
-	var modelChanged bool
+	var modelChanged, tuneChanged bool
+	var now Strip
 	ok := m.store.update(id, true, func(st *Strip) {
 		if n := cleanName(name, 40); n != "" {
 			st.Name = n
@@ -362,16 +379,24 @@ func (m *Manager) Update(id, name, model string) error {
 		if model != "" && model != st.Model {
 			st.Model, st.Guessed, modelChanged = model, false, true
 		}
+		if tune != nil && tune.norm() != st.Tune.norm() {
+			st.Tune, tuneChanged = tune.norm(), true
+		}
+		now = *st
 	})
 	if !ok {
 		return errNoStrip
+	}
+	if w := m.worker(id); w != nil && tuneChanged && !modelChanged && now.State.On && now.State.Mode == "color" {
+		md, _ := modelByID(now.Model)
+		w.enqueue("tune", [][]byte{md.color(ledColor(now.State.Color, now.Tune))})
 	}
 	if w := m.worker(id); w != nil && modelChanged {
 		w.dropLink() // the characteristic may differ
 		if st, ok := m.store.get(id); ok {
 			md, _ := modelByID(st.Model)
 			w.logf("protocol changed to %s", md.Label)
-			w.enqueue("", md.restoreFrames(st.State)) // show the saved look with the new frames
+			w.enqueue("", md.restoreFrames(st.State, st.Tune)) // show the saved look with the new frames
 		}
 	}
 	return nil
@@ -487,6 +512,7 @@ type SetCmd struct {
 	Brightness *int    `json:"brightness"`
 	Effect     *int    `json:"effect"`
 	Speed      *int    `json:"speed"`
+	Live       *string `json:"live"`
 }
 
 // plan turns a command into frames for one strip and the state it leaves behind. Choosing a
@@ -501,21 +527,30 @@ func plan(st Strip, c SetCmd) (kind string, frames [][]byte, next State, err err
 		if !ok {
 			return "", nil, next, errors.New("bad colour")
 		}
-		next.Color, next.Mode = col, "color"
-		mid = append(mid, m.color(col))
+		next.Color, next.Mode, next.Live = col, "color", ""
+		mid = append(mid, m.color(ledColor(col, st.Tune)))
 		kinds = append(kinds, "color")
+	}
+	if c.Live != nil {
+		if _, ok := liveByID(*c.Live); !ok {
+			return "", nil, next, errors.New("unknown live effect")
+		}
+		next.Mode, next.Live, next.LiveFrom, next.LiveFor = "live", *c.Live, 0, 0
+		kinds = append(kinds, "live")
 	}
 	if c.Effect != nil {
 		if !m.hasEffect(*c.Effect) {
 			return "", nil, next, errors.New("this strip doesn't have that effect")
 		}
-		next.Effect, next.Mode = *c.Effect, "effect"
+		next.Effect, next.Mode, next.Live = *c.Effect, "effect", ""
 		mid = append(mid, m.effect(next.Effect), m.speed(next.Speed))
 		kinds = append(kinds, "effect")
 	}
 	if c.Speed != nil {
 		next.Speed = clamp(*c.Speed, 0, 100)
-		mid = append(mid, m.speed(next.Speed))
+		if next.Mode != "live" { // live effects read the speed themselves
+			mid = append(mid, m.speed(next.Speed))
+		}
 		kinds = append(kinds, "speed")
 	}
 	if c.Brightness != nil {
@@ -528,14 +563,17 @@ func plan(st Strip, c SetCmd) (kind string, frames [][]byte, next State, err err
 		next.On = false
 		frames = append(mid, m.power(false))
 		kinds = append(kinds, "power")
-	case (c.On != nil && *c.On) || (len(mid) > 0 && !st.State.On):
+	case (c.On != nil && *c.On) || (len(kinds) > 0 && !st.State.On):
 		next.On = true
 		frames = append([][]byte{m.power(true)}, mid...)
+		if c.Brightness == nil { // a fade-out may have left the strip dim
+			frames = append(frames, m.bright(next.Brightness))
+		}
 		kinds = append(kinds, "power")
 	default:
 		frames = mid
 	}
-	if len(frames) == 0 {
+	if len(kinds) == 0 {
 		return "", nil, next, errors.New("nothing to change")
 	}
 	if len(kinds) == 1 {
@@ -544,9 +582,11 @@ func plan(st Strip, c SetCmd) (kind string, frames [][]byte, next State, err err
 	return kind, frames, next, nil
 }
 
-// Set sends a command to one strip, or to every strip with id "all", and waits until it went
-// out. The saved state changes right away, so every open page shows the new look at once.
-func (m *Manager) Set(ctx context.Context, id string, c SetCmd) map[string]string {
+// Set sends a command to one strip, or to every strip with id "all", and (with wait) waits until
+// it went out. The saved state changes right away, so every open page shows the new look at once.
+// Sliders and the colour wheel don't wait: the newest value replaces any that is still queued.
+func (m *Manager) Set(ctx context.Context, id string, c SetCmd, wait bool) map[string]string {
+	m.cancelSleep() // touching the lights stops a fade-out
 	targets := []Strip{}
 	if id == "all" {
 		targets = m.store.list()
@@ -571,7 +611,12 @@ func (m *Manager) Set(ctx context.Context, id string, c SetCmd) map[string]strin
 			continue
 		}
 		m.store.update(st.ID, false, func(s *Strip) { s.State = next })
-		waits[st.ID] = w.enqueue(kind, frames)
+		if len(frames) > 0 {
+			waits[st.ID] = w.enqueue(kind, frames)
+		}
+	}
+	if !wait {
+		return errs
 	}
 	for sid, ch := range waits {
 		select {
@@ -599,7 +644,7 @@ func (m *Manager) Identify(ctx context.Context, id string) error {
 	for _, c := range []RGB{{255, 0, 0}, {0, 255, 0}, {0, 0, 255}} {
 		frames = append(frames, md.color(c), nil)
 	}
-	frames = append(frames, md.restoreFrames(st.State)...)
+	frames = append(frames, md.restoreFrames(st.State, st.Tune)...)
 	select {
 	case err := <-w.enqueue("", frames):
 		return err
@@ -708,6 +753,7 @@ type job struct {
 	kind    string // same kind back to back: the newer replaces the waiting one; "" never merges
 	frames  [][]byte
 	model   string // try another protocol for this job only ("" = the strip's own)
+	quiet   bool   // not logged (live effects send many frames)
 	waiters []chan error
 }
 
@@ -726,6 +772,8 @@ type worker struct {
 	events     []string // recent happenings, for the Details page
 	lastLayout string   // the device as seen on the last connection
 	notStrip   string   // the device answered but isn't an LED strip: what it looks like
+	lastTry    time.Time
+	backoff    time.Duration // wait before reconnecting on its own
 }
 
 func (w *worker) logf(format string, a ...any) {
@@ -813,7 +861,7 @@ func (w *worker) send(j *job) error {
 		if l, err = w.ensureLink(st, md); err != nil {
 			break
 		}
-		if err = w.writeAll(l, j.frames, md.Settle); err == nil {
+		if err = w.writeAll(l, j.frames, md.Settle, j.quiet); err == nil {
 			break
 		}
 		w.logf("sending failed: %v", err)
@@ -843,6 +891,9 @@ func (w *worker) ensureLink(st Strip, md Model) (Link, error) {
 		return nil, errors.New(w.m.btErr)
 	}
 	w.logf("connecting to %s", st.Addr)
+	w.mu.Lock()
+	w.lastTry = time.Now()
+	w.mu.Unlock()
 	ctx, cancel := context.WithTimeout(context.Background(), w.m.timeout)
 	l, err := w.m.radio.Connect(ctx, st.Addr, md.Chars)
 	cancel()
@@ -870,16 +921,42 @@ func (w *worker) ensureLink(st Strip, md Model) (Link, error) {
 		if st.State.On {
 			hs = append(hs, md.power(true)) // the MELK handshake switches the strip off
 		}
-		if err := w.writeAll(l, hs, md.Settle); err != nil {
+		if err := w.writeAll(l, hs, md.Settle, false); err != nil {
 			l.Close()
 			w.setConnecting(false)
 			return nil, err
 		}
 	}
 	w.mu.Lock()
-	w.link, w.connecting = l, false
+	w.link, w.connecting, w.backoff = l, false, 0
 	w.mu.Unlock()
 	return l, nil
+}
+
+// busy: something is queued or a connection is being opened.
+func (w *worker) busy() bool {
+	w.mu.Lock()
+	defer w.mu.Unlock()
+	return len(w.queue) > 0 || w.connecting
+}
+
+// reconnectDue says whether to reconnect on its own now, so the next tap is instant. The wait
+// doubles after each failure, from 3 s up to a minute.
+func (w *worker) reconnectDue(now time.Time) bool {
+	w.mu.Lock()
+	defer w.mu.Unlock()
+	if w.link != nil && w.link.Alive() || w.connecting || len(w.queue) > 0 || w.notStrip != "" {
+		return false
+	}
+	if w.backoff == 0 {
+		w.backoff = 3 * time.Second
+	}
+	if now.Sub(w.lastTry) < w.backoff {
+		return false
+	}
+	w.backoff = min(w.backoff*2, time.Minute)
+	w.lastTry = now
+	return true
 }
 
 func (w *worker) setConnecting(v bool) {
@@ -890,7 +967,7 @@ func (w *worker) setConnecting(v bool) {
 
 // writeAll writes frames in order with the model's pause between them; a nil frame is a
 // longer pause (used when blinking).
-func (w *worker) writeAll(l Link, frames [][]byte, settle time.Duration) error {
+func (w *worker) writeAll(l Link, frames [][]byte, settle time.Duration, quiet bool) error {
 	for _, f := range frames {
 		if f == nil {
 			time.Sleep(350 * time.Millisecond)
@@ -905,7 +982,9 @@ func (w *worker) writeAll(l Link, frames [][]byte, settle time.Duration) error {
 		if err := l.Write(f); err != nil {
 			return err
 		}
-		w.logf("sent % x", f)
+		if !quiet {
+			w.logf("sent % x", f)
+		}
 		w.mu.Lock()
 		w.lastWrite = time.Now()
 		w.mu.Unlock()

@@ -166,7 +166,7 @@ Windows Bluetooth); `go.sum` pins it. User guide: `led-control/README.md`.
 | `protocol.go` | **The strip protocol**: frames per controller family (ELK-BLEDOM, variant B, BLEDOB, BLEDDM, ELK-BLE, MELK, LEDBLE), model detection by name, effect lists |
 | `strips.go` | `strips.json`, one worker per strip (own connection, ordered queue, slider moves merged), scanning |
 | `radio.go` | Radio/Link interface and the demo radio (tests, `--demo`) |
-| `radio_ble.go` | Real Bluetooth (Windows WinRT / Linux BlueZ): scan, connect, find `fff3`/`ffe1`, timed writes |
+| `radio_ble.go` | Real Bluetooth (Windows WinRT / Linux BlueZ): scan, connect, find `fff3`/`ffe1`, notifications on `fff4`, timed writes, the device layout for Details (`props_*.go`: characteristic flags) |
 | `api.go` | JSON API, guard: home port without password (home host names only), remote port and Cloudflare requests need the password |
 | `auth.go`, `scrypt.go`, `static.go` | Copied from Szikra: password and session, scrypt, serving `web/` |
 | `autostart_windows.go` | "Start with Windows" (a .cmd in the Startup folder), opening the browser |

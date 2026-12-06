@@ -128,6 +128,13 @@ dialog::backdrop{background:rgba(0,0,0,.55);backdrop-filter:blur(3px)}
 .toggle input:checked+.knob{background:#38e08b}
 .toggle input:checked+.knob::after{transform:translateX(20px)}
 .foot{margin-top:22px;font-size:12px;text-align:center}
+.link{display:block;margin:12px auto 0;min-height:44px;padding:0 10px;font-size:13px;color:var(--dim);text-decoration:underline;text-underline-offset:3px}
+.set-strip .row.four{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.wiz-step{font-size:17px;font-weight:700;color:var(--txt);margin:14px 2px 4px}
+.wiz-actions{display:flex;flex-direction:column;gap:8px;margin-top:14px}
+.report{white-space:pre-wrap;word-break:break-word;font:12px/1.5 ui-monospace,Consolas,monospace;color:#d6defa;background:rgba(0,0,0,.35);
+  border-radius:14px;padding:12px;max-height:52vh;overflow:auto;user-select:text;-webkit-user-select:text}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
 .toast{position:fixed;left:50%;bottom:max(22px,env(safe-area-inset-bottom));z-index:10;max-width:min(92vw,420px);padding:12px 18px;border-radius:16px;
   background:#1f2330;box-shadow:0 10px 30px rgba(0,0,0,.5),inset 0 0 0 1px var(--line);font-size:14px;
   transform:translate(-50%,20px);opacity:0;pointer-events:none;transition:transform .22s var(--ease),opacity .22s}

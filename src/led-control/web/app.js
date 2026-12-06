@@ -162,6 +162,7 @@ function makeCard(id) {
     if (st) change(id, 'power', { on: !st.state.on });
   });
   el.querySelector('.status').addEventListener('click', () => retry(id));
+  el.querySelector('.fix').addEventListener('click', () => openWizard(id));
   const br = el.querySelector('.bright');
   br.addEventListener('input', () => {
     fillRange(br);
@@ -353,7 +354,10 @@ function settingsRow(st) {
   const row = document.createElement('div');
   row.className = 'set-strip';
   row.innerHTML = '<input type="text" maxlength="40" aria-label="Name"><select aria-label="Protocol"></select>' +
-    '<small></small><div class="row"><button class="ghost blink">Blink</button><button class="ghost danger rm">Remove</button></div>';
+    '<small></small><div class="row four"><button class="ghost find">Find protocol</button><button class="ghost blink">Blink</button>' +
+    '<button class="ghost info">Details</button><button class="ghost danger rm">Remove</button></div>';
+  row.querySelector('.find').addEventListener('click', () => openWizard(st.id));
+  row.querySelector('.info').addEventListener('click', () => openDetails(st.id));
   const name = row.querySelector('input');
   name.value = st.name;
   const saveName = async () => {
@@ -378,6 +382,7 @@ function settingsRow(st) {
     } catch (e) { toast(e.message); }
     load();
   });
+  if (st.guessed) row.querySelector('.find').className = 'primary small find';
   row.querySelector('small').textContent = st.addr + (st.advName ? ' · ' + st.advName : '') +
     (st.guessed ? ' · Unknown model: if it does not react, try another protocol and press Blink.' : '');
   row.querySelector('.blink').addEventListener('click', async e => {
@@ -390,6 +395,88 @@ function settingsRow(st) {
     try { await api('/api/strips/' + st.id + '/remove', {}); load(); renderSettings(true); } catch (e) { toast(e.message); }
   });
   return row;
+}
+
+// ---------- find the right protocol ----------
+const wiz = { id: null, order: [], i: 0 };
+function openWizard(id) {
+  const st = strip(id);
+  if (!st) return;
+  $('#settings').close();
+  wiz.id = id;
+  wiz.order = [st.model].concat(S.models.map(m => m.id).filter(x => x !== st.model));
+  wiz.i = 0;
+  if (!$('#wizard').open) $('#wizard').showModal();
+  wizTry();
+}
+async function wizTry() {
+  const st = strip(wiz.id);
+  const m = S.models.find(x => x.id === wiz.order[wiz.i]);
+  if (!st || !m) return;
+  $('#wizAsk').hidden = true;
+  $('#wizEnd').hidden = true;
+  $('#wizFill').style.width = ((wiz.i + 1) / wiz.order.length * 100) + '%';
+  $('#wizStep').textContent = (wiz.i + 1) + ' of ' + wiz.order.length + ': ' + m.label;
+  $('#wizText').textContent = 'Watch ' + st.name + ': it should blink red, green, blue…';
+  try {
+    await api('/api/strips/' + wiz.id + '/try', { model: m.id });
+    if (!$('#wizard').open) return;
+    $('#wizText').textContent = 'Did ' + st.name + ' blink red, green, blue?';
+    $('#wizAsk').hidden = false;
+  } catch (e) {
+    if (e.message === 'login' || !$('#wizard').open) return;
+    $('#wizText').textContent = 'The PC could not reach ' + st.name + ': ' + e.message +
+      '. Close Lotus Lantern on your phone (or turn the phone\'s Bluetooth off), then start over.';
+    $('#wizEnd').hidden = false;
+  }
+}
+function initWizard() {
+  $('#wizYes').addEventListener('click', async () => {
+    const m = S.models.find(x => x.id === wiz.order[wiz.i]);
+    try { await api('/api/strips/' + wiz.id, { model: m.id }); toast('Saved: ' + m.label); } catch (e) { toast(e.message); }
+    $('#wizard').close();
+    load();
+  });
+  $('#wizNo').addEventListener('click', () => {
+    wiz.i++;
+    if (wiz.i < wiz.order.length) { wizTry(); return; }
+    $('#wizAsk').hidden = true;
+    $('#wizStep').textContent = 'None of them made it blink';
+    $('#wizText').textContent = 'The PC is connected but the strip ignores every known protocol. Open the details, copy them and send them over: they show what this strip understands.';
+    $('#wizEnd').hidden = false;
+  });
+  $('#wizAgain').addEventListener('click', wizTry);
+  $('#wizRestart').addEventListener('click', () => { wiz.i = 0; wizTry(); });
+  $('#wizDetails').addEventListener('click', () => openDetails(wiz.id));
+}
+
+// ---------- details ----------
+let detailsId = null;
+function openDetails(id) {
+  detailsId = id;
+  $('#wizard').close();
+  $('#settings').close();
+  $('#details').showModal();
+  refreshDetails();
+}
+async function refreshDetails() {
+  $('#reportText').textContent = 'Loading…';
+  try { $('#reportText').textContent = (await api('/api/strips/' + detailsId + '/report')).text; }
+  catch (e) { $('#reportText').textContent = e.message; }
+}
+async function copyReport() {
+  const text = $('#reportText').textContent;
+  try {
+    await navigator.clipboard.writeText(text);
+  } catch (e) { // plain http on the phone: no clipboard API, select and copy instead
+    const r = document.createRange();
+    r.selectNodeContents($('#reportText'));
+    const s = getSelection();
+    s.removeAllRanges();
+    s.addRange(r);
+    document.execCommand('copy');
+  }
+  toast('Copied');
 }
 
 // ---------- login ----------
@@ -408,6 +495,9 @@ async function showLogin() {
 // ---------- start ----------
 function init() {
   initAll();
+  initWizard();
+  $('#copyReport').addEventListener('click', copyReport);
+  $('#refreshReport').addEventListener('click', refreshDetails);
   for (const b of document.querySelectorAll('[data-open-finder]')) b.addEventListener('click', openFinder);
   for (const b of document.querySelectorAll('[data-close]')) b.addEventListener('click', () => b.closest('dialog').close());
   for (const d of document.querySelectorAll('dialog')) d.addEventListener('click', e => { if (e.target === d) d.close(); });

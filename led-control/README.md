@@ -47,8 +47,9 @@ Or, without Cloudflare: install Tailscale on the PC and the phone and open
 - While LED Control holds a strip, the Lotus Lantern app can't connect to it. Close
   LED Control first if you want to use the phone app.
 - The strips don't report their state, so the page shows what was last set from here.
-- If a strip doesn't react, ⚙ Settings → change its protocol (try *variant B* first) → it blinks
-  to test. Keep the one that blinks.
+- If a strip doesn't react, tap **Not reacting? Find the right protocol** under it. It tries each
+  protocol and asks whether the strip blinked. If none works, ⚙ Settings → **Details** → Copy, and
+  send that text: it shows what the strip offers over Bluetooth and what happened.
 - Settings are in `%AppData%\LED Control` (`strips.json`, `auth.json`).
 - Try it without strips: run `LED-Control.exe --demo`.
 
@@ -67,4 +68,5 @@ Source: `src/led-control/` (Go). `sh src/led-control/build.sh` tests it and writ
 
 ## Változások
 
+- 1.1.0 – „Nem reagál?” varázsló: sorban kipróbálja a protokollokat, és megkérdezi, villogott-e a szalag; Részletek oldal (mit kínál a szalag Bluetooth-on, mi történt), másolható; csatlakozás után bekapcsolja a szalag értesítéseit, mint a Lotus Lantern app.
 - 1.0.0 – első kiadás: a két Lotus Lantern LED-szalag vezérlése böngészőből, a PC Bluetooth-án át (szín, fényerő, effektek, „Mind” gomb, jelszavas távoli elérés, indítás Windows-zal).

@@ -239,6 +239,47 @@ func TestIdentifyRestores(t *testing.T) {
 	}
 }
 
+func TestTryModelAndReport(t *testing.T) {
+	m, r := testManager(t)
+	st, _ := m.Add("BE:58:20:00:1A:01", "Bed", "ELK-BLEDOM")
+	if err := m.TryModel(context.Background(), st.ID, "elk-b"); err != nil {
+		t.Fatal(err)
+	}
+	b, _ := modelByID("elk-b")
+	found := false
+	for _, f := range r.frames(st.Addr) {
+		found = found || hx(f) == hx(b.color(RGB{255, 0, 0}))
+	}
+	if !found {
+		t.Fatal("variant B frames not sent")
+	}
+	if got, _ := m.store.get(st.ID); got.Model != "elk" {
+		t.Fatal("trying must not save the protocol")
+	}
+	if err := m.TryModel(context.Background(), st.ID, "nope"); err == nil {
+		t.Fatal("unknown protocol accepted")
+	}
+	rep, err := m.Report(st.ID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, want := range []string{"Strip: Bed · BE:58:20:00:1A:01", "Status: connected", "0000fff3", "trying protocol ELK-BLEDOM (variant B)", "sent 7e"} {
+		if !strings.Contains(rep, want) {
+			t.Errorf("report lacks %q:\n%s", want, rep)
+		}
+	}
+	// Choosing a protocol shows the saved look with its frames.
+	n := len(r.frames(st.Addr))
+	if err := m.Update(st.ID, "", "elk-b"); err != nil {
+		t.Fatal(err)
+	}
+	m.Connect(context.Background(), st.ID) // queued after the restore
+	fr := r.frames(st.Addr)
+	if len(fr) <= n || hx(fr[len(fr)-1]) != hx(b.bright(100)) {
+		t.Fatalf("no restore after changing protocol: %x", fr[n:])
+	}
+}
+
 func TestRemoveAndUpdate(t *testing.T) {
 	m, _ := testManager(t)
 	st, _ := m.Add("BE:58:20:00:1A:01", "Bed", "Mystery")

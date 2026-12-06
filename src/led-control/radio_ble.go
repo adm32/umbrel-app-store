@@ -143,23 +143,91 @@ func (r *bleRadio) open(mac bluetooth.MAC, chars []uint16) (*bleLink, error) {
 		return nil, fmt.Errorf("could not read the strip's services: %w", err)
 	}
 	all := map[string]bluetooth.DeviceCharacteristic{}
+	type line struct{ svc, char, props string }
+	var layout []line
 	for _, s := range svcs {
 		cs, err := s.DiscoverCharacteristics(nil)
 		if err != nil {
+			layout = append(layout, line{s.UUID().String(), "(could not read: " + err.Error() + ")", ""})
 			continue
+		}
+		if len(cs) == 0 {
+			layout = append(layout, line{s.UUID().String(), "", ""})
 		}
 		for _, c := range cs {
 			all[c.UUID().String()] = c
+			layout = append(layout, line{s.UUID().String(), c.UUID().String(), charProps(c)})
 		}
 	}
+	var target string
 	for _, want := range chars {
 		if c, ok := all[bluetooth.New16BitUUID(want).String()]; ok {
-			l.c = c
-			return l, nil
+			l.c, target = c, c.UUID().String()
+			break
 		}
 	}
-	l.Close()
-	return nil, errors.New("this device has no LED control characteristic (fff3 / ffe1)")
+	// Like the phone app: listen to the strip's status characteristic. Some controllers only
+	// take commands once someone listens.
+	notifying := map[string]bool{}
+	for _, n := range []uint16{0xfff4, 0xffe2, 0xffe1} {
+		u := bluetooth.New16BitUUID(n).String()
+		c, ok := all[u]
+		if !ok || (u == bluetooth.New16BitUUID(0xffe1).String() && target != u) {
+			continue
+		}
+		if err := c.EnableNotifications(l.notified); err == nil {
+			notifying[u] = true
+		}
+	}
+	var b strings.Builder
+	last := ""
+	for _, ln := range layout {
+		if ln.svc != last {
+			fmt.Fprintf(&b, "service %s\n", ln.svc)
+			last = ln.svc
+		}
+		if ln.char == "" {
+			continue
+		}
+		fmt.Fprintf(&b, "  %s  %s", ln.char, ln.props)
+		if ln.char == target {
+			b.WriteString("  <- commands go here")
+		}
+		if notifying[ln.char] {
+			b.WriteString("  <- notifications on")
+		}
+		b.WriteString("\n")
+	}
+	l.layout = b.String()
+	if target == "" {
+		l.Close()
+		return nil, errors.New("this device has no LED control characteristic (fff3 / ffe1). It has:\n" + l.layout)
+	}
+	return l, nil
+}
+
+func (l *bleLink) notified(buf []byte) {
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	l.notes = append(l.notes, time.Now().Format("15:04:05")+"  "+fmt.Sprintf("% x", buf))
+	if len(l.notes) > 8 {
+		l.notes = l.notes[len(l.notes)-8:]
+	}
+}
+
+func (l *bleLink) Report() string {
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	s := l.layout
+	if l.withResp.Load() {
+		s += "writes: with response (the characteristic refused writes without response)\n"
+	} else {
+		s += "writes: without response\n"
+	}
+	if len(l.notes) == 0 {
+		return s + "notifications from the strip: none yet\n"
+	}
+	return s + "notifications from the strip:\n  " + strings.Join(l.notes, "\n  ") + "\n"
 }
 
 type bleLink struct {
@@ -167,6 +235,9 @@ type bleLink struct {
 	dev      bluetooth.Device
 	c        bluetooth.DeviceCharacteristic
 	key      string
+	mu       sync.Mutex
+	layout   string      // services and characteristics, for Report
+	notes    []string    // last notifications
 	withResp atomic.Bool // the characteristic only takes writes with response
 	gone     atomic.Bool // unusable: lost or stopped answering
 	released atomic.Bool // disconnected by the system: never Disconnect again

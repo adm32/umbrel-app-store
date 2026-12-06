@@ -15,6 +15,7 @@ import (
 	"log"
 	"os"
 	"path/filepath"
+	"runtime"
 	"sort"
 	"strings"
 	"sync"
@@ -286,8 +287,86 @@ func (m *Manager) Update(id, name, model string) error {
 	}
 	if w := m.worker(id); w != nil && modelChanged {
 		w.dropLink() // the characteristic may differ
+		if st, ok := m.store.get(id); ok {
+			md, _ := modelByID(st.Model)
+			w.logf("protocol changed to %s", md.Label)
+			w.enqueue("", md.restoreFrames(st.State)) // show the saved look with the new frames
+		}
 	}
 	return nil
+}
+
+// TryModel blinks the strip with another protocol's frames, without saving it, so the page can
+// ask "did it blink?" for each protocol in turn.
+func (m *Manager) TryModel(ctx context.Context, id, model string) error {
+	md, ok := modelByID(model)
+	w := m.worker(id)
+	if !ok || w == nil {
+		return errors.New("unknown strip or protocol")
+	}
+	w.logf("trying protocol %s", md.Label)
+	frames := append(md.handshake(), md.power(true), md.bright(100))
+	for _, c := range []RGB{{255, 0, 0}, {0, 255, 0}, {0, 0, 255}} {
+		frames = append(frames, md.color(c), nil, nil)
+	}
+	select {
+	case err := <-w.enqueueJob(&job{frames: frames, model: model}):
+		return err
+	case <-ctx.Done():
+		return errors.New("still trying to reach the strip")
+	}
+}
+
+// Report is the Details page: what the strip is, what it offers over Bluetooth, and what
+// happened lately. Meant to be copied into a message when something doesn't work.
+func (m *Manager) Report(id string) (string, error) {
+	st, ok := m.store.get(id)
+	w := m.worker(id)
+	if !ok || w == nil {
+		return "", errNoStrip
+	}
+	md, _ := modelByID(st.Model)
+	var b strings.Builder
+	fmt.Fprintf(&b, "LED Control %s · %s/%s\n", version, runtime.GOOS, runtime.GOARCH)
+	fmt.Fprintf(&b, "Strip: %s · %s · advertised as %q\n", st.Name, st.Addr, st.AdvName)
+	fmt.Fprintf(&b, "Protocol: %s", md.Label)
+	if st.Guessed {
+		b.WriteString(" (guessed: the name was unknown)")
+	}
+	b.WriteString("\n")
+	if m.btErr != "" {
+		fmt.Fprintf(&b, "Bluetooth: %s\n", m.btErr)
+	}
+	online, connecting, lastErr := w.status()
+	switch {
+	case online:
+		b.WriteString("Status: connected\n")
+	case connecting:
+		b.WriteString("Status: connecting\n")
+	default:
+		b.WriteString("Status: not connected\n")
+	}
+	if lastErr != "" {
+		fmt.Fprintf(&b, "Last error: %s\n", lastErr)
+	}
+	w.mu.Lock()
+	l, layout, events := w.link, w.lastLayout, append([]string(nil), w.events...)
+	w.mu.Unlock()
+	if l != nil && l.Alive() {
+		b.WriteString("\nBluetooth device:\n" + l.Report())
+	} else if layout != "" {
+		b.WriteString("\nBluetooth device (at the last connection):\n" + layout)
+	} else {
+		b.WriteString("\nBluetooth device: never connected yet.\n")
+	}
+	b.WriteString("\nRecent events:\n")
+	if len(events) == 0 {
+		b.WriteString("  none\n")
+	}
+	for _, e := range events {
+		b.WriteString("  " + e + "\n")
+	}
+	return b.String(), nil
 }
 
 func (m *Manager) Remove(id string) error {
@@ -525,6 +604,7 @@ func (m *Manager) scanSnapshot() (running bool, errText string, out []seenOut) {
 type job struct {
 	kind    string // same kind back to back: the newer replaces the waiting one; "" never merges
 	frames  [][]byte
+	model   string // try another protocol for this job only ("" = the strip's own)
 	waiters []chan error
 }
 
@@ -540,16 +620,33 @@ type worker struct {
 	connecting bool
 	lastErr    string
 	lastWrite  time.Time
+	events     []string // recent happenings, for the Details page
+	lastLayout string   // the device as seen on the last connection
+}
+
+func (w *worker) logf(format string, a ...any) {
+	line := time.Now().Format("15:04:05") + "  " + fmt.Sprintf(format, a...)
+	w.mu.Lock()
+	w.events = append(w.events, line)
+	if len(w.events) > 40 {
+		w.events = w.events[len(w.events)-40:]
+	}
+	w.mu.Unlock()
 }
 
 func (w *worker) enqueue(kind string, frames [][]byte) chan error {
+	return w.enqueueJob(&job{kind: kind, frames: frames})
+}
+
+func (w *worker) enqueueJob(j *job) chan error {
 	ch := make(chan error, 1)
+	j.waiters = []chan error{ch}
 	w.mu.Lock()
-	if n := len(w.queue); n > 0 && kind != "" && w.queue[n-1].kind == kind {
-		w.queue[n-1].frames = frames
+	if n := len(w.queue); n > 0 && j.kind != "" && w.queue[n-1].kind == j.kind && w.queue[n-1].model == j.model {
+		w.queue[n-1].frames = j.frames
 		w.queue[n-1].waiters = append(w.queue[n-1].waiters, ch)
 	} else {
-		w.queue = append(w.queue, &job{kind: kind, frames: frames, waiters: []chan error{ch}})
+		w.queue = append(w.queue, j)
 	}
 	w.mu.Unlock()
 	select {
@@ -575,7 +672,7 @@ func (w *worker) run() {
 		j := w.queue[0]
 		w.queue = w.queue[1:]
 		w.mu.Unlock()
-		err := w.send(j.frames)
+		err := w.send(j)
 		for _, ch := range j.waiters {
 			ch <- err
 		}
@@ -597,21 +694,25 @@ func (w *worker) run() {
 	}
 }
 
-func (w *worker) send(frames [][]byte) error {
+func (w *worker) send(j *job) error {
 	st, ok := w.m.store.get(w.id)
 	if !ok {
 		return errNoStrip
 	}
 	md, _ := modelByID(st.Model)
+	if j.model != "" {
+		md, _ = modelByID(j.model)
+	}
 	var err error
 	for attempt := 0; attempt < 2; attempt++ {
 		var l Link
 		if l, err = w.ensureLink(st, md); err != nil {
 			break
 		}
-		if err = w.writeAll(l, frames, md.Settle); err == nil {
+		if err = w.writeAll(l, j.frames, md.Settle); err == nil {
 			break
 		}
+		w.logf("sending failed: %v", err)
 		w.dropLink() // lost on the way: connect again once
 	}
 	w.mu.Lock()
@@ -637,15 +738,21 @@ func (w *worker) ensureLink(st Strip, md Model) (Link, error) {
 		w.setConnecting(false)
 		return nil, errors.New(w.m.btErr)
 	}
+	w.logf("connecting to %s", st.Addr)
 	ctx, cancel := context.WithTimeout(context.Background(), w.m.timeout)
 	l, err := w.m.radio.Connect(ctx, st.Addr, md.Chars)
 	cancel()
 	if err != nil {
 		w.setConnecting(false)
+		w.logf("could not connect: %v", err)
 		log.Printf("%s: %v", st.Name, err)
 		return nil, err
 	}
+	w.logf("connected")
 	log.Printf("%s: connected", st.Name)
+	w.mu.Lock()
+	w.lastLayout = l.Report()
+	w.mu.Unlock()
 	if hs := md.handshake(); len(hs) > 0 {
 		if st.State.On {
 			hs = append(hs, md.power(true)) // the MELK handshake switches the strip off
@@ -685,6 +792,7 @@ func (w *worker) writeAll(l Link, frames [][]byte, settle time.Duration) error {
 		if err := l.Write(f); err != nil {
 			return err
 		}
+		w.logf("sent % x", f)
 		w.mu.Lock()
 		w.lastWrite = time.Now()
 		w.mu.Unlock()

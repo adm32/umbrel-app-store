@@ -31,6 +31,9 @@ type Link interface {
 	Write(p []byte) error
 	Alive() bool
 	Close()
+	// Report describes the device for the Details page: services, characteristics, the one
+	// written to, and the last notifications it sent.
+	Report() string
 }
 
 var errGone = errors.New("the connection was lost")
@@ -135,4 +138,10 @@ func (l *demoLink) Close() {
 	l.mu.Lock()
 	l.alive = false
 	l.mu.Unlock()
+}
+
+func (l *demoLink) Report() string {
+	return "service 0000fff0-0000-1000-8000-00805f9b34fb\n" +
+		"  0000fff3-0000-1000-8000-00805f9b34fb  write-without-response, write  <- commands go here\n" +
+		"  0000fff4-0000-1000-8000-00805f9b34fb  notify  <- notifications on\n"
 }

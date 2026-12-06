@@ -28,6 +28,8 @@ func (s *server) routes(mux *http.ServeMux) {
 	mux.HandleFunc("POST /api/strips/{id}/set", s.set)
 	mux.HandleFunc("POST /api/strips/{id}/identify", s.identify)
 	mux.HandleFunc("POST /api/strips/{id}/connect", s.connect)
+	mux.HandleFunc("POST /api/strips/{id}/try", s.tryModel)
+	mux.HandleFunc("GET /api/strips/{id}/report", s.report)
 	mux.HandleFunc("POST /api/autostart", s.setAutostart)
 }
 
@@ -163,6 +165,29 @@ func (s *server) connect(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	writeJSON(w, 200, map[string]bool{"ok": true})
+}
+
+func (s *server) tryModel(w http.ResponseWriter, r *http.Request) {
+	var req struct{ Model string }
+	if !readJSON(w, r, &req) {
+		return
+	}
+	ctx, cancel := context.WithTimeout(r.Context(), 25*time.Second)
+	defer cancel()
+	if err := s.m.TryModel(ctx, r.PathValue("id"), req.Model); err != nil {
+		writeJSON(w, 502, map[string]string{"error": err.Error()})
+		return
+	}
+	writeJSON(w, 200, map[string]bool{"ok": true})
+}
+
+func (s *server) report(w http.ResponseWriter, r *http.Request) {
+	text, err := s.m.Report(r.PathValue("id"))
+	if err != nil {
+		writeJSON(w, 404, map[string]string{"error": err.Error()})
+		return
+	}
+	writeJSON(w, 200, map[string]string{"text": text})
 }
 
 func (s *server) setAutostart(w http.ResponseWriter, r *http.Request) {

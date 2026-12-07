@@ -109,15 +109,16 @@ h3 { font-size: 1.7rem; }
   background: linear-gradient(180deg, var(--gold-hi) 8%, var(--gold) 52%, #A8843F 96%);
   -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
 }
-.stripe {
-  height: 8px; border-radius: 4px;
+.stripe { position: relative; height: 8px; border-radius: 4px; overflow: hidden; opacity: .92; }
+/* The stripes sit on a layer one pattern wider than the bar and slide by exactly one pattern
+   (40px at 60° = 46.188px sideways), so the loop has no seam and nothing jumps at the ends. */
+.stripe::before {
+  content: ""; position: absolute; top: 0; bottom: 0; left: -46.188px; right: 0;
   background: repeating-linear-gradient(-60deg, var(--pole) 0 10px, var(--text) 10px 20px, var(--gold) 20px 30px, var(--text) 30px 40px);
-  opacity: .92;
 }
-/* the pole turns slowly while it is on screen (40px pattern at 60° repeats every 46.19px sideways) */
-.stripe.is-turning { animation: stripe 3.2s linear infinite; }
-@keyframes stripe { to { background-position: 46.19px 0; } }
-@media (prefers-reduced-motion: reduce) { .stripe.is-turning { animation: none; } }
+.stripe.is-turning::before { animation: stripe 3.2s linear infinite; will-change: transform; }
+@keyframes stripe { to { transform: translate3d(46.188px, 0, 0); } }
+@media (prefers-reduced-motion: reduce) { .stripe.is-turning::before { animation: none; } }
 .sub { color: var(--muted); font-size: 1.12rem; max-width: 36ch; }
 
 .hero__row { display: grid; gap: 22px; margin-top: 6px; }
@@ -228,7 +229,28 @@ legend .n {
 .chips .opt small { display: block; font-weight: 400; color: var(--muted); margin-top: 4px; font-variant-numeric: tabular-nums; }
 .chips .opt input:checked + span small { color: var(--gold-hi); }
 
-.days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
+/* Days: two weeks per page, swipe or use the arrows to go further ahead */
+.daynav { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: -4px 0 10px; }
+.daynav__m { font-weight: 650; color: var(--muted); font-variant-numeric: tabular-nums; transition: opacity .15s; }
+.daynav__m.is-swap { opacity: 0; }
+.daynav__b { display: flex; gap: 8px; }
+.daynav button {
+  width: 44px; height: 44px; display: grid; place-items: center; border-radius: 50%; border: 1.5px solid var(--line);
+  background: var(--surface); color: var(--text); cursor: pointer; transition: border-color .15s, opacity .2s, transform .12s cubic-bezier(.2, .9, .3, 1.4);
+}
+.daynav button:hover:not(:disabled) { border-color: var(--gold); }
+.daynav button:active:not(:disabled) { transform: scale(.9); }
+.daynav button:disabled { opacity: .3; cursor: default; }
+.daynav svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.dayscroll {
+  display: grid; grid-auto-flow: column; grid-auto-columns: 100%; gap: 16px;
+  overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scroll-behavior: smooth;
+  scrollbar-width: none; -webkit-overflow-scrolling: touch; padding: 2px; margin: -2px;
+}
+.dayscroll::-webkit-scrollbar { display: none; }
+.dayscroll > .days { scroll-snap-align: start; scroll-snap-stop: always; }
+.days .void { visibility: hidden; }
+.days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; align-content: start; }
 .days .opt > span { padding: 8px 2px 7px; text-align: center; line-height: 1.15; min-height: 66px; }
 .days b { display: block; font-size: 1.3rem; font-weight: 700; font-stretch: 80%; font-variant-numeric: tabular-nums; }
 .days i { display: block; font-style: normal; font-size: .72rem; color: var(--muted); min-height: 1.15em; }

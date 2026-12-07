@@ -84,7 +84,14 @@
 
         <fieldset>
           <legend><span class="n">2</span>Melyik nap?</legend>
-          <div class="days" id="dayList"></div>
+          <div class="daynav">
+            <span class="daynav__m" id="dayMonth" aria-live="polite"></span>
+            <span class="daynav__b">
+              <button type="button" id="dayPrev" aria-label="Korábbi napok"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+              <button type="button" id="dayNext" aria-label="Későbbi napok"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+            </span>
+          </div>
+          <div class="dayscroll" id="dayList"></div>
         </fieldset>
 
         <fieldset>

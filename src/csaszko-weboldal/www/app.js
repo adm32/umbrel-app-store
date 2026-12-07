@@ -20,7 +20,8 @@
   };
   // Photos of cuts: { src: "img/vagas-1.webp", alt: "Skin fade oldalról" }. The section stays hidden while empty.
   var GALLERY = [];
-  var DAYS_SHOWN = 14, LEAD = 30;
+  var LEAD = 30, MAX_DAYS = 366;     // as far ahead as Bence allows in the booking app (max 365 days)
+  var MONTH = ["január", "február", "március", "április", "május", "június", "július", "augusztus", "szeptember", "október", "november", "december"];
   var PREVIEW = false;              // true only in the shareable preview copy, where nothing can be sent
   var PHONE = "+36 30 735 5077";
 
@@ -57,6 +58,8 @@
   function hoursOf(k) { return cfg.hours[wd(k)] || null; }
   function dayLabel(k) { var d = dobj(k); return WD[d.getUTCDay()] + ", " + MON[d.getUTCMonth()] + " " + d.getUTCDate() + "."; }
   function firstOffset() { return cfg.sameDay ? 0 : 1; }
+  // how many days from today can be booked (Bence sets it in the booking app, 30 by default)
+  function dayCount() { return Math.min(MAX_DAYS, (cfg.horizon || 30) + 1); }
   function svc(id) { return cfg.services.filter(function (s) { return s.id === id; })[0] || null; }
 
   /* ---------- stats (only when the booking app is there; anonymous, no cookies) ---------- */
@@ -79,7 +82,7 @@
     }, function (e) { clearTimeout(t); throw e; });
   }
   function loadAvail(id) {
-    return getJSON("/api/availability?service=" + encodeURIComponent(id) + "&days=" + (DAYS_SHOWN + 1), 6000).then(function (d) {
+    return getJSON("/api/availability?service=" + encodeURIComponent(id) + "&days=" + dayCount(), 6000).then(function (d) {
       avail[id] = { days: d.days || {} };
       if (d.lastDay) lastDay = d.lastDay;
       return avail[id];
@@ -170,7 +173,7 @@
     if (!s) { $("#next").hidden = true; return; }
     // the real free times are still on their way: keep what is shown, so the page doesn't jump
     if (live && !avail[s.id]) return;
-    for (var i = firstOffset(); i < firstOffset() + DAYS_SHOWN; i++) {
+    for (var i = firstOffset(); i < dayCount(); i++) {
       var k = addDays(n.day, i), slots = slotsFor(k, s.id);
       if (!slots.length) continue;
       $("#nextLabel").textContent = s.name + (i === 0 ? " ma még szabad:" : i === 1 ? " holnap szabad:" : " " + ON_DAY[wd(k)] + " szabad:");
@@ -186,7 +189,7 @@
     var b = e.target.closest("button"); if (!b) return;
     ev("next_time"); ev("book_open", true); begin();
     sel.svc = b.dataset.svc; sel.day = b.dataset.day; sel.time = b.dataset.time;
-    renderServices(); pickService(sel.svc);
+    renderServices(); pickService(sel.svc); showDay(sel.day);
     $("#foglalas").scrollIntoView({ block: "start" });
     $("#fName").focus({ preventScroll: true });
   });
@@ -194,19 +197,66 @@
   /* ---------- booking form ---------- */
   var form = $("#book");
 
+  // Days come in pages of two weeks, Monday to Sunday, as far ahead as bookings are taken.
+  var dayBox = $("#dayList"), PAGE = 14;
   function renderDays() {
-    var n = now(), html = "";
-    for (var i = firstOffset(); i < firstOffset() + DAYS_SHOWN; i++) {
+    var n = now(), html = "", back = (wd(n.day) + 6) % 7, end = dayCount();
+    var cells = Math.ceil((back + end) / PAGE) * PAGE;
+    for (var c = 0; c < cells; c++) {
+      var i = c - back;
+      if (c % PAGE === 0) html += (c ? "</div>" : "") + '<div class="days" role="group">';
+      if (i < firstOffset() || i >= end) {
+        // before the first bookable day (greyed) or after the last one (empty), so the weeks line up
+        var pd = dobj(addDays(n.day, i));
+        html += i >= end ? '<span class="opt void" aria-hidden="true"><span></span></span>'
+          : '<label class="opt" aria-hidden="true"><input type="radio" disabled tabindex="-1"><span><span class="wd">' + WD_SHORT[pd.getUTCDay()] + "</span><b>" + pd.getUTCDate() + "</b><i></i></span></label>";
+        continue;
+      }
       var k = addDays(n.day, i), d = dobj(k), open = !!hoursOf(k), later = !!(lastDay && k > lastDay);
       // until the free times for the chosen service have arrived, judge by opening hours only
       var known = sel.svc && (!live || avail[sel.svc]);
       var free = !open || later ? false : known ? slotsFor(k, sel.svc).length > 0 : !(i === 0 && n.min > toMin(hoursOf(k)[1]) - LEAD);
       if (!free && sel.day === k && known) { sel.day = null; sel.time = null; }
-      var sub = !open ? "zárva" : later ? "később" : !free ? "betelt" : i === 0 ? "ma" : i === 1 ? "holnap" : d.getUTCDate() === 1 || i === 2 ? MON[d.getUTCMonth()] : "";
+      var sub = !open ? "zárva" : later ? "később" : !free ? "betelt" : i === 0 ? "ma" : i === 1 ? "holnap" : d.getUTCDate() === 1 || c % PAGE === 0 || i === 2 ? MON[d.getUTCMonth()] : "";
       html += '<label class="opt"><input type="radio" name="day" value="' + k + '"' + (free ? "" : " disabled") + (sel.day === k ? " checked" : "") + ">" +
         '<span><span class="wd">' + WD_SHORT[d.getUTCDay()] + "</span><b>" + d.getUTCDate() + "</b><i>" + sub + "</i></span></label>";
     }
-    $("#dayList").innerHTML = html;
+    var x = dayBox.scrollLeft;
+    dayBox.innerHTML = html + "</div>";
+    dayBox.scrollLeft = x; // keep the page the visitor is looking at
+    dayNav();
+  }
+
+  // month label and arrows follow the page in view
+  var navAt = -1;
+  function dayPage() { var w = dayBox.clientWidth + 16; return w > 16 ? Math.round(dayBox.scrollLeft / w) : 0; }
+  function dayNav() {
+    var pages = dayBox.children.length, p = Math.min(dayPage(), pages - 1), page = dayBox.children[p];
+    $("#dayPrev").disabled = p <= 0;
+    $("#dayNext").disabled = p >= pages - 1;
+    if (!page) return;
+    var ks = [].map.call(page.querySelectorAll("input[value]"), function (i) { return i.value; });
+    if (!ks.length) return;
+    var a = MONTH[dobj(ks[0]).getUTCMonth()], b = MONTH[dobj(ks[ks.length - 1]).getUTCMonth()];
+    var txt = a === b ? cap(a) : cap(a) + " – " + b, el = $("#dayMonth");
+    if (el.textContent === txt) return;
+    if (navAt < 0 || !el.textContent) { el.textContent = txt; navAt = 0; return; }
+    el.classList.add("is-swap"); // quick fade so the change is noticed
+    clearTimeout(navAt); navAt = setTimeout(function () { el.textContent = txt; el.classList.remove("is-swap"); }, 150);
+  }
+  var navTick = false;
+  dayBox.addEventListener("scroll", function () { if (!navTick) { navTick = true; requestAnimationFrame(function () { navTick = false; dayNav(); }); } }, { passive: true });
+  window.addEventListener("resize", function () { dayNav(); });
+  function flip(dir) { dayBox.scrollTo({ left: (dayPage() + dir) * (dayBox.clientWidth + 16) }); ev("book_more_days", true); }
+  $("#dayPrev").addEventListener("click", function () { flip(-1); });
+  $("#dayNext").addEventListener("click", function () { flip(1); });
+  // bring a chosen day's page into view (e.g. after a quick time button in the hero)
+  function showDay(k) {
+    var inp = k && dayBox.querySelector('input[value="' + k + '"]');
+    if (!inp) return;
+    var p = [].indexOf.call(dayBox.children, inp.closest(".days"));
+    dayBox.style.scrollBehavior = "auto"; dayBox.scrollLeft = p * (dayBox.clientWidth + 16); dayBox.style.scrollBehavior = "";
+    dayNav();
   }
 
   function renderTimes() {
@@ -395,7 +445,7 @@
     if (!d || !Array.isArray(d.services) || !d.services.length) throw new Error("no services");
     live = true;
     $("#offline").hidden = true;
-    cfg = { services: d.services, hours: d.hours || FALLBACK.hours, stepMinutes: d.stepMinutes || 20, autoConfirm: !!d.autoConfirm, sameDay: !!d.sameDay };
+    cfg = { services: d.services, hours: d.hours || FALLBACK.hours, stepMinutes: d.stepMinutes || 20, autoConfirm: !!d.autoConfirm, sameDay: !!d.sameDay, horizon: +d.horizonDays || 30 };
     if (sel.svc && !svc(sel.svc)) sel = { svc: null, day: null, time: null };
     var ref = ""; try { var r = document.referrer && new URL(document.referrer); if (r && r.hostname !== location.hostname) ref = r.hostname; } catch (e) {}
     hit({ t: "view", w: window.innerWidth, ref: ref, internal: !!(document.referrer && !ref) });

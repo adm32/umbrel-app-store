@@ -150,7 +150,7 @@ func publicAPI(w http.ResponseWriter, r *http.Request) {
 		if !ok || days == 0 {
 			days = 14
 		}
-		days = max(1, min(62, days))
+		days = max(1, min(366, days)) // the website asks for the whole booking window (HorizonDays + 1, at most 365 + 1)
 		svc := serviceByID(q.Get("service"))
 		if svc == nil {
 			send(w, 400, obj{"error": "service"})

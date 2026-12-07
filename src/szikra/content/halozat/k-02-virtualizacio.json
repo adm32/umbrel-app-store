@@ -1,0 +1,215 @@
+{
+  "unit": "win-konyv",
+  "id": "k-virt",
+  "order": 2,
+  "name": "Virtualizáció (VirtualBox) a könyvben",
+  "icon": "📦",
+  "color": "#3ecf8e",
+  "sum": "Szoftveres, para-, hardveres virtualizáció; hosted vs bare-metal; NAT, híd, Host-Only",
+  "learn": [
+    {
+      "id": "def",
+      "title": "Mi a virtualizáció?",
+      "b": [
+        "Szűkebb értelemben (teljes virtualizáció): egy fizikai gépen futó egy vagy több emulált számítógép.",
+        "Általánosabban: köztes réteg, amely az egy helyre koncentrált erőforrásokat (CPU, memória, lemez – Pool) szabadon újraosztja a felette lévő logikai rendszerek (VM-ek) között. A lényege az absztrakció.",
+        "Előnyei (oktatásban): sok hardver nélkül építhető tanuló- és tesztkörnyezet, egy közepes gépen modellezhető egy kliens–szerver hálózat; gombnyomásra bővíthető memória, processzor."
+      ]
+    },
+    {
+      "id": "tip",
+      "title": "Megvalósítási technikák",
+      "b": [
+        "Szoftveres: a problémás utasításokat a rendszer más utasításokká alakítja (x86-on: bináris fordítás – Binary Translation), a többit közvetlenül futtatja. Tiszta emuláció: minden utasítást átalakít (más platform is emulálható).",
+        "Para-virtualizáció: a vendég OS-t úgy módosítják, hogy ne is akarjon problémás utasítást futtatni (módosított függvényeket hív).",
+        "Hardveresen támogatott: a processzor kezeli a problémás utasításokat (Intel VT-x, AMD-V). A szoftverek ezek keverékét használják.",
+        "VMM (Virtual Machine Monitor) kétféle: hosted (gazdagépes) – a hardvert a gazda OS (Host OS) kezeli; bare-metal (csupasz vas) – a hardvert maga a VMM kezeli, ezt hívják hypervisornak.",
+        "Hosted: VMware Workstation/Server/Player, Oracle VirtualBox, MS VirtualPC, KVM, UML. Bare-metal: VMware ESXi, Xen, MS Hyper-V.",
+        "Guest = vendég VM, rajta a Guest OS (vendég operációs rendszer)."
+      ]
+    },
+    {
+      "id": "vb",
+      "title": "VirtualBox és virtuális hálózat",
+      "b": [
+        "Innotek GmbH kezdte → 2008 Sun → 2010 Oracle. Szabad szoftver, hosted VMM, Windows/Mac/Linux/Solaris gazdán fut.",
+        "64 bites vendég csak hardveres virtualizációval (VT-x / AMD-V) – a Server 2008 R2 csak 64 bites, ezért ez kell!",
+        "VM-enként legfeljebb 8 hálózati kártya (a felületen 4 látszik).",
+        "NAT (alapértelmezett): virtuális NAT router a gazda és a vendég között, beépített DHCP; azonnal van net, de kívülről nehezen érhető el a VM (porttovábbítás segíthet).",
+        "Bridged (híd): a VM a fizikai hálózatra kerül, kívülről is elérhető; DHCP nélkül kézi IP kell.",
+        "Host-Only: virtuális helyi hálózat a VM-ek és a gazdagép között (VMM DHCP-vel, kikapcsolható); kifelé nem ér el semmit. A könyv ezt használja (192.168.1.0/24), a gazdán internetkapcsolat-megosztással (ICS) jut ki.",
+        "A könyv VM-jei: szerver 1 GB RAM / 50 GB lemez; kliens (Windows 7) 512 MB / 25 GB. Server 2008 R2-höz min. 1024 MB."
+      ]
+    }
+  ],
+  "cards": [
+    {
+      "t": "mc",
+      "l": "def",
+      "q": "Mi a virtualizáció lényege egy szóban a könyv szerint?",
+      "a": "Absztrakció",
+      "x": [
+        "Titkosítás",
+        "Replikáció",
+        "Tömörítés"
+      ]
+    },
+    {
+      "t": "flash",
+      "l": "def",
+      "q": "Mondd el a virtualizáció általános definícióját!",
+      "a": "Olyan köztes réteg, amely az egy helyre koncentrált erőforrásokat (CPU, memória, lemez) szabadon, igény szerint újraosztja a felette létrehozott logikai rendszerek (virtuális gépek) között."
+    },
+    {
+      "t": "flash",
+      "l": "def",
+      "q": "Mondj 3 előnyt a virtualizációra!",
+      "a": "Kevés hardverrel tanuló- és tesztkörnyezet építhető; egy gépen egy egész kliens–szerver hálózat modellezhető; a VM-ek erőforrásai (memória, CPU) gombnyomásra bővíthetők; jobb hardverkihasználás."
+    },
+    {
+      "t": "match",
+      "l": "tip",
+      "q": "Párosítsd a technikát!",
+      "pairs": [
+        [
+          "Szoftveres",
+          "problémás utasítások átalakítása (bináris fordítás)"
+        ],
+        [
+          "Para-virtualizáció",
+          "módosított vendég OS, nem futtat problémás utasítást"
+        ],
+        [
+          "Hardveresen támogatott",
+          "a processzor kezeli (VT-x, AMD-V)"
+        ]
+      ]
+    },
+    {
+      "t": "sort",
+      "l": "tip",
+      "q": "Hosted vagy bare-metal?",
+      "cats": [
+        "Hosted",
+        "Bare-metal"
+      ],
+      "ca": [
+        "VirtualBox",
+        "VMware Workstation",
+        "MS VirtualPC",
+        "KVM"
+      ],
+      "cb": [
+        "Hyper-V",
+        "VMware ESXi",
+        "Xen"
+      ]
+    },
+    {
+      "t": "mc",
+      "l": "tip",
+      "q": "Mi a különbség a hosted és a bare-metal virtualizáció között?",
+      "a": "Hostednál a hardvert a gazda OS kezeli, bare-metalnál maga a VMM (hypervisor)",
+      "x": [
+        "Hostednál nincs vendég OS",
+        "Bare-metal csak Linuxon fut",
+        "Nincs különbség"
+      ]
+    },
+    {
+      "t": "type",
+      "l": "tip",
+      "q": "Hogy hívják a bare-metal virtualizáció VMM-jét?",
+      "a": "hypervisor",
+      "alt": [
+        "hipervizor",
+        "Hypervisor"
+      ]
+    },
+    {
+      "t": "type",
+      "l": "tip",
+      "q": "Mit jelent a VMM rövidítés?",
+      "a": "Virtual Machine Monitor",
+      "alt": [
+        "virtual machine monitor",
+        "virtuális gép monitor"
+      ]
+    },
+    {
+      "t": "tf",
+      "l": "tip",
+      "q": "Para-virtualizációnál a vendég operációs rendszert módosítják.",
+      "ok": true
+    },
+    {
+      "t": "mc",
+      "l": "vb",
+      "q": "Miért kell hardveres virtualizációs támogatás a könyv környezetéhez?",
+      "a": "64 bites vendég csak hardveresen virtualizálható, és a Server 2008 R2 csak 64 bites",
+      "x": [
+        "Mert a VirtualBox csak így indul el",
+        "A hálózat miatt",
+        "A hang miatt"
+      ]
+    },
+    {
+      "t": "match",
+      "l": "vb",
+      "q": "Melyik VirtualBox hálózati mód?",
+      "pairs": [
+        [
+          "NAT",
+          "alapértelmezett, virtuális router, azonnal van net"
+        ],
+        [
+          "Bridged (híd)",
+          "a VM a külső hálózatról is elérhető"
+        ],
+        [
+          "Host-Only",
+          "zárt hálózat a VM-ek és a gazdagép között"
+        ]
+      ]
+    },
+    {
+      "t": "mc",
+      "l": "vb",
+      "q": "Melyik az alapértelmezett hálózati mód a VirtualBoxban?",
+      "a": "NAT",
+      "x": [
+        "Bridged",
+        "Host-Only",
+        "Internal"
+      ]
+    },
+    {
+      "t": "mc",
+      "l": "vb",
+      "q": "Legfeljebb hány hálózati kártya lehet egy VirtualBox VM-ben?",
+      "a": "8",
+      "x": [
+        "4",
+        "2",
+        "16"
+      ]
+    },
+    {
+      "t": "mc",
+      "l": "vb",
+      "q": "Hogyan jut ki a könyv Host-Only hálózata az internetre?",
+      "a": "A gazdagépen internetkapcsolat-megosztással (ICS)",
+      "x": [
+        "Sehogy",
+        "A VM-ben futó DNS-sel",
+        "Bridged kártyával minden VM-en"
+      ]
+    },
+    {
+      "t": "tf",
+      "l": "vb",
+      "q": "A VirtualBox az Oracle tulajdona, szabad szoftver.",
+      "ok": true
+    }
+  ]
+}

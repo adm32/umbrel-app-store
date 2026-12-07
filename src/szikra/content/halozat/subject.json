@@ -35,7 +35,7 @@
     {
       "id": "win-konyv",
       "name": "Rendszeradminisztráció (könyv)",
-      "sub": "DNS, csoportok, GPO, engedélyek, mentés",
+      "sub": "mind a 11 fejezet: telepítés, AD, DNS, csoportok, GPO, NTFS, WDS, mentés",
       "group": "Windows dolgozat",
       "icon": "📘",
       "color": "#3ecf8e"

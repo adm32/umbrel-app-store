@@ -1,0 +1,211 @@
+{
+  "unit": "win-konyv",
+  "id": "k-frissites",
+  "order": 4,
+  "name": "Frissítés és migráció",
+  "icon": "🔄",
+  "color": "#3ecf8e",
+  "sum": "In-place upgrade, Upgrade Advisor, Easy Transfer, WSMT",
+  "learn": [
+    {
+      "id": "frm",
+      "title": "Frissítés vs migráció",
+      "b": [
+        "Frissítés (helyben frissítés, In-place Upgrade): a programok, beállítások megmaradnak – kényelmesebb.",
+        "Migráció: tiszta telepítés (Clean Install), majd beállítások és adatok átvitele, programok újratelepítése.",
+        "Frissítés feltételei: kompatibilis hardver (driver mindenhez), azonos architektúra (32 ↔ 64 bit nem megy), a kiadásról lehetséges legyen a frissítés, azonos nyelvi verzió.",
+        "Windows 7-re csak Vista egyes kiadásairól; a cél kiadás szintje azonos vagy magasabb legyen. Windows 7 kiadások között is (Starter → Home Premium → Professional/Ultimate): Windows Anytime Upgrade.",
+        "Előtte: Windows 7 frissítési tanácsadó (Upgrade Advisor), a rendszer legyen naprakész (javítások, Service Pack, driverek), termékkulcs kéznél, vírusirtó kikapcsolva. Indítás: setup.exe → Frissítés (Upgrade).",
+        "Server 2008 R2-re helyben csak 64 bites Server 2008-ról lehet; minden más esetben migráció. A gyártó is inkább tiszta telepítést javasol. Min. 2 GB RAM, 64 bites CPU."
+      ]
+    },
+    {
+      "id": "mig",
+      "title": "A migráció",
+      "b": [
+        "Eszközök: Windows 7 frissítési tanácsadó, Windows áttelepítő (Windows Easy Transfer), szerveren Windows Server áttelepítési eszközök (WSMT). Kézzel is lehet, de hosszadalmas.",
+        "Telepített alkalmazás nem migrálható (hacsak nincs hozzá saját áttelepítő) → kézzel újra kell telepíteni.",
+        "A régi gépnek a migráció végéig meg kell maradnia; kell egy adathordozó (külső HDD/pendrive); a régi rendszer legyen naprakész.",
+        "Windows 7: tanácsadó (kell hozzá .NET 2.0) → áttelepítő a régi gépen (egy fájlba csomagol) → tiszta telepítés → áttelepítő fájl megnyitása az új gépen → programok telepítése. Megszűnt programokat (Outlook Express) mással kell pótolni (Windows Live Mail).",
+        "WSMT: PowerShell cmdlet-gyűjtemény (régin PS 1.0, újon PS 2.0), mindkét gépen kell min. .NET Framework 2.0, azonos nyelv.",
+        "WSMT-vel migrálható: TCP/IP konfiguráció, DHCP, Active Directory, DNS, fájlkiszolgáló, nyomtatókiszolgáló, helyi felhasználók és csoportok.",
+        "Server 2008 Server Core-ról nem lehet WSMT-vel migrálni (nincs benne .NET Framework)."
+      ]
+    }
+  ],
+  "cards": [
+    {
+      "t": "mc",
+      "l": "frm",
+      "q": "Mi a különbség a frissítés és a migráció között?",
+      "a": "Frissítésnél a programok és beállítások megmaradnak; migrációnál tiszta telepítés után visszük át őket",
+      "x": [
+        "Nincs különbség",
+        "Migrációnál nem kell telepíteni",
+        "Frissítésnél mindent újra kell telepíteni"
+      ]
+    },
+    {
+      "t": "type",
+      "l": "frm",
+      "q": "Mi a helyben frissítés angol neve?",
+      "a": "In-place Upgrade",
+      "alt": [
+        "in-place upgrade",
+        "inplace upgrade",
+        "in place upgrade"
+      ]
+    },
+    {
+      "t": "flash",
+      "l": "frm",
+      "q": "Mi a helyben frissítés 4 feltétele?",
+      "a": "1) Kompatibilis hardver (minden eszközhöz driver), 2) azonos architektúra (32/64 bit), 3) a kiadásról lehetséges legyen a frissítés, 4) azonos nyelvi verzió."
+    },
+    {
+      "t": "tf",
+      "l": "frm",
+      "q": "32 bites rendszerről helyben frissíthetünk 64 bitesre.",
+      "ok": false,
+      "w": "Azonos architektúra kell."
+    },
+    {
+      "t": "tf",
+      "l": "frm",
+      "q": "Windows 7-re frissítéskor a cél kiadás szintje azonos vagy magasabb kell legyen.",
+      "ok": true
+    },
+    {
+      "t": "mc",
+      "l": "frm",
+      "q": "Melyik eszköz vizsgálja a kompatibilitást Windows 7 frissítés előtt?",
+      "a": "Windows 7 frissítési tanácsadó (Upgrade Advisor)",
+      "x": [
+        "Windows Easy Transfer",
+        "WSMT",
+        "Eszközkezelő"
+      ]
+    },
+    {
+      "t": "mc",
+      "l": "frm",
+      "q": "Mivel lehet Windows 7 kiadást magasabbra frissíteni?",
+      "a": "Windows Anytime Upgrade",
+      "x": [
+        "WSMT",
+        "Easy Transfer",
+        "WDS"
+      ]
+    },
+    {
+      "t": "mc",
+      "l": "frm",
+      "q": "Honnan lehet helyben frissíteni Server 2008 R2-re?",
+      "a": "Csak 64 bites Windows Server 2008-ról",
+      "x": [
+        "Bármely 32 bites szerverről",
+        "Windows 7-ről",
+        "Windows 2000-ről"
+      ]
+    },
+    {
+      "t": "flash",
+      "l": "frm",
+      "q": "Mit tegyél frissítés előtt? (4 dolog)",
+      "a": "Futtasd a frissítési tanácsadót; legyen naprakész a rendszer (javítások, SP, driverek); legyen kéznél a termékkulcs; kapcsold ki a vírusirtót."
+    },
+    {
+      "t": "mc",
+      "l": "mig",
+      "q": "Melyik eszköz segíti a szerverek migrációját?",
+      "a": "Windows Server Migration Tools (WSMT)",
+      "x": [
+        "Windows Easy Transfer",
+        "Eszközkezelő",
+        "WAIK"
+      ]
+    },
+    {
+      "t": "mc",
+      "l": "mig",
+      "q": "Mi a Windows áttelepítő (Easy Transfer) dolga?",
+      "a": "A régi gép felhasználói adatait, fájljait, beállításait egy fájlba csomagolja, és az új gépen visszaállítja",
+      "x": [
+        "Programokat telepít át",
+        "Hálózaton telepít Windowst",
+        "Lemezt partícionál"
+      ]
+    },
+    {
+      "t": "tf",
+      "l": "mig",
+      "q": "A telepített alkalmazások migrálhatók az Easy Transferrel.",
+      "ok": false,
+      "w": "Alkalmazás nem migrálható (hacsak nincs saját áttelepítője) – újra kell telepíteni."
+    },
+    {
+      "t": "mc",
+      "l": "mig",
+      "q": "Mi a WSMT valójában?",
+      "a": "PowerShell cmdlet-gyűjtemény",
+      "x": [
+        "Grafikus varázsló",
+        "Egy szerepkör",
+        "Egy MMC konzol"
+      ]
+    },
+    {
+      "t": "sort",
+      "l": "mig",
+      "q": "Migrálható WSMT-vel?",
+      "cats": [
+        "Igen",
+        "Nem"
+      ],
+      "ca": [
+        "TCP/IP konfiguráció",
+        "DHCP kiszolgáló",
+        "Helyi felhasználók és csoportok",
+        "Nyomtatókiszolgáló"
+      ],
+      "cb": [
+        "telepített alkalmazások",
+        "különböző nyelvi verziók között"
+      ]
+    },
+    {
+      "t": "mc",
+      "l": "mig",
+      "q": "Miért nem lehet Server 2008 Server Core-ról WSMT-vel migrálni?",
+      "a": "Nincs benne .NET Framework",
+      "x": [
+        "Nincs benne hálózat",
+        "Túl kicsi",
+        "32 bites"
+      ]
+    },
+    {
+      "t": "mc",
+      "l": "mig",
+      "q": "Milyen PowerShell kell a WSMT-hez?",
+      "a": "Régi gépen 1.0, új gépen 2.0",
+      "x": [
+        "Csak 3.0",
+        "Nem kell PowerShell",
+        "Mindkettőn 5.0"
+      ]
+    },
+    {
+      "t": "order",
+      "l": "mig",
+      "q": "Windows 7 migráció lépései",
+      "items": [
+        "Frissítési tanácsadó futtatása",
+        "Áttelepítő a régi gépen (fájlba csomagol)",
+        "Tiszta telepítés az új gépre",
+        "Áttelepítő fájl megnyitása az új gépen",
+        "Programok újratelepítése"
+      ]
+    }
+  ]
+}

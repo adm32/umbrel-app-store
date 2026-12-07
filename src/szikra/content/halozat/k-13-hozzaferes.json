@@ -1,0 +1,417 @@
+{
+  "unit": "win-konyv",
+  "id": "k-hozz",
+  "order": 13,
+  "name": "Hozzáférés-vezérlés, NTFS, megosztás",
+  "icon": "🛡️",
+  "color": "#3ecf8e",
+  "sum": "Hitelesítés 3 fajtája, ACL/ACE, NTFS engedélyek, tulajdonos, öröklés, erősorrend, megosztás, nyomtató",
+  "learn": [
+    {
+      "id": "alap",
+      "title": "A hozzáférés lépései",
+      "b": [
+        "1. lépés: hitelesítés (autentikáció) – belépés a rendszerbe. 2. lépés: van-e engedélye az erőforráshoz.",
+        "Hitelesítés 3 fajtája: helyi bejelentkezés (a gép saját felhasználói adatbázisa); bejelentkezés hálózaton keresztül (a távoli gép adatbázisa – a távoli gép nem fogadja el a helyi belépést); tartományi bejelentkezés (központi címtár, a DC hitelesít, ezt mindenki elfogadja).",
+        "FAT/FAT32-n nincs hely engedélyeknek (DOS egyfelhasználós volt) → aki belép, korlátlanul hozzáfér. Rendszerlemez nem lehet FAT; ma inkább pendrive, memóriakártya.",
+        "Engedélyezhető erőforrások (Server 2008): NTFS fájlok és mappák, hálózati megosztások, Registry bejegyzések, címtárobjektumok, rendszerszolgáltatások.",
+        "ACL (Access Control List) elemei az ACE-k (Access Control Entry), 3 részből: 1) felhasználó/csoport SID-je, 2) engedélyek (műveletek), 3) engedélyez (Allow) vagy tilt (Deny)."
+      ]
+    },
+    {
+      "id": "ntfs",
+      "title": "NTFS fájl- és mappaengedélyek",
+      "b": [
+        "Szokásos engedélyek: Olvasás (megtekintés, megnyitás); Olvasás és végrehajtás (+ programok futtatása); Mappa tartalmának listázása (csak mappáknál öröklődik); Módosítás; Írás (új fájlok, mappák létrehozása); Teljes hozzáférés (minden).",
+        "Szkript futtatásához elég az olvasás; parancsikonhoz és a céljához is olvasás kell. Írás engedéllyel törlés nélkül is törölhető a fájl tartalma. Mappára teljes hozzáférés → a fájlok engedélyeitől függetlenül törölhet belőle.",
+        "A szokásos engedélyek speciális engedélyekből állnak: mappa bejárása/fájl végrehajtása, mappa listázása/adatok olvasása, attribútumok (és kiterjesztett attribútumok) olvasása/írása, fájlok létrehozása/adatok írása, mappák létrehozása/adatok hozzáfűzése, almappák és fájlok törlése, törlés, engedélyek olvasása, engedélyek módosítása, saját tulajdonba vétel, szinkronizálás.",
+        "Teljes hozzáférés = az összes speciális engedély. Nincs szabályozva (No Access) = implicit tiltás.",
+        "Bejárás ellenőrzésének mellőzése (Bypass traverse checking): alapból az Everyone csoportnak megvan."
+      ]
+    },
+    {
+      "id": "tul",
+      "title": "Tulajdonos, öröklés, hatályos engedély",
+      "b": [
+        "Tulajdonos: alapból aki létrehozta. A tulajdonjoggal nem jár automatikusan teljes hozzáférés, de a tulajdonos mindig módosíthatja az engedélyeket. A tulajdonjogot nem adhatja át, de más átveheti (Take Ownership).",
+        "A rendszergazda Take Ownership engedély nélkül is tulajdonba vehet bármit (nem zárható ki) – ez csoportházirend-jogosultság.",
+        "Lemezkvóta: a tulajdonos fájljainak méretét számolja – fájlszerveren a felhasználók tárhelyének korlátozására.",
+        "Öröklés: a gyermek objektumok (almappák, fájlok) öröklik a szülő engedélyeit; az örökölt és explicit engedélyek összeadódnak. Örökölt engedély csak a forrásánál módosítható. Öröklés megszakításakor az összes örökölt engedély törlődik.",
+        "Erősorrend: explicit tiltás > explicit engedélyezés > örökölt tiltás > örökölt engedélyezés. A tiltás erősebb az engedélyezésnél; az explicit erősebb az örököltnél (még örökölt tiltásnál is).",
+        "Csoportokon át kapott engedélyek összeadódnak, a tiltott engedély „kivonódik”."
+      ]
+    },
+    {
+      "id": "meg",
+      "title": "Mappa- és nyomtatómegosztás",
+      "b": [
+        "Fájlkiszolgáló (File Server) szerepkör; kliensen: Fájl- és nyomtatómegosztás (Windows XP-től).",
+        "Fájlkiszolgálón mappát megoszthatnak: Kiszolgálófelelősök, Tartománygazdák, helyi Rendszergazdák.",
+        "Megosztási engedélyek: Olvasás, Módosítás (írás/olvasás), Teljes hozzáférés. Alapból: Everyone – olvasás. Kevésbé finom, mint az NTFS → megosztás NTFS kötetre + NTFS engedélyek is.",
+        "Nyomtatás: kliens rész (előállítja a nyomtató formátumát) + kiszolgáló rész (fogadja, sorba állítja, vezérli a nyomtatót).",
+        "Nyomtatóengedélyek: Nyomtatás (alapból mindenki; a saját dokumentumait kezelheti); Nyomtató kezelése (átnevezés, törlés, megosztás, beállítások, engedélyek – alapból a Rendszergazdák); Dokumentumok kezelése (a sor minden feladata, másokéi is); Speciális engedélyek (pl. tulajdonos módosítása). A nyomtatót létrehozó minden engedéllyel bír.",
+        "Elvek: tervezés, egyszerűség; csoportoknak adj engedélyt; mappa szinten, öröklésre támaszkodva; a System csoportnak mindig teljes hozzáférés a Windows és Users mappákhoz; explicit tiltás csak ha muszáj – inkább implicit tiltás."
+      ]
+    }
+  ],
+  "cards": [
+    {
+      "t": "mc",
+      "l": "alap",
+      "q": "Mi a hozzáférés első lépése?",
+      "a": "Hitelesítés (belépés a rendszerbe), utána jön az engedély ellenőrzése",
+      "x": [
+        "Az engedély ellenőrzése",
+        "A fájl megnyitása",
+        "A mentés"
+      ]
+    },
+    {
+      "t": "match",
+      "l": "alap",
+      "q": "A hitelesítés 3 fajtája",
+      "pairs": [
+        [
+          "Helyi bejelentkezés",
+          "a gép saját felhasználói adatbázisa"
+        ],
+        [
+          "Hálózati bejelentkezés",
+          "a távoli gép adatbázisa alapján"
+        ],
+        [
+          "Tartományi bejelentkezés",
+          "központi címtár, a DC hitelesít"
+        ]
+      ]
+    },
+    {
+      "t": "type",
+      "l": "alap",
+      "q": "Mi a hitelesítés idegen szóval?",
+      "a": "autentikáció",
+      "alt": [
+        "autentikacio",
+        "authentication",
+        "autentikálás"
+      ]
+    },
+    {
+      "t": "mc",
+      "l": "alap",
+      "q": "Miért nem lehet FAT32-n engedélyeket beállítani?",
+      "a": "A fájlrendszer nem hagyott helyet az engedélyek tárolására (DOS egyfelhasználós volt)",
+      "x": [
+        "Mert túl lassú",
+        "Mert csak Linuxon fut",
+        "Mert titkosított"
+      ]
+    },
+    {
+      "t": "tf",
+      "l": "alap",
+      "q": "FAT32 köteten aki be tud lépni, korlátlanul hozzáfér a fájlokhoz.",
+      "ok": true
+    },
+    {
+      "t": "mc",
+      "l": "alap",
+      "q": "Mi az ACE?",
+      "a": "Hozzáférés-vezérlő bejegyzés: SID + engedélyek + engedélyez/tilt",
+      "x": [
+        "Egy titkosító algoritmus",
+        "Egy csoporttípus",
+        "Egy fájlrendszer"
+      ]
+    },
+    {
+      "t": "cloze",
+      "l": "alap",
+      "s": "Az ACE három része: a felhasználó vagy csoport [SID]-je, az [engedélyek], és hogy engedélyez vagy [tilt].",
+      "x": [
+        "GUID",
+        "jelszó",
+        "replikál"
+      ]
+    },
+    {
+      "t": "sort",
+      "l": "alap",
+      "q": "Rendelhető hozzá hozzáférési engedély?",
+      "cats": [
+        "Igen",
+        "Nem"
+      ],
+      "ca": [
+        "NTFS fájl",
+        "hálózati megosztás",
+        "Registry bejegyzés",
+        "címtárobjektum"
+      ],
+      "cb": [
+        "FAT32 fájl"
+      ]
+    },
+    {
+      "t": "mc",
+      "l": "ntfs",
+      "q": "Melyik NEM szokásos NTFS engedély?",
+      "a": "Replikálás",
+      "x": [
+        "Olvasás",
+        "Módosítás",
+        "Teljes hozzáférés"
+      ]
+    },
+    {
+      "t": "match",
+      "l": "ntfs",
+      "q": "Szokásos NTFS engedélyek",
+      "pairs": [
+        [
+          "Olvasás",
+          "megtekintés, megnyitás"
+        ],
+        [
+          "Olvasás és végrehajtás",
+          "+ programok futtatása"
+        ],
+        [
+          "Írás",
+          "új fájlok, mappák létrehozása"
+        ],
+        [
+          "Teljes hozzáférés",
+          "az összes speciális engedély"
+        ]
+      ]
+    },
+    {
+      "t": "mc",
+      "l": "ntfs",
+      "q": "Melyik engedély öröklődik csak mappákra?",
+      "a": "Mappa tartalmának listázása",
+      "x": [
+        "Olvasás",
+        "Írás",
+        "Teljes hozzáférés"
+      ]
+    },
+    {
+      "t": "mc",
+      "l": "ntfs",
+      "q": "Milyen engedély kell egy szkript futtatásához?",
+      "a": "Elég az olvasás",
+      "x": [
+        "Teljes hozzáférés",
+        "Írás",
+        "Engedélyek módosítása"
+      ]
+    },
+    {
+      "t": "tf",
+      "l": "ntfs",
+      "q": "Ha mappára teljes hozzáférésed van, a benne lévő fájlokat azok engedélyeitől függetlenül törölheted.",
+      "ok": true
+    },
+    {
+      "t": "mc",
+      "l": "ntfs",
+      "q": "Mi az implicit tiltás?",
+      "a": "Nincs engedély beállítva (No Access) – nem tehet semmit",
+      "x": [
+        "Kifejezett Deny bejegyzés",
+        "Örökölt tiltás",
+        "Teljes hozzáférés"
+      ]
+    },
+    {
+      "t": "mc",
+      "l": "ntfs",
+      "q": "Melyik speciális engedéllyel veheted át egy fájl tulajdonjogát?",
+      "a": "Saját tulajdonba vétel (Take Ownership)",
+      "x": [
+        "Engedélyek olvasása",
+        "Attribútumok írása",
+        "Szinkronizálás"
+      ]
+    },
+    {
+      "t": "tf",
+      "l": "ntfs",
+      "q": "Az Attribútumok írása engedéllyel fájlokat lehet létrehozni és törölni.",
+      "ok": false,
+      "w": "Csak az attribútumok (pl. írásvédett, rejtett) módosíthatók."
+    },
+    {
+      "t": "mc",
+      "l": "tul",
+      "q": "Ki egy fájl tulajdonosa alapból?",
+      "a": "Aki létrehozta",
+      "x": [
+        "A rendszergazda",
+        "Az Everyone csoport",
+        "A System"
+      ]
+    },
+    {
+      "t": "tf",
+      "l": "tul",
+      "q": "A tulajdonos átadhatja a tulajdonjogot másnak.",
+      "ok": false,
+      "w": "Nem adhatja át, de más átveheti (Take Ownership)."
+    },
+    {
+      "t": "mc",
+      "l": "tul",
+      "q": "Miért veheti tulajdonba a rendszergazda bármelyik fájlt?",
+      "a": "Hogy egy teljes hozzáférésű felhasználó ne zárhassa ki",
+      "x": [
+        "Mert ő a tulajdonos",
+        "Mert ő hozta létre",
+        "A FAT miatt"
+      ]
+    },
+    {
+      "t": "mc",
+      "l": "tul",
+      "q": "Mire használja a rendszer a fájl tulajdonosát a kvótáknál?",
+      "a": "A felhasználó fájljainak méretét összeadva számolja a foglalt tárhelyet",
+      "x": [
+        "Titkosításra",
+        "Mentésre",
+        "Replikációra"
+      ]
+    },
+    {
+      "t": "order",
+      "l": "tul",
+      "q": "Tedd erősorrendbe (legerősebb elöl)!",
+      "items": [
+        "Explicit tiltás",
+        "Explicit engedélyezés",
+        "Örökölt tiltás",
+        "Örökölt engedélyezés"
+      ]
+    },
+    {
+      "t": "tf",
+      "l": "tul",
+      "q": "A tiltás erősebb az engedélyezésnél.",
+      "ok": true
+    },
+    {
+      "t": "tf",
+      "l": "tul",
+      "q": "Az explicit engedélyezés felülírja az örökölt tiltást.",
+      "ok": true
+    },
+    {
+      "t": "mc",
+      "l": "tul",
+      "q": "Hol módosítható egy örökölt engedély?",
+      "a": "Csak az öröklés forrásánál",
+      "x": [
+        "A gyermek objektumon",
+        "Bárhol",
+        "Sehol"
+      ]
+    },
+    {
+      "t": "mc",
+      "l": "tul",
+      "q": "Mi történik az öröklés megszakításakor?",
+      "a": "Az összes örökölt engedély törlődik",
+      "x": [
+        "Semmi",
+        "Csak a tiltások törlődnek",
+        "Minden explicit engedély törlődik"
+      ]
+    },
+    {
+      "t": "flash",
+      "l": "tul",
+      "q": "Kati az Olvasók csoporttal olvasást, a Szerkesztők csoporttal írást kap egy mappára (mindkettő örökölt). Mi a hatályos engedélye?",
+      "a": "Olvasás + írás – a csoportokon át kapott engedélyek összeadódnak (ha nincs tiltás)."
+    },
+    {
+      "t": "mc",
+      "l": "meg",
+      "q": "Milyen alapértelmezett megosztási engedélye van az Everyone csoportnak?",
+      "a": "Olvasás",
+      "x": [
+        "Teljes hozzáférés",
+        "Módosítás",
+        "Nincs semmi"
+      ]
+    },
+    {
+      "t": "mc",
+      "l": "meg",
+      "q": "Kik oszthatnak meg mappát a fájlkiszolgálón?",
+      "a": "Kiszolgálófelelősök, Tartománygazdák, helyi Rendszergazdák",
+      "x": [
+        "Mindenki",
+        "Csak a Vendégek",
+        "A Domain Users"
+      ]
+    },
+    {
+      "t": "flash",
+      "l": "meg",
+      "q": "Miért használj NTFS engedélyt is a megosztási engedély mellett?",
+      "a": "A megosztási engedély durva (olvasás, módosítás, teljes), az NTFS sokkal finomabban szabályoz – ezért a megosztás NTFS kötetre kerüljön, NTFS engedélyekkel."
+    },
+    {
+      "t": "match",
+      "l": "meg",
+      "q": "Nyomtatóengedélyek",
+      "pairs": [
+        [
+          "Nyomtatás",
+          "a saját dokumentumait kezeli"
+        ],
+        [
+          "Dokumentumok kezelése",
+          "a sor minden feladata, másokéi is"
+        ],
+        [
+          "Nyomtató kezelése",
+          "átnevezés, megosztás, engedélyek"
+        ],
+        [
+          "Speciális engedélyek",
+          "pl. tulajdonos módosítása"
+        ]
+      ]
+    },
+    {
+      "t": "mc",
+      "l": "meg",
+      "q": "Melyik nyomtatóengedéllyel kezelhetők mások nyomtatási feladatai is?",
+      "a": "Dokumentumok kezelése",
+      "x": [
+        "Nyomtatás",
+        "Olvasás",
+        "Listázás"
+      ]
+    },
+    {
+      "t": "mc",
+      "l": "meg",
+      "q": "Miért kell a nyomtatási sor (várólista)?",
+      "a": "A nyomtató lassú, egyszerre egy feladatot tud kiszolgálni",
+      "x": [
+        "Titkosítás miatt",
+        "A licenc miatt",
+        "Mert a kliens nem tud nyomtatni"
+      ]
+    },
+    {
+      "t": "flash",
+      "l": "meg",
+      "q": "Mondj 4 elvet a hozzáférési engedélyek beállításához!",
+      "a": "Tervezz, legyen egyszerű; csoportoknak adj engedélyt; mappaszinten, öröklésre támaszkodva; a System csoport kapjon teljes hozzáférést a Windows és Users mappákhoz; megosztás NTFS-en, NTFS engedélyekkel; explicit tiltás helyett implicit tiltás."
+    }
+  ]
+}

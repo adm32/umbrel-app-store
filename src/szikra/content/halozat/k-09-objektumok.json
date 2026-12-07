@@ -1,0 +1,277 @@
+{
+  "unit": "win-konyv",
+  "id": "k-obj",
+  "order": 9,
+  "name": "AD objektumok, felhasználók, OU",
+  "icon": "👤",
+  "color": "#3ecf8e",
+  "sum": "Levél és tároló, beépített tárolók, biztonsági vs információs, UPN, SAM, OU, LDAP név",
+  "learn": [
+    {
+      "id": "obj",
+      "title": "Objektumok és tárolók",
+      "b": [
+        "Az AD objektumorientált adatbázis; az objektumokat attribútumok jellemzik, az objektumtípusokat a séma definiálja.",
+        "Felhasználói fiók fontos attribútumai: GUID (globálisan egyedi azonosító), SID (biztonsági azonosító), bejelentkezési név, teljes név, e-mail, jelszó, csoporttagságok, jelszólejárati beállítások.",
+        "Levél objektum (Leaf): nem tartalmaz más objektumot (pl. felhasználói fiók, számítógépfiók). Tároló/konténer (Container): tartalmazhat.",
+        "Legfontosabb tároló: szervezeti egység (OU) – további OU-kat is tartalmazhat, hozzá rendelhető csoportházirend. Elv: „kevesebb tartomány, helyette szervezeti egységek”.",
+        "Beépített tárolók: Domain Controllers (ez az egyetlen OU – ide kerülnek a DC-k), Builtin (beépített helyi csoportok), Computers (új számítógépfiókok), Users (felhasználók, globális és univerzális csoportok).",
+        "A Builtin, Computers, Users nem OU: nem hozható létre bennük tároló, és nem rendelhető hozzájuk külön beállítás (GPO)."
+      ]
+    },
+    {
+      "id": "bizt",
+      "title": "Biztonsági és információs objektumok",
+      "b": [
+        "Biztonsági objektum / fiók (Security Principal): van SID-je → kaphat hozzáférési engedélyt. Pl. felhasználó, számítógép, biztonsági csoport.",
+        "Információs objektum (Object): nincs (használható) SID → nem kaphat engedélyt; nyilvántartásra: megosztott mappa, nyomtató, névjegy (Contact), terjesztési csoport.",
+        "A névjegy (Contact) nem alakítható felhasználói fiókká, de bármilyen csoport tagja lehet (levelezés, adatkezelés miatt)."
+      ]
+    },
+    {
+      "id": "user",
+      "title": "Felhasználók és bejelentkezési nevek",
+      "b": [
+        "Klasszikus azonosítás: felhasználónév + jelszó. Tartományban a tartományt is meg kell adni (a felhasználónév csak tartományon belül egyedi).",
+        "UPN (User Principal Name, elsődleges felhasználónév): fióknév@tartomány DNS neve, pl. user@vall.ceg.tld. Az egész erdőben egyedi; a GC-ből derül ki a tartomány; ilyenkor a tartomány mezőt nem kell kitölteni.",
+        "SAM név (Security Account Manager, Windows 2000 előtti): tartomány NetBIOS neve\\fióknév, pl. VALL\\user.",
+        "Az UPN utótag lehet a fiók tartománya vagy a gyökértartomány (user@marketing.vall.ceg.tld vagy user@vall.ceg.tld).",
+        "OU: adminisztratív egység is – alárendelt rendszergazdára delegálható; egy objektum egyszerre csak egy OU-ban lehet → a legstabilabb szervezeti egységeket képezzük le.",
+        "Hivatkozás: LDAP szintaxissal CN=titkarno,OU=hr,DC=vall,DC=ceg,DC=tld; Windows 2008-tól URL-ként is: ntds://vall.ceg.tld/hr/titkarno."
+      ]
+    }
+  ],
+  "cards": [
+    {
+      "t": "match",
+      "l": "obj",
+      "q": "Melyik beépített tároló?",
+      "pairs": [
+        [
+          "Domain Controllers",
+          "a tartományvezérlők (ez OU!)"
+        ],
+        [
+          "Builtin",
+          "beépített helyi csoportok"
+        ],
+        [
+          "Computers",
+          "új számítógépfiókok"
+        ],
+        [
+          "Users",
+          "felhasználók, globális és univerzális csoportok"
+        ]
+      ]
+    },
+    {
+      "t": "mc",
+      "l": "obj",
+      "q": "Melyik beépített tároló szervezeti egység (OU)?",
+      "a": "Domain Controllers",
+      "x": [
+        "Users",
+        "Computers",
+        "Builtin"
+      ]
+    },
+    {
+      "t": "tf",
+      "l": "obj",
+      "q": "A Users tárolóhoz külön csoportházirend rendelhető.",
+      "ok": false,
+      "w": "Nem OU, nem rendelhető hozzá GPO."
+    },
+    {
+      "t": "sort",
+      "l": "obj",
+      "q": "Levél vagy tároló objektum?",
+      "cats": [
+        "Levél",
+        "Tároló"
+      ],
+      "ca": [
+        "felhasználói fiók",
+        "számítógépfiók",
+        "névjegy"
+      ],
+      "cb": [
+        "szervezeti egység (OU)",
+        "tartomány",
+        "Users tároló"
+      ]
+    },
+    {
+      "t": "mc",
+      "l": "obj",
+      "q": "Mi a tartománytervezés elve a könyv szerint?",
+      "a": "Kevesebb tartomány, helyette szervezeti egységek",
+      "x": [
+        "Minden osztálynak külön tartomány",
+        "Minden gépnek külön erdő",
+        "Csak egy OU legyen"
+      ]
+    },
+    {
+      "t": "type",
+      "l": "obj",
+      "q": "Mit jelent a GUID?",
+      "a": "globálisan egyedi azonosító",
+      "alt": [
+        "Globally Unique Identifier",
+        "globally unique identifier",
+        "globalisan egyedi azonosito"
+      ]
+    },
+    {
+      "t": "type",
+      "l": "obj",
+      "q": "Mit jelent a SID?",
+      "a": "biztonsági azonosító",
+      "alt": [
+        "Security Identifier",
+        "security identifier",
+        "biztonsagi azonosito"
+      ]
+    },
+    {
+      "t": "sort",
+      "l": "bizt",
+      "q": "Biztonsági vagy információs objektum?",
+      "cats": [
+        "Biztonsági",
+        "Információs"
+      ],
+      "ca": [
+        "felhasználói fiók",
+        "számítógépfiók",
+        "biztonsági csoport"
+      ],
+      "cb": [
+        "névjegy (Contact)",
+        "terjesztési csoport",
+        "megosztott nyomtató"
+      ]
+    },
+    {
+      "t": "mc",
+      "l": "bizt",
+      "q": "Mi különbözteti meg a biztonsági objektumot?",
+      "a": "Van biztonsági azonosítója (SID), így kaphat hozzáférési engedélyt",
+      "x": [
+        "Van e-mail címe",
+        "Tároló objektum",
+        "Csak a DC-n létezik"
+      ]
+    },
+    {
+      "t": "tf",
+      "l": "bizt",
+      "q": "A névjegy (Contact) átalakítható felhasználói fiókká.",
+      "ok": false
+    },
+    {
+      "t": "tf",
+      "l": "bizt",
+      "q": "A névjegy felvehető egy biztonsági csoportba (pl. levelezés miatt).",
+      "ok": true
+    },
+    {
+      "t": "mc",
+      "l": "user",
+      "q": "Mi az UPN?",
+      "a": "Elsődleges felhasználónév: fióknév@tartomány DNS neve",
+      "x": [
+        "A felhasználó SID-je",
+        "A NetBIOS gépnév",
+        "A jelszó hash-e"
+      ]
+    },
+    {
+      "t": "sort",
+      "l": "user",
+      "q": "UPN vagy SAM név?",
+      "cats": [
+        "UPN",
+        "SAM név"
+      ],
+      "ca": [
+        "user@vall.ceg.tld",
+        "user@marketing.vall.ceg.tld"
+      ],
+      "cb": [
+        "VALL\\user",
+        "MARKETING\\user"
+      ]
+    },
+    {
+      "t": "mc",
+      "l": "user",
+      "q": "Mi választja el a SAM névben a tartományt és a fióknevet?",
+      "a": "Fordított perjel (\\)",
+      "x": [
+        "Kukac (@)",
+        "Perjel (/)",
+        "Pont (.)"
+      ]
+    },
+    {
+      "t": "mc",
+      "l": "user",
+      "q": "Honnan tudja a DC, melyik tartományé egy UPN?",
+      "a": "A globális katalógusból",
+      "x": [
+        "A DHCP-ből",
+        "A felhasználó gépéről",
+        "Sehonnan"
+      ]
+    },
+    {
+      "t": "tf",
+      "l": "user",
+      "q": "UPN megadásakor a Tartomány mezőt nem kell kitölteni.",
+      "ok": true
+    },
+    {
+      "t": "tf",
+      "l": "user",
+      "q": "A felhasználónév az egész erdőben egyedi kell legyen.",
+      "ok": false,
+      "w": "Csak tartományon belül; az UPN egyedi az erdőben."
+    },
+    {
+      "t": "type",
+      "l": "user",
+      "q": "Írd fel LDAP szintaxissal: titkarno felhasználó, hr OU, vall.ceg.tld",
+      "a": "CN=titkarno,OU=hr,DC=vall,DC=ceg,DC=tld",
+      "alt": [
+        "CN=titkarno, OU=hr, DC=vall, DC=ceg, DC=tld",
+        "cn=titkarno,ou=hr,dc=vall,dc=ceg,dc=tld",
+        "CN=titkarno, OU=hr, DC=vall, DC=ceg.tld"
+      ]
+    },
+    {
+      "t": "mc",
+      "l": "user",
+      "q": "Hányféle OU-ban lehet egyszerre egy objektum?",
+      "a": "Csak egyben",
+      "x": [
+        "Kettőben",
+        "Korlátlanban",
+        "Minden OU-ban"
+      ]
+    },
+    {
+      "t": "mc",
+      "l": "user",
+      "q": "Mire jó az OU a csoportházirenden kívül?",
+      "a": "Adminisztratív egység: kezelése alárendelt rendszergazdára delegálható",
+      "x": [
+        "IP-címet ad",
+        "Replikál",
+        "Titkosít"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,307 @@
+{
+  "unit": "win-konyv",
+  "id": "k-dnsdc",
+  "order": 8,
+  "name": "DNS és tartományvezérlő telepítése",
+  "icon": "🧭",
+  "color": "#3ecf8e",
+  "sum": "Névfeloldás, SRV, dinamikus DNS, zónák, gyökértartomány neve, dcpromo",
+  "learn": [
+    {
+      "id": "dns",
+      "title": "AD és DNS",
+      "b": [
+        "A DNS (Domain Naming System) névkiszolgálói a neveket IP-címre fordítják: névfeloldás (Name Resolution). Elosztott adatbázis a névkiszolgálókon.",
+        "Az AD nem működik DNS nélkül: a tartomány-hierarchiát a DNS névtér-struktúrájában tárolja, és a kliensek DNS-ből tudják meg, melyik DC-hez forduljanak.",
+        "Egyetlen kötelező feltétel: támogassa az SRV rekordot (Service Locator). Ajánlott még: dinamikus DNS frissítés.",
+        "SRV rekord: szolgáltatás neve (_kerberos, _ldap), protokoll (_tcp/_udp), tartomány, prioritás (sorrend), súly (terheléselosztás), port, célkiszolgáló. Pl. _ldap._tcp.vall.ceg.tld 600 IN SRV 0 100 389 dc1.vall.ceg.tld.",
+        "Dinamikus frissítés: a DHCP-s kliensek neve és IP-je automatikusan frissül; az AD telepítő is így jegyzi be a sok SRV rekordot (különben kézzel kellene).",
+        "Megfelelő más DNS: legalább Windows 2000 Server DNS, UNIX-on BIND 8.1.2+. A gyártó a saját Windows DNS-ét ajánlja."
+      ]
+    },
+    {
+      "id": "zona",
+      "title": "Zónák és tervezés",
+      "b": [
+        "A tartományokat zónákban (Zone) tárolja a névkiszolgáló; egy zóna egy összefüggő névhierarchia (pl. vall.ceg.tld + marketing.vall.ceg.tld). Erdőben minden gyökértartományhoz külön zóna kell.",
+        "Zónaállomány = a zóna adatbázisa, benne pl. A rekord (IPv4 cím ↔ név).",
+        "Elsődleges zóna: az eredeti, itt módosítunk. Másodlagos: a zónafájl másolásával frissül.",
+        "Ajánlott: 2 DC, mindkettőn AD-ba integrált elsődleges DNS – a zónákat az AD replikáció szinkronizálja. Az integrált zóna nem terjed át az erdő más tartományaira.",
+        "Lassú vonalú telephelyre másodlagos DNS (vagy DNS-es DC) kerülhet.",
+        "Külső (internetről látható) és belső névkiszolgáló legyen különböző; a belső a külső címekre irányuló kéréseket továbbítja (Forward). A belső zóna ne fedje át az internetest: más gyökértartomány (cegnev.tld ↔ rovidcegnev.tld) vagy külön zónás altartomány. Internet nélkül régen: .intra, .local."
+      ]
+    },
+    {
+      "id": "dc",
+      "title": "Tartományvezérlő telepítése",
+      "b": [
+        "Ha még nincs DNS, az első DC-re automatikusan települ DNS + AD-ba integrált zóna. További DC előtt a DNS-nek elérhetőnek kell lennie.",
+        "Két lépés: 1) szerepkör hozzáadása (Active Directory Domain Services) a kiszolgálókezelőben; 2) a telepítővarázsló futtatása: dcpromo.exe (parancssorból is: dcpromo).",
+        "Első DC: új tartomány új erdőben → gyökértartomány FQDN neve → erdő és tartomány működési szintje → DNS kiszolgáló + globális katalógus (első DC-n kötelező a GC, RODC nem lehet) → adatbázis, naplók, SYSVOL helye → címtárszolgáltatások helyreállító módjának (DSRM) rendszergazdajelszava.",
+        "A beállítások válaszfájlba exportálhatók felügyelet nélküli telepítéshez.",
+        "Utána: AD – felhasználók és számítógépek, AD – helyek és szolgáltatások, DNS kiszolgáló a szerepkörök alatt.",
+        "Második DC: meglévő erdő, meglévő tartomány; hely: Default-First-Site-Name; DNS + GC is → teljesül a „legalább két DC” és a másodlagos DNS."
+      ]
+    }
+  ],
+  "cards": [
+    {
+      "t": "mc",
+      "l": "dns",
+      "q": "Mi az egyetlen kötelező feltétel a DNS-sel szemben az AD-hoz?",
+      "a": "Támogassa az SRV rekordokat",
+      "x": [
+        "Legyen Linuxon",
+        "Legyen DHCP is rajta",
+        "Legyen nyilvános IP-je"
+      ]
+    },
+    {
+      "t": "mc",
+      "l": "dns",
+      "q": "Mire jó az SRV rekord?",
+      "a": "Megmondja, melyik kiszolgálón, melyik porton érhető el egy szolgáltatás (pl. LDAP, Kerberos)",
+      "x": [
+        "IPv6 címet tárol",
+        "Levelezőszervert jelöl",
+        "Fordított névfeloldásra"
+      ]
+    },
+    {
+      "t": "cloze",
+      "l": "dns",
+      "s": "Az SRV rekord tárolja a szolgáltatás nevét, a [protokollt], a tartományt, a [prioritást], a súlyt, a [portot] és a célkiszolgálót.",
+      "x": [
+        "MAC-címet",
+        "jelszót",
+        "zónát"
+      ]
+    },
+    {
+      "t": "mc",
+      "l": "dns",
+      "q": "Milyen portot mutat a példa SRV rekord (_ldap._tcp…)?",
+      "a": "389",
+      "x": [
+        "53",
+        "88",
+        "443"
+      ]
+    },
+    {
+      "t": "tf",
+      "l": "dns",
+      "q": "Az AD működhet DNS nélkül is.",
+      "ok": false
+    },
+    {
+      "t": "flash",
+      "l": "dns",
+      "q": "Miért nem működik az AD DNS nélkül?",
+      "a": "Az AD a tartomány-hierarchiát a DNS névtérben tárolja, és a kliensek a DNS SRV rekordjaiból tudják meg, melyik DC-hez forduljanak (pl. bejelentkezésnél)."
+    },
+    {
+      "t": "mc",
+      "l": "dns",
+      "q": "Mit tud a dinamikus DNS frissítés?",
+      "a": "A kliensek neve és IP-je automatikusan frissül a DNS-ben; az AD telepítő is így jegyzi be az SRV rekordokat",
+      "x": [
+        "Gyorsítótárazza a válaszokat",
+        "Titkosítja a forgalmat",
+        "IP-címet oszt"
+      ]
+    },
+    {
+      "t": "mc",
+      "l": "dns",
+      "q": "Mi a névfeloldás?",
+      "a": "Egy név IP-címre fordítása a névkiszolgálóval",
+      "x": [
+        "IP-cím kiosztása",
+        "Útválasztás",
+        "Jelszó ellenőrzése"
+      ]
+    },
+    {
+      "t": "mc",
+      "l": "dns",
+      "q": "Melyik UNIX DNS használható legalább az AD-hoz?",
+      "a": "BIND 8.1.2 vagy újabb",
+      "x": [
+        "Bármelyik",
+        "BIND 4",
+        "Nem lehet UNIX DNS"
+      ]
+    },
+    {
+      "t": "mc",
+      "l": "zona",
+      "q": "Mi a különbség az elsődleges és a másodlagos zóna között?",
+      "a": "Az elsődleges az eredeti példány, ott módosítunk; a másodlagos a zónafájl másolásával frissül",
+      "x": [
+        "Nincs különbség",
+        "A másodlagosban lehet módosítani",
+        "Az elsődleges csak olvasható"
+      ]
+    },
+    {
+      "t": "mc",
+      "l": "zona",
+      "q": "Mi az A rekord?",
+      "a": "IPv4 címet rendel egy névhez",
+      "x": [
+        "Szolgáltatást keres",
+        "Levelezőt jelöl",
+        "Álnevet ad"
+      ]
+    },
+    {
+      "t": "mc",
+      "l": "zona",
+      "q": "Mi az ajánlott DNS kialakítás egy tartományfához?",
+      "a": "Két AD-ba integrált, elsődleges DNS a két DC-n, az AD replikáció szinkronizálja",
+      "x": [
+        "Egy DNS szerver elég",
+        "Csak másodlagos zónák",
+        "Minden kliensre DNS"
+      ]
+    },
+    {
+      "t": "mc",
+      "l": "zona",
+      "q": "Mikor érdemes másodlagos DNS-t kihelyezni egy telephelyre?",
+      "a": "Ha a telephely lassú vonalon kapcsolódik",
+      "x": [
+        "Mindig",
+        "Soha",
+        "Ha nincs internet"
+      ]
+    },
+    {
+      "t": "tf",
+      "l": "zona",
+      "q": "A belső és a külső DNS zóna lehet ugyanaz a kiszolgálón.",
+      "ok": false,
+      "w": "Különböző kiszolgálók és nem átfedő zónák kellenek."
+    },
+    {
+      "t": "mc",
+      "l": "zona",
+      "q": "Mit csinál a belső DNS a külső címekre irányuló kérésekkel?",
+      "a": "Továbbítja (Forward) a külső kiszolgálónak",
+      "x": [
+        "Eldobja",
+        "Saját maga válaszol kitalált címmel",
+        "Átirányítja a DHCP-re"
+      ]
+    },
+    {
+      "t": "flash",
+      "l": "zona",
+      "q": "Mire figyelj a gyökértartomány nevének kiválasztásánál?",
+      "a": "A belső zóna ne fedje át az internetes tartományt: regisztrálj másik nevet (pl. rovidcegnev.tld) vagy használj külön zónás altartományt; internet nélkül régen .local / .intra."
+    },
+    {
+      "t": "tf",
+      "l": "zona",
+      "q": "Az AD-ba integrált DNS zóna az erdő más tartományainak DC-ire is átterjed.",
+      "ok": false
+    },
+    {
+      "t": "mc",
+      "l": "dc",
+      "q": "Melyik paranccsal/varázslóval telepíthető a tartományvezérlő (Server 2008 R2)?",
+      "a": "dcpromo.exe",
+      "x": [
+        "netdom.exe",
+        "ipconfig",
+        "ntdsutil"
+      ]
+    },
+    {
+      "t": "order",
+      "l": "dc",
+      "q": "Tartományvezérlő telepítésének sorrendje",
+      "items": [
+        "Szerepkör hozzáadása (AD DS)",
+        "dcpromo indítása",
+        "Új tartomány új erdőben, gyökértartomány neve",
+        "Működési szintek",
+        "DNS és globális katalógus",
+        "DSRM jelszó"
+      ]
+    },
+    {
+      "t": "mc",
+      "l": "dc",
+      "q": "Mit kell választani az első DC telepítésekor?",
+      "a": "Új tartomány létrehozása új erdőben",
+      "x": [
+        "Meglévő tartomány",
+        "Csak olvasható DC",
+        "Tagkiszolgáló"
+      ]
+    },
+    {
+      "t": "mc",
+      "l": "dc",
+      "q": "Mi kötelező az erdő első tartományvezérlőjén?",
+      "a": "Globális katalógus (RODC pedig nem lehet)",
+      "x": [
+        "RODC",
+        "DHCP",
+        "WDS"
+      ]
+    },
+    {
+      "t": "type",
+      "l": "dc",
+      "q": "Mi a DSRM magyarul?",
+      "a": "címtárszolgáltatások helyreállító módja",
+      "alt": [
+        "Directory Services Restore Mode",
+        "cimtarszolgaltatasok helyreallito modja",
+        "címtárszolgáltatás helyreállító mód"
+      ]
+    },
+    {
+      "t": "mc",
+      "l": "dc",
+      "q": "Mi történik, ha az első DC telepítésekor nincs DNS a hálózatban?",
+      "a": "Automatikusan települ rá DNS és AD-ba integrált zóna",
+      "x": [
+        "Hibával leáll",
+        "A kliensek lesznek DNS-ek",
+        "Nem kell DNS"
+      ]
+    },
+    {
+      "t": "mc",
+      "l": "dc",
+      "q": "Mire jó a beállítások válaszfájlba exportálása?",
+      "a": "Felügyelet nélküli telepítéssel ugyanígy telepíthetők további DC-k",
+      "x": [
+        "A jelszó mentésére",
+        "Mentésre",
+        "Naplózásra"
+      ]
+    },
+    {
+      "t": "mc",
+      "l": "dc",
+      "q": "Milyen helyet (site) választ a második DC?",
+      "a": "Default-First-Site-Name",
+      "x": [
+        "Site-1",
+        "Main",
+        "vall.ceg.tld"
+      ]
+    },
+    {
+      "t": "flash",
+      "l": "dc",
+      "q": "Miért telepíts második DC-t DNS-sel?",
+      "a": "Egyszerre teljesül a „legalább két tartományvezérlő” feltétel és lesz második DNS kiszolgáló – mindkettő a megbízható AD működés alapfeltétele."
+    }
+  ]
+}

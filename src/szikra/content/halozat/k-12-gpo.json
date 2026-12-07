@@ -1,0 +1,357 @@
+{
+  "unit": "win-konyv",
+  "id": "k-gpo",
+  "order": 12,
+  "name": "Csoportházirend (GPO)",
+  "icon": "📋",
+  "color": "#3ecf8e",
+  "sum": "Mire jó, GPO tárolása, érvényesülés sorrendje, öröklés, blokkolás, kikényszerítés, gpupdate",
+  "learn": [
+    {
+      "id": "mire",
+      "title": "Mire jó a csoportházirend?",
+      "b": [
+        "A felhasználók munkakörnyezetének központi szabályozása – nem kell gépenként, felhasználónként beállítani. (Központi távvezérlés nincs benne, ahhoz pl. SCCM kell.)",
+        "Szabályozható: futtatható programok, asztal; Intéző menüpontjai és elérhető erőforrásai; böngésző; rendszerszintű jogosultságok; felhasználói mappák áthelyezése szerverre; parancsfájlok (indítási, leállítási, bejelentkezési, kijelentkezési); programok telepítése (akkor települ, amikor először használná), frissítése, eltávolítása.",
+        "Windows 2000 Server óta létezik. Beállításai a DC-ken, az AD-ban; a kliensek onnan töltik le.",
+        "Legkisebb egység, amire GPO húzható: szervezeti egység (OU).",
+        "IntelliMirror: AD (központi felügyelet) + WDS (OS távtelepítés) + GP (programok, biztonsági és környezeti beállítások) – a kiesett gép helyére tett gépet automatikusan telepíti."
+      ]
+    },
+    {
+      "id": "obj",
+      "title": "Csoportházirend-objektum (GPO)",
+      "b": [
+        "Az AD-ban csak az azonosító adatok vannak; maguk a beállítások a DC-k Sysvol mappájában, a Policies mappában, GUID nevű ({…}) mappákban.",
+        "A Sysvol replikációja: Windows 2008 natív szinttől DFSR, alatta FRS.",
+        "Két rész: számítógép (Computer Configuration) – a gép indulásakor jut érvényre; felhasználó (User Configuration) – a felhasználó bejelentkezésekor. A kettő független.",
+        "Rendelhető: helyhez (Site), tartományhoz (Domain), szervezeti egységhez (OU).",
+        "Alapból 2 GPO: Default Domain Policy (tartomány) és Default Domain Controllers Policy (Domain Controllers OU – szigorúbb, pl. DC-re csak rendszergazda léphet be helyben).",
+        "Részei: Beállítások (Preferences) és Házirendek (Policies): Szoftverbeállítások (programtelepítés), Windows beállításai (gépnél: indítási/leállítási parancsfájlok, biztonság; felhasználónál: mappaáthelyezés, IE, tanúsítványok), Felügyeleti sablonok (Registry: gép → HKEY_LOCAL_MACHINE, felhasználó → HKEY_CURRENT_USER).",
+        "A GPO beállításai a gépek helyi házirendjébe íródnak."
+      ]
+    },
+    {
+      "id": "sorr",
+      "title": "Érvényesülés és öröklés",
+      "b": [
+        "Sorrend: helyi házirend → hely (Site) → tartomány → szervezeti egység(ek) fentről lefelé. Ütközéskor a legalsó (legközelebbi) nyer.",
+        "Öröklődés: a magasabb szint hatása lefelé terjed. A közelebbi házirend az erősebb. Egy tárolón több GPO esetén a rendszergazda által beállított prioritás (Link Order – a lista elején lévő az erősebb; alapból a korábban létrehozott hivatkozás).",
+        "Öröklés blokkolása (Block Inheritance): egy tárolótól lefelé letiltja az ÖSSZES örökölt GPO-t.",
+        "Öröklődés kikényszerítése (Enforced): a hivatkozáson állítjuk; így a GPO blokkolás ellenére is érvényesül (pl. központi tartományi házirend).",
+        "GPO állapota: engedélyezve; felhasználói rész letiltva; számítógép rész letiltva; minden letiltva. A nem szabályozott részt érdemes letiltani.",
+        "Folyamat: gép indul → letölti a legközelebbi DC-ről a GPO-kat → egyesített házirend → gépszintű beállítások → felhasználó belép → felhasználói GPO-k → egyesített → asztal.",
+        "Frissítés: másfél óránként (90 perc) ellenőrzi; kivétel: mappaáthelyezés és programtelepítés (csak indításkor/bejelentkezéskor). Kézzel: gpupdate.exe.",
+        "Törlésnél előbb a hivatkozást (link) töröld, és csak akkor az objektumot, ha már semmihez sincs rendelve. Új GPO-t érdemes teszt OU-n kipróbálni.",
+        "Kezelés: Group Policy Management Console (GPMC) – szolgáltatásként kell hozzáadni; tárolói: Tartományok, Csoportházirend-objektumok, WMI-szűrők, Helyek, Csoportházirend modellezése, Csoportházirend eredménye."
+      ]
+    }
+  ],
+  "cards": [
+    {
+      "t": "flash",
+      "l": "mire",
+      "q": "Mondj 4 dolgot, amit csoportházirenddel szabályozhatsz!",
+      "a": "Futtatható programok és asztal; Intéző és böngésző beállításai; felhasználói mappák áthelyezése; indítási/leállítási/bejelentkezési/kijelentkezési parancsfájlok; programok telepítése; rendszerszintű jogosultságok."
+    },
+    {
+      "t": "mc",
+      "l": "mire",
+      "q": "Mi a legkisebb egység az AD-ban, amelyhez GPO rendelhető?",
+      "a": "Szervezeti egység (OU)",
+      "x": [
+        "Felhasználó",
+        "Csoport",
+        "Számítógép"
+      ]
+    },
+    {
+      "t": "mc",
+      "l": "mire",
+      "q": "Mióta létezik a csoportházirend?",
+      "a": "Windows 2000 Server óta",
+      "x": [
+        "Windows NT 4.0 óta",
+        "Windows Server 2008 óta",
+        "Windows XP óta"
+      ]
+    },
+    {
+      "t": "match",
+      "l": "mire",
+      "q": "IntelliMirror – ki mit ad?",
+      "pairs": [
+        [
+          "AD",
+          "központosított felügyelet"
+        ],
+        [
+          "WDS",
+          "az operációs rendszer távtelepítése"
+        ],
+        [
+          "GP",
+          "programtelepítés, biztonsági és környezeti beállítások"
+        ]
+      ]
+    },
+    {
+      "t": "tf",
+      "l": "mire",
+      "q": "A csoportházirend központi távvezérlést is tartalmaz.",
+      "ok": false,
+      "w": "Ahhoz más eszköz kell (pl. SCCM)."
+    },
+    {
+      "t": "mc",
+      "l": "obj",
+      "q": "Hol tárolódnak a csoportházirend-objektumok?",
+      "a": "Azonosítójuk az AD-ban, a beállítások a DC-k SYSVOL mappájában (Policies)",
+      "x": [
+        "A kliensek C: meghajtóján",
+        "A DNS-ben",
+        "A DHCP szerveren"
+      ]
+    },
+    {
+      "t": "mc",
+      "l": "obj",
+      "q": "Milyen nevű mappában vannak a GPO beállításai a Sysvolban?",
+      "a": "A GPO GUID-je kapcsos zárójelben",
+      "x": [
+        "A GPO neve",
+        "Dátum szerint",
+        "Felhasználónév szerint"
+      ]
+    },
+    {
+      "t": "mc",
+      "l": "obj",
+      "q": "Mihez rendelhető GPO?",
+      "a": "Helyhez (Site), tartományhoz, szervezeti egységhez",
+      "x": [
+        "Csak felhasználóhoz",
+        "Csak csoporthoz",
+        "Users tárolóhoz"
+      ]
+    },
+    {
+      "t": "mc",
+      "l": "obj",
+      "q": "Mikor jut érvényre a GPO felhasználói része?",
+      "a": "A felhasználó bejelentkezésekor",
+      "x": [
+        "A gép indulásakor",
+        "Óránként",
+        "Kijelentkezéskor"
+      ]
+    },
+    {
+      "t": "mc",
+      "l": "obj",
+      "q": "Mikor jut érvényre a GPO számítógép része?",
+      "a": "A számítógép indulásakor",
+      "x": [
+        "Bejelentkezéskor",
+        "Leállításkor",
+        "Csak kézzel"
+      ]
+    },
+    {
+      "t": "mc",
+      "l": "obj",
+      "q": "Melyik alapértelmezett GPO tartozik a Domain Controllers OU-hoz?",
+      "a": "Default Domain Controllers Policy",
+      "x": [
+        "Default Domain Policy",
+        "Local Computer Policy",
+        "Default Site Policy"
+      ]
+    },
+    {
+      "t": "mc",
+      "l": "obj",
+      "q": "Melyik alapértelmezett GPO tartozik magához a tartományhoz?",
+      "a": "Default Domain Policy",
+      "x": [
+        "Default Domain Controllers Policy",
+        "Local Computer Policy",
+        "Default Site Policy"
+      ]
+    },
+    {
+      "t": "mc",
+      "l": "obj",
+      "q": "Hova kerülnek a felhasználói szintű felügyeleti sablon beállítások a Registryben?",
+      "a": "HKEY_CURRENT_USER",
+      "x": [
+        "HKEY_LOCAL_MACHINE",
+        "HKEY_CLASSES_ROOT",
+        "HKEY_CURRENT_CONFIG"
+      ]
+    },
+    {
+      "t": "mc",
+      "l": "obj",
+      "q": "Hova kerülnek a számítógép szintű felügyeleti sablon beállítások a Registryben?",
+      "a": "HKEY_LOCAL_MACHINE",
+      "x": [
+        "HKEY_CURRENT_USER",
+        "HKEY_CLASSES_ROOT",
+        "HKEY_CURRENT_CONFIG"
+      ]
+    },
+    {
+      "t": "mc",
+      "l": "obj",
+      "q": "Mi replikálja a Sysvolt Windows 2008 natív szinttől?",
+      "a": "DFSR (elosztott fájlrendszer-replikáció)",
+      "x": [
+        "FRS",
+        "DNS",
+        "LDAP"
+      ]
+    },
+    {
+      "t": "flash",
+      "l": "obj",
+      "q": "Miért kell, hogy a Domain Controllers tároló OU legyen?",
+      "a": "Mert csak OU-hoz (és tartományhoz, helyhez) rendelhető GPO – így a DC-kre szigorúbb házirend (Default Domain Controllers Policy) vonatkozhat."
+    },
+    {
+      "t": "order",
+      "l": "sorr",
+      "q": "Milyen sorrendben érvényesülnek a házirendek?",
+      "items": [
+        "Helyi házirend",
+        "Hely (Site)",
+        "Tartomány",
+        "Szervezeti egység"
+      ]
+    },
+    {
+      "t": "tf",
+      "l": "sorr",
+      "q": "A hierarchiában közelebb eső házirend az erősebb.",
+      "ok": true
+    },
+    {
+      "t": "mc",
+      "l": "sorr",
+      "q": "Tartományban engedélyezett a vezérlőpult, az OU-ban tiltott. Mi érvényes az OU felhasználóira?",
+      "a": "Tiltott (az alacsonyabb szint nyer)",
+      "x": [
+        "Engedélyezett",
+        "Véletlenszerű",
+        "Hibát ad"
+      ]
+    },
+    {
+      "t": "mc",
+      "l": "sorr",
+      "q": "Mit csinál az öröklés blokkolása?",
+      "a": "Egy tárolótól lefelé letiltja az összes örökölt GPO hatását",
+      "x": [
+        "Egy GPO-t mindenhol kikényszerít",
+        "Törli a GPO-t",
+        "Letiltja a felhasználói részt"
+      ]
+    },
+    {
+      "t": "mc",
+      "l": "sorr",
+      "q": "Mit csinál az öröklődés kikényszerítése (Enforced)?",
+      "a": "A GPO a blokkolás ellenére is érvényesül",
+      "x": [
+        "Letiltja az öröklést",
+        "Csak a gépekre hat",
+        "Törli a többi GPO-t"
+      ]
+    },
+    {
+      "t": "mc",
+      "l": "sorr",
+      "q": "Egy OU-ra két GPO is van linkelve. Melyik nyer?",
+      "a": "Amelyik előrébb van a hivatkozások sorrendjében (Link Order)",
+      "x": [
+        "Amelyik újabb",
+        "Amelyik nagyobb",
+        "Mindkettő hibát ad"
+      ]
+    },
+    {
+      "t": "mc",
+      "l": "sorr",
+      "q": "Milyen gyakran frissül automatikusan a csoportházirend?",
+      "a": "Kb. másfél óránként",
+      "x": [
+        "Percenként",
+        "Hetente",
+        "Csak újraindításkor"
+      ]
+    },
+    {
+      "t": "mc",
+      "l": "sorr",
+      "q": "Melyik beállítás NEM frissül automatikusan, csak induláskor/bejelentkezéskor?",
+      "a": "Mappaáthelyezés és programtelepítés",
+      "x": [
+        "Asztalháttér",
+        "Jelszóházirend",
+        "Vezérlőpult tiltása"
+      ]
+    },
+    {
+      "t": "type",
+      "l": "sorr",
+      "q": "Melyik paranccsal lehet kézzel érvényre juttatni a csoportházirendet?",
+      "a": "gpupdate",
+      "alt": [
+        "gpupdate.exe",
+        "gpupdate /force"
+      ]
+    },
+    {
+      "t": "mc",
+      "l": "sorr",
+      "q": "Mit törölj először, ha egy OU-nak már nem kell egy GPO?",
+      "a": "A hivatkozást (link) – a GPO-t csak ha már semmihez sincs rendelve",
+      "x": [
+        "Azonnal a GPO-t",
+        "Az OU-t",
+        "A tartományt"
+      ]
+    },
+    {
+      "t": "mc",
+      "l": "sorr",
+      "q": "Mire jó a GPO állapot „Felhasználó konfigurációs beállításai letiltva”?",
+      "a": "Csak a felhasználói részt tiltja le",
+      "x": [
+        "Mindent letilt",
+        "Csak a gépi részt tiltja",
+        "Törli a GPO-t"
+      ]
+    },
+    {
+      "t": "type",
+      "l": "sorr",
+      "q": "Mi a csoportházirend kezelése felügyeleti konzol rövidítése?",
+      "a": "GPMC",
+      "alt": [
+        "gpmc"
+      ]
+    },
+    {
+      "t": "mc",
+      "l": "sorr",
+      "q": "Mire való a „Csoportházirend modellezése”?",
+      "a": "Szimulálja a házirendek hatását adott gépekre, felhasználókra",
+      "x": [
+        "Törli a régi GPO-kat",
+        "Mentést készít",
+        "Új OU-t hoz létre"
+      ]
+    }
+  ]
+}

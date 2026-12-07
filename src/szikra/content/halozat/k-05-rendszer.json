@@ -1,0 +1,307 @@
+{
+  "unit": "win-konyv",
+  "id": "k-rendszer",
+  "order": 5,
+  "name": "Rendszerbeállítások, eszközkezelő",
+  "icon": "⚙️",
+  "color": "#3ecf8e",
+  "sum": "Rendszer adatlap, virtuális memória, profilok, visszaállítási pont, távoli asztal, PnP, driverek",
+  "learn": [
+    {
+      "id": "rsz",
+      "title": "Rendszer adatlap",
+      "b": [
+        "Rendszer lap: Windows kiadás és Service Pack; processzor, RAM, rendszertípus (64 bit); számítógépnév, teljes név, leírás, munkacsoport/tartomány; aktiválás.",
+        "Aktiválás: védelem az illegális használat ellen, termékkulccsal; interneten automatikusan vagy telefonon. Aktiválás nélkül bizonyos funkciók nem érhetők el.",
+        "Számítógépnév lap: leírás, teljes név, tagság (tartomány vagy munkacsoport). Elsődleges DNS-utótag: tartományban automatikusan a tartomány neve. NetBIOS név: a számítógépnévből, nem módosítható.",
+        "Speciális lap – Teljesítmény: vizuális effektusok (Windows dönt / legjobb megjelenés / legjobb teljesítmény / egyéni); processzorütemezés: programok vagy háttérszolgáltatások; virtuális memória = lapozófájl (alapból automatikus minden meghajtón; egyéni: kezdeti és max. méret MB-ban; lehet „nincs lapozófájl”).",
+        "DEP (adatvégrehajtás-megakadályozás): a memória védett területén futni próbáló gyanús programot (vírus) azonnal bezárja.",
+        "Felhasználói profil = a felhasználói környezet beállításai (asztal, háttér, egér, hang). Helyi profil: csak az adott gépen, első bejelentkezéskor jön létre. Vándorló (Roaming) profil: központi szerveren, bejelentkezéskor letöltődik, kijelentkezéskor visszatöltődik.",
+        "Indítás és helyreállítás: alapértelmezett OS, rendszerhiba esetén: naplóba írás, automatikus újraindítás, memóriakép (Dump file). Környezeti változók: felhasználói és rendszerváltozók."
+      ]
+    },
+    {
+      "id": "vedel",
+      "title": "Rendszervédelem és távoli asztal",
+      "b": [
+        "Rendszervédelem: visszaállítási pontok (Restore points) – a gép korábbi állapotba állítható; a módosított fájlok korábbi verzióit is menti.",
+        "Pont jön létre: jelentős esemény előtt (program-, drivertelepítés), hetente automatikusan (ha nem volt más), és kézzel. A Windows meghajtóján alapból be van kapcsolva; más NTFS meghajtón bekapcsolható. Ha betelik a hely, a legrégebbit törli.",
+        "Távoli asztal: alapból ki van kapcsolva. Opciók: tiltás; bármely verziójú RDP kliens (kevésbé biztonságos); csak hálózati szintű hitelesítéssel (NLA – biztonságosabb).",
+        "Alapból csak a Rendszergazdák csoport tagjai használhatják, és csak ha van jelszavuk."
+      ]
+    },
+    {
+      "id": "eszk",
+      "title": "Hardver és eszközkezelő",
+      "b": [
+        "Minden hardverhez driver (illesztőprogram) kell. Ha a telepítőben nincs (újabb eszköz), utólag a Windows Update-ről. Lemezvezérlő driver nélkül a telepítés sem lehetséges.",
+        "Eszközkezelő (Device Manager): driverek telepítése, frissítése, eltávolítása, hardverbeállítások; MMC-ben fut. A fel nem ismert eszköz az „Egyéb eszközök” közé kerül.",
+        "Plug and Play (PnP): a gép felismeri és konfigurálja az új hardvert, automatikusan telepíti a drivert. Régi típusú (legacy) hardvert kézzel kell konfigurálni.",
+        "A driverek az OS részeként, korlátlan hozzáféréssel futnak → csak hitelesített (aláírt) drivert szabad engedni.",
+        "Driverkeresés sorrendje: illesztőprogramtár → DevicePath (Registry) mappák → Windows Update → ha nincs: Egyéb eszközök. Működési hely: %systemroot%\\system32\\drivers.",
+        "Funkciók: illesztőprogram frissítése (automatikus keresés / tallózás / választás listából), eltávolítás (akár a tárból is), letiltás/engedélyezés, hardverváltozások keresése (Scan for hardware changes).",
+        "Tulajdonságok: Általános (állapot: „Ez az eszköz megfelelően működik.”), Illesztőprogram, Részletek, Erőforrások (I/O tartomány, memóriatartomány, IRQ, ütköző eszközök).",
+        "Vezérlőpult kategóriái: Rendszer és biztonság; Hálózat és internet; Hardver és hang; Programok; Felhasználói fiókok és családbiztonság; Megjelenés és személyes beállítások; Óra, nyelv és terület; Könnyű kezelés."
+      ]
+    }
+  ],
+  "cards": [
+    {
+      "t": "mc",
+      "l": "rsz",
+      "q": "Mire való a Windows aktiválása?",
+      "a": "Védelem a Windows illegális használata ellen (termékkulccsal)",
+      "x": [
+        "A frissítések letiltására",
+        "A tartományba léptetéshez",
+        "A driverek telepítéséhez"
+      ]
+    },
+    {
+      "t": "mc",
+      "l": "rsz",
+      "q": "Hogyan lehet aktiválni, ha nincs internet?",
+      "a": "Telefonon",
+      "x": [
+        "Sehogy",
+        "Pendrive-val",
+        "BIOS-ból"
+      ]
+    },
+    {
+      "t": "mc",
+      "l": "rsz",
+      "q": "Mi a virtuális memória Windowsban?",
+      "a": "Lapozófájl a merevlemezen, a RAM kiegészítésére",
+      "x": [
+        "Egy RAID kötet",
+        "A videokártya memóriája",
+        "Egy virtuális gép memóriája"
+      ]
+    },
+    {
+      "t": "mc",
+      "l": "rsz",
+      "q": "Mi a lapozófájl alapbeállítása?",
+      "a": "Automatikusan kezeli a méretét minden meghajtón",
+      "x": [
+        "Nincs lapozófájl",
+        "Fix 1 GB",
+        "Csak a D: meghajtón"
+      ]
+    },
+    {
+      "t": "mc",
+      "l": "rsz",
+      "q": "Mihez rendelhető nagyobb processzorteljesítmény a teljesítménybeállításokban?",
+      "a": "Programokhoz (előtér) vagy háttérszolgáltatásokhoz",
+      "x": [
+        "Csak a hálózathoz",
+        "A lapozófájlhoz",
+        "A hanghoz"
+      ]
+    },
+    {
+      "t": "mc",
+      "l": "rsz",
+      "q": "Mit csinál a DEP (adatvégrehajtás-megakadályozás)?",
+      "a": "Azonnal bezárja a memória védett részén futni próbáló gyanús programot",
+      "x": [
+        "Töredezettségmentesít",
+        "Titkosítja a lemezt",
+        "Mentést készít"
+      ]
+    },
+    {
+      "t": "sort",
+      "l": "rsz",
+      "q": "Helyi vagy vándorló profil?",
+      "cats": [
+        "Helyi profil",
+        "Vándorló profil"
+      ],
+      "ca": [
+        "csak az adott gépen van",
+        "első bejelentkezéskor jön létre"
+      ],
+      "cb": [
+        "központi szerveren tárolódik",
+        "bejelentkezéskor letöltődik",
+        "kijelentkezéskor visszatöltődik"
+      ]
+    },
+    {
+      "t": "mc",
+      "l": "rsz",
+      "q": "Miért tart tovább az első bejelentkezés egy gépen?",
+      "a": "Ekkor jön létre a helyi profil",
+      "x": [
+        "Ekkor aktiválódik a Windows",
+        "Ekkor készül mentés",
+        "Ekkor fut a víruskereső"
+      ]
+    },
+    {
+      "t": "flash",
+      "l": "rsz",
+      "q": "Mi a felhasználói profil?",
+      "a": "A felhasználói környezet beállításainak gyűjteménye (asztal, háttér, képernyőkímélő, egér, hang) – minden bejelentkezéskor ugyanazt a környezetet kapja a felhasználó."
+    },
+    {
+      "t": "mc",
+      "l": "rsz",
+      "q": "Mit tehet a Windows rendszerhiba esetén (Indítás és helyreállítás)?",
+      "a": "Naplóba írja, automatikusan újraindul, memóriaképet (dump) ment",
+      "x": [
+        "Formázza a lemezt",
+        "Kilép a tartományból",
+        "Letiltja a hálózatot"
+      ]
+    },
+    {
+      "t": "mc",
+      "l": "vedel",
+      "q": "Mire valók a visszaállítási pontok?",
+      "a": "A számítógép rendszerfájljai és beállításai egy korábbi állapotba állíthatók vissza",
+      "x": [
+        "A tartomány mentésére",
+        "A RAID helyreállítására",
+        "A hálózat visszaállítására"
+      ]
+    },
+    {
+      "t": "flash",
+      "l": "vedel",
+      "q": "Mikor jön létre visszaállítási pont? (3 eset)",
+      "a": "Jelentős rendszeresemény előtt (program- vagy drivertelepítés), hetente automatikusan (ha nem volt más), és kézzel bármikor."
+    },
+    {
+      "t": "tf",
+      "l": "vedel",
+      "q": "Ha betelik a rendszervédelem tárhelye, a legrégebbi visszaállítási pontok törlődnek.",
+      "ok": true
+    },
+    {
+      "t": "tf",
+      "l": "vedel",
+      "q": "A távoli asztal alapértelmezés szerint be van kapcsolva.",
+      "ok": false
+    },
+    {
+      "t": "mc",
+      "l": "vedel",
+      "q": "Melyik a biztonságosabb távoli asztal beállítás?",
+      "a": "Csak hálózati szintű hitelesítéssel (NLA) rendelkező kliensek engedélyezése",
+      "x": [
+        "Bármely verziójú RDP kliens engedélyezése",
+        "A tűzfal kikapcsolása",
+        "Jelszó nélküli belépés"
+      ]
+    },
+    {
+      "t": "mc",
+      "l": "vedel",
+      "q": "Alapból kik használhatják a távoli asztalt?",
+      "a": "A Rendszergazdák csoport tagjai, ha van jelszavuk",
+      "x": [
+        "Mindenki",
+        "Csak a Guest",
+        "A Felhasználók csoport"
+      ]
+    },
+    {
+      "t": "mc",
+      "l": "eszk",
+      "q": "Mire való az eszközkezelő?",
+      "a": "Hardverelemek illesztőprogramjainak telepítésére, frissítésére, eltávolítására",
+      "x": [
+        "Felhasználók kezelésére",
+        "Fájlok mentésére",
+        "DNS beállításra"
+      ]
+    },
+    {
+      "t": "type",
+      "l": "eszk",
+      "q": "Hogy nevezzük azt a szabványt, amellyel a Windows automatikusan felismeri és konfigurálja az új hardvert?",
+      "a": "Plug and Play",
+      "alt": [
+        "PnP",
+        "plug and play",
+        "pnp"
+      ]
+    },
+    {
+      "t": "mc",
+      "l": "eszk",
+      "q": "Hova kerül az az eszköz, amelyhez a Windows nem talált drivert?",
+      "a": "Egyéb eszközök (Other devices)",
+      "x": [
+        "Rendszereszközök",
+        "Lemezmeghajtók",
+        "Sehova"
+      ]
+    },
+    {
+      "t": "order",
+      "l": "eszk",
+      "q": "Hol keresi a PnP szolgáltatás a drivert? (sorrend)",
+      "items": [
+        "Illesztőprogramtár",
+        "DevicePath mappák (Registry)",
+        "Windows Update",
+        "Egyéb eszközök közé teszi"
+      ]
+    },
+    {
+      "t": "mc",
+      "l": "eszk",
+      "q": "Miért csak hitelesített drivert szabad engedni?",
+      "a": "A driverek az OS részeként, korlátlan hozzáféréssel futnak",
+      "x": [
+        "Mert lassabbak",
+        "Licenc miatt",
+        "Mert nem frissülnek"
+      ]
+    },
+    {
+      "t": "mc",
+      "l": "eszk",
+      "q": "Mikor hasznos a „Hardverváltozások keresése”?",
+      "a": "Ha egy csatlakoztatott eszköz nem jelenik meg, vagy eltávolított drivert újra kell telepíteni",
+      "x": [
+        "A lemez töredezettségmentesítésére",
+        "Új felhasználó felvételére",
+        "Frissítések letöltésére"
+      ]
+    },
+    {
+      "t": "mc",
+      "l": "eszk",
+      "q": "Mit látsz az eszköz Erőforrások lapján?",
+      "a": "I/O tartomány, memóriatartomány, IRQ, ütköző eszközök",
+      "x": [
+        "Driver dátuma",
+        "Gyártó weboldala",
+        "Felhasználói fiókok"
+      ]
+    },
+    {
+      "t": "tf",
+      "l": "eszk",
+      "q": "Lemezvezérlő illesztőprogramja nélkül maga a telepítés sem lehetséges.",
+      "ok": true
+    },
+    {
+      "t": "mc",
+      "l": "eszk",
+      "q": "Mit tegyél, ha a Windows mindig újratelepít egy hibás drivert?",
+      "a": "Távolítsd el az eszközt a driverrel együtt az illesztőprogramtárból is",
+      "x": [
+        "Kapcsold ki a gépet",
+        "Formázd a lemezt",
+        "Frissítsd a BIOS-t"
+      ]
+    }
+  ]
+}

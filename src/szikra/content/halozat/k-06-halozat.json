@@ -1,0 +1,216 @@
+{
+  "unit": "win-konyv",
+  "id": "k-halozat2",
+  "order": 6,
+  "name": "Windows hálózat és IP beállítások",
+  "icon": "🌐",
+  "color": "#3ecf8e",
+  "sum": "Munkacsoport vs tartomány, kapcsolat tulajdonságai, APIPA, statikus IP, WINS",
+  "learn": [
+    {
+      "id": "mt",
+      "title": "Munkacsoport vs tartomány",
+      "b": [
+        "Munkacsoport (Workgroup): otthoni / mikro cég; egyenrangú (peer-to-peer) gépek, egyik sem vezérli a másikat; a használni kívánt gépen kell fiók → minden gépen minden felhasználónak; max. 10–20 gép, jellemzően egy szegmens (LAN). Alapjai még az MS-DOS idejéből.",
+        "Tartomány (Domain): vállalati; van kiszolgáló → szerver–kliens; a fiókok és engedélyek a tartományvezérlőn (DC), az Active Directoryban; központi adminisztráció akár több tízezer géphez; egy fiókkal bármelyik gépre be lehet lépni; a gépek akár a világ két pontján. Alapjai a Windows NT-nél. Tartományok fába, erdőbe szervezhetők."
+      ]
+    },
+    {
+      "id": "kapcs",
+      "title": "Hálózati kapcsolat",
+      "b": [
+        "Kiindulópont: Hálózati és megosztási központ → adapterbeállítások.",
+        "Funkciók: hálózati eszköz tiltása/engedélyezése; kapcsolat diagnosztizálása (Windows hálózati hibaelhárító, pl. ha nem kapott IP-t a DHCP-től); átnevezés.",
+        "Állapot: IPv4/IPv6 kapcsolat, Media State, időtartam, sebesség; küldött/fogadott bájtok. Részletek: DHCP szerver, bérlet kezdete és vége, WINS.",
+        "NetBIOS over TCP/IP (NBT): régi Windowsok (2000 előtt) fájl- és nyomtatómegosztása; visszafelé kompatibilitás miatt bekapcsolva. WINS = Windows internetes névfeloldó kiszolgáló.",
+        "Kettős protokollverem (Dual-Stack, IPv4 + IPv6) jól csak a Windows 2008-tól működik.",
+        "Alapból telepített elemek: Microsoft Network ügyfél (kliens), Fájl- és nyomtatómegosztás Microsoft Networkhöz (szerver), QoS csomagütemező (forgalomvezérlés, prioritás), IPv4, IPv6, topológiafelderítő (Link-Layer Topology Discovery Mapper és Responder)."
+      ]
+    },
+    {
+      "id": "ip",
+      "title": "IPv4 beállítások",
+      "b": [
+        "Kliens: automatikus IP (DHCP) és automatikus DNS – ez a jó választás.",
+        "Ha nincs DHCP: APIPA – 169.254.x.y cím, 255.255.0.0 maszk; csak helyben, és csak ilyen című gépekkel kommunikál.",
+        "Szerver: statikus IP – különben változhat a címe (a kliensek nem érik el), és ha a DHCP nem elérhető, a szerver sem lesz elérhető. DHCP szervernek muszáj statikus IP.",
+        "Kézi beállítás: IP-cím, alhálózati maszk, alapértelmezett átjáró, elsődleges és másodlagos DNS.",
+        "Könyv tesztkörnyezete: 192.168.1.0/24; dc1 = .1, dc2 = .2, rodc = .3, átjáró .254; tartomány: vall.ceg.tld. A DNS1 a saját címe, DNS2 a másik DC. VirtualBox alapból 192.168.56.0/24, ICS esetén 192.168.137.0/24; a VirtualBox DHCP-jét ki kell kapcsolni."
+      ]
+    }
+  ],
+  "cards": [
+    {
+      "t": "sort",
+      "l": "mt",
+      "q": "Munkacsoport vagy tartomány?",
+      "cats": [
+        "Munkacsoport",
+        "Tartomány"
+      ],
+      "ca": [
+        "egyenrangú (peer-to-peer) gépek",
+        "minden gépen külön fiók",
+        "max. 10–20 gép",
+        "MS-DOS-os alapok"
+      ],
+      "cb": [
+        "tartományvezérlő (DC)",
+        "központi fiókok az AD-ban",
+        "egy fiókkal bárhova",
+        "Windows NT-s alapok"
+      ]
+    },
+    {
+      "t": "mc",
+      "l": "mt",
+      "q": "Hol vannak a fiókok tartományi hálózatban?",
+      "a": "A tartományvezérlőn, az Active Directoryban",
+      "x": [
+        "Minden kliensgépen külön",
+        "A DHCP szerveren",
+        "A routeren"
+      ]
+    },
+    {
+      "t": "mc",
+      "l": "mt",
+      "q": "Hány gépig ajánlott a munkacsoport?",
+      "a": "Kb. 10–20 gépig",
+      "x": [
+        "100 gépig",
+        "Korlátlanul",
+        "Csak 2 gépig"
+      ]
+    },
+    {
+      "t": "flash",
+      "l": "mt",
+      "q": "Mi a munkacsoport legnagyobb hátránya?",
+      "a": "Minden gépen minden felhasználónak külön fiók kell – sok gépnél és felhasználónál a karbantartás nagyon nehéz."
+    },
+    {
+      "t": "mc",
+      "l": "kapcs",
+      "q": "Mit csinál a „Kapcsolat diagnosztizálása”?",
+      "a": "Elindítja a hálózati hibaelhárítót az egyszerű, automatikusan javítható hibákra",
+      "x": [
+        "Pingel minden gépet",
+        "Újratelepíti a Windowst",
+        "Letiltja a kártyát"
+      ]
+    },
+    {
+      "t": "type",
+      "l": "kapcs",
+      "q": "Mit jelent a WINS?",
+      "a": "Windows internetes névfeloldó kiszolgáló",
+      "alt": [
+        "Windows Internet Name Service",
+        "Windows Internet Naming Service",
+        "windows internetes nevfeloldo kiszolgalo"
+      ]
+    },
+    {
+      "t": "mc",
+      "l": "kapcs",
+      "q": "Mire való a NetBIOS over TCP/IP?",
+      "a": "Régi (2000 előtti) Windowsok fájl- és nyomtatómegosztásának támogatására",
+      "x": [
+        "Titkosításra",
+        "IPv6 forgalomra",
+        "Távoli asztalra"
+      ]
+    },
+    {
+      "t": "mc",
+      "l": "kapcs",
+      "q": "Melyik elem a Windows hálózat tulajdonképpeni fájlkiszolgálója?",
+      "a": "Fájl- és nyomtatómegosztás Microsoft Networkhöz",
+      "x": [
+        "Microsoft Network ügyfél",
+        "QoS csomagütemező",
+        "IPv6"
+      ]
+    },
+    {
+      "t": "mc",
+      "l": "kapcs",
+      "q": "Mit csinál a QoS csomagütemező?",
+      "a": "Vezérli a hálózati forgalmat: sebesség, prioritások",
+      "x": [
+        "IP-t oszt",
+        "Nevet old fel",
+        "Tűzfalat kezel"
+      ]
+    },
+    {
+      "t": "mc",
+      "l": "kapcs",
+      "q": "Mióta működik jól az IPv4–IPv6 kettős protokollverem (Dual-Stack)?",
+      "a": "Windows 2008 óta",
+      "x": [
+        "Windows XP óta",
+        "Windows 2000 óta",
+        "Windows 10 óta"
+      ]
+    },
+    {
+      "t": "mc",
+      "l": "ip",
+      "q": "Milyen címet kap a gép, ha nincs DHCP kiszolgáló (APIPA)?",
+      "a": "169.254.x.y / 255.255.0.0",
+      "x": [
+        "192.168.0.x / 255.255.255.0",
+        "10.0.0.x / 255.0.0.0",
+        "127.0.0.1"
+      ]
+    },
+    {
+      "t": "tf",
+      "l": "ip",
+      "q": "Az APIPA címmel a gép az internetet is eléri.",
+      "ok": false,
+      "w": "Csak helyben, és csak más APIPA című gépekkel."
+    },
+    {
+      "t": "flash",
+      "l": "ip",
+      "q": "Miért kell a szervernek statikus IP? (2 ok)",
+      "a": "1) Automatikus konfigurációnál változhat a címe, és a kliensek nem érik el. 2) Ha a DHCP szerver nem elérhető, a szerver nem kap címet, és elérhetetlen lesz."
+    },
+    {
+      "t": "mc",
+      "l": "ip",
+      "q": "Mi kell statikus IPv4 beállításhoz?",
+      "a": "IP-cím, alhálózati maszk, alapértelmezett átjáró, DNS kiszolgáló",
+      "x": [
+        "Csak IP-cím",
+        "MAC-cím és VLAN",
+        "Csak DNS"
+      ]
+    },
+    {
+      "t": "mc",
+      "l": "ip",
+      "q": "Mi a jó IP beállítás kliensgépen vállalati hálózatban?",
+      "a": "Automatikus IP és automatikus DNS (DHCP-ről)",
+      "x": [
+        "Mindig statikus",
+        "APIPA",
+        "Csak IPv6"
+      ]
+    },
+    {
+      "t": "mc",
+      "l": "ip",
+      "q": "Milyen tartománynevet használ a könyv tesztkörnyezete?",
+      "a": "vall.ceg.tld",
+      "x": [
+        "ceg.local",
+        "contoso.com",
+        "vall.hu"
+      ]
+    }
+  ]
+}

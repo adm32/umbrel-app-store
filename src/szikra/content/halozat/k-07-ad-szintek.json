@@ -1,0 +1,313 @@
+{
+  "unit": "win-konyv",
+  "id": "k-adszint",
+  "order": 7,
+  "name": "AD szolgáltatásai és működési szintjei (könyv)",
+  "icon": "🏛️",
+  "color": "#3ecf8e",
+  "sum": "SSO, GC, vegyes/natív/átmeneti szintek és újdonságaik",
+  "learn": [
+    {
+      "id": "szolg",
+      "title": "Az AD szolgáltatásai (könyv)",
+      "b": [
+        "A felhasználó szabadon, de ellenőrzötten vándorol (roaming) a gépek között, a munkakörnyezete követi.",
+        "A gépek távolról, csoportosan telepíthetők és konfigurálhatók; a biztonsági beállítások egyformán érvényesülnek.",
+        "Nyilvántartja az erőforrásokat (fiókok, csoportok, megosztások, jogosultságok, szolgáltatások…), jól kereshető formában; létrehozás, törlés, mozgatás a fában.",
+        "Elosztott, de egy helyről is kezelhető → centralizált és decentralizált felügyelet; csoportházirend (Group Policy – GP).",
+        "Egyszeri azonosítás (Single Sign On – SSO) a hálózat összes erőforrásához.",
+        "Sok szerverszolgáltatáshoz kell: Exchange, RRAS, ISA Server, Certificate Services; az IIS és az SQL Server felhasználóit is azonosítja.",
+        "Két alapfeladata: az azonosítás és a hozzáférés szabályozása.",
+        "Magyarországon jellemző az egytartományos hálózat, a szervezetet OU-k képezik le. A tartományban legalább 1, ajánlottan 2+ DC (redundancia)."
+      ]
+    },
+    {
+      "id": "dfl",
+      "title": "Tartományi működési szintek (6)",
+      "b": [
+        "Windows 2000 vegyes (mixed): hogy a régi NT tartalék tartományvezérlők (BDC) még működhessenek; NT, 2000 és újabb DC-k (2008 és R2 nem!). Max. 40 000 objektum. Windows Server 2003-ban ez az alapértelmezett.",
+        "Windows 2000 natív: NT kivételével minden DC. Újdonság: univerzális csoportok, csoportok egymásba ágyazása, biztonsági ↔ terjesztési csoport konverzió, SID history, RAS házirend; megszűnik a 40 000-es korlát.",
+        "Windows Server 2003 átmeneti (interim): NT-ről 2003-ra migráláskor, átmenetileg.",
+        "Windows Server 2003: DC átnevezése (netdom.exe), Users és Computers konténerek átirányítása, LastLogonTimeStamp replikálása, Kerberos Secure Delegation, Authorization Manager házirend az AD-ban.",
+        "Windows Server 2008: RODC támogatás, SYSVOL replikáció DFS-R-rel (RDC algoritmus, különbségi), Kerberos AES 128/256, utolsó interaktív bejelentkezés adatai (ideje, honnan, sikertelen belépések száma), finomított jelszóházirend (Fine-Grained Password Policies – akár OU-nként más jelszóházirend).",
+        "Windows Server 2008 R2: csak R2-es DC-k; AMA (Authentication Mechanism Assurance – többfaktoros bejelentkezésnél több jog), kibővített szolgáltatásfiók-kezelés (MSA – automatikusan kezeli az SPN-eket).",
+        "R2 szerver már 2008-as tartományban is: tagként offline tartományba léptetés (Offline Domain Join), alap MSA; DC-ként ADAC, AD PowerShell modul, BPA (ajánlott eljárások), DSRM jelszó-szinkronizálás.",
+        "A szintemelés általában nem vonható vissza (kivétel: 2008 R2 → 2008, bizonyos korlátokkal)."
+      ]
+    },
+    {
+      "id": "ffl",
+      "title": "Erdő működési szintjei (5)",
+      "b": [
+        "Windows 2000: NT DC kivételével minden; Server 2003-ban és 2008-ban ez az alapértelmezett erdőszint.",
+        "Windows Server 2003 átmeneti: NT-ről 2003-ra közvetlen áttéréshez; csak NT és 2003 DC-k.",
+        "Windows Server 2003 natív: tartomány átnevezése, erdők közötti bizalmi kapcsolat (Cross Forest Trust – cégek összeolvadásakor), RODC (de minden attribútum replikálódik rá), finomított replikáció (Link Valued Replication – csak a változott elem), sémaelemek inaktiválása törlés nélkül.",
+        "Windows Server 2008: RODC-re replikálódó attribútumok szűrése (RODC Filtered Attribute Set – FAS).",
+        "Windows Server 2008 R2: csak R2 DC-k; AD lomtár (AD Recycle Bin) – véletlenül törölt objektum online, azonnali, teljes visszaállítása.",
+        "Szabály: a tartomány szintjét a legrégebbi DC-hez, az erdőét a tartományok szintjéhez kell igazítani."
+      ]
+    }
+  ],
+  "cards": [
+    {
+      "t": "type",
+      "l": "szolg",
+      "q": "Mi az SSO magyarul?",
+      "a": "egyszeri azonosítás",
+      "alt": [
+        "egyszeri bejelentkezés",
+        "Single Sign On",
+        "single sign-on",
+        "egyszeri azonositas"
+      ]
+    },
+    {
+      "t": "mc",
+      "l": "szolg",
+      "q": "Mi az AD két alapfeladata?",
+      "a": "Az azonosítás és a hozzáférés szabályozása",
+      "x": [
+        "Névfeloldás és IP-osztás",
+        "Mentés és visszaállítás",
+        "Útválasztás és tűzfal"
+      ]
+    },
+    {
+      "t": "flash",
+      "l": "szolg",
+      "q": "Mit jelent, hogy a felhasználó munkakörnyezete „követi” őt?",
+      "a": "Bármelyik tartományi gépre ugyanazzal a névvel és jelszóval belépve ugyanazt az asztalt, dokumentumokat, leveleket és nyomtatókat kapja (roaming)."
+    },
+    {
+      "t": "sort",
+      "l": "szolg",
+      "q": "Igaz az AD-re?",
+      "cats": [
+        "Igaz",
+        "Hamis"
+      ],
+      "ca": [
+        "egyszeri azonosítás (SSO)",
+        "távoli, csoportos telepítés",
+        "centralizált és decentralizált felügyelet"
+      ],
+      "cb": [
+        "minden gépen külön fiók kell",
+        "csak egy gépen tárolódik"
+      ]
+    },
+    {
+      "t": "mc",
+      "l": "szolg",
+      "q": "Hány tartományvezérlő ajánlott tartományonként?",
+      "a": "Legalább kettő (redundancia)",
+      "x": [
+        "Pontosan egy",
+        "Minden gépen egy",
+        "Nem kell DC"
+      ]
+    },
+    {
+      "t": "order",
+      "l": "dfl",
+      "q": "Tedd sorba a tartományi működési szinteket (legrégebbi elöl)!",
+      "items": [
+        "Windows 2000 vegyes",
+        "Windows 2000 natív",
+        "Windows Server 2003 átmeneti",
+        "Windows Server 2003",
+        "Windows Server 2008",
+        "Windows Server 2008 R2"
+      ]
+    },
+    {
+      "t": "mc",
+      "l": "dfl",
+      "q": "Hány tartományi és hány erdő működési szint van (2008 R2 idején)?",
+      "a": "6 tartományi, 5 erdő",
+      "x": [
+        "5 tartományi, 6 erdő",
+        "4 és 4",
+        "3 és 3"
+      ]
+    },
+    {
+      "t": "mc",
+      "l": "dfl",
+      "q": "Miért találták ki a Windows 2000 vegyes módot?",
+      "a": "Hogy a régi Windows NT tartalék tartományvezérlők (BDC) még működhessenek",
+      "x": [
+        "A Server Core miatt",
+        "Az RODC miatt",
+        "Az IPv6 miatt"
+      ]
+    },
+    {
+      "t": "mc",
+      "l": "dfl",
+      "q": "Hány objektumot tartalmazhat a címtár Windows 2000 vegyes módban?",
+      "a": "Max. 40 000-et",
+      "x": [
+        "Korlátlant",
+        "Max. 1000-et",
+        "Max. 4 milliót"
+      ]
+    },
+    {
+      "t": "mc",
+      "l": "dfl",
+      "q": "Melyik szinten jelennek meg az univerzális csoportok és a csoportok egymásba ágyazása?",
+      "a": "Windows 2000 natív",
+      "x": [
+        "Windows 2000 vegyes",
+        "Windows Server 2008",
+        "Windows Server 2008 R2"
+      ]
+    },
+    {
+      "t": "mc",
+      "l": "dfl",
+      "q": "Melyik tartományi szint hozza az RODC támogatást és a finomított jelszóházirendet?",
+      "a": "Windows Server 2008",
+      "x": [
+        "Windows 2000 natív",
+        "Windows Server 2003",
+        "Windows 2000 vegyes"
+      ]
+    },
+    {
+      "t": "mc",
+      "l": "dfl",
+      "q": "Mit tud a finomított jelszóházirend (Fine-Grained Password Policies)?",
+      "a": "Akár szervezeti egységenként különböző jelszóházirend adható",
+      "x": [
+        "Erősebb titkosítás",
+        "Jelszó nélküli belépés",
+        "Közös jelszó mindenkinek"
+      ]
+    },
+    {
+      "t": "mc",
+      "l": "dfl",
+      "q": "Melyik csak a tiszta Windows Server 2008 R2 tartományi szint újdonsága?",
+      "a": "AMA (Authentication Mechanism Assurance)",
+      "x": [
+        "RODC",
+        "Univerzális csoportok",
+        "netdom átnevezés"
+      ]
+    },
+    {
+      "t": "mc",
+      "l": "dfl",
+      "q": "Mit kezel automatikusan a kibővített szolgáltatásfiók-kezelés (MSA)?",
+      "a": "A szolgáltatások egyszerű neveit (SPN)",
+      "x": [
+        "A DHCP bérleteket",
+        "A GPO-kat",
+        "A DNS zónákat"
+      ]
+    },
+    {
+      "t": "mc",
+      "l": "dfl",
+      "q": "Melyik eszközzel lehet DC-t átnevezni (2003-as szinttől)?",
+      "a": "netdom.exe",
+      "x": [
+        "dcpromo.exe",
+        "ntdsutil",
+        "ipconfig"
+      ]
+    },
+    {
+      "t": "mc",
+      "l": "dfl",
+      "q": "Melyik a Windows Server 2003 alapértelmezett tartományi szintje?",
+      "a": "Windows 2000 vegyes",
+      "x": [
+        "Windows 2000 natív",
+        "Windows Server 2003",
+        "Windows Server 2008"
+      ]
+    },
+    {
+      "t": "tf",
+      "l": "dfl",
+      "q": "A működési szint emelése általában nem vonható vissza.",
+      "ok": true
+    },
+    {
+      "t": "tf",
+      "l": "dfl",
+      "q": "Szintemelés után a régi verziójú szerver tagkiszolgálóként sem lehet a tartomány tagja.",
+      "ok": false,
+      "w": "Tagkiszolgálóként maradhat, csak DC nem lehet."
+    },
+    {
+      "t": "mc",
+      "l": "ffl",
+      "q": "Melyik erdőszint hozza az AD lomtárat (Recycle Bin)?",
+      "a": "Windows Server 2008 R2",
+      "x": [
+        "Windows Server 2003",
+        "Windows 2000",
+        "Windows Server 2008"
+      ]
+    },
+    {
+      "t": "mc",
+      "l": "ffl",
+      "q": "Melyik erdőszinttől lehet erdők közötti bizalmi kapcsolat (Cross Forest Trust)?",
+      "a": "Windows Server 2003 natív",
+      "x": [
+        "Windows 2000",
+        "Windows Server 2008 R2",
+        "Windows Server 2003 átmeneti"
+      ]
+    },
+    {
+      "t": "mc",
+      "l": "ffl",
+      "q": "Mire jó az AD lomtár?",
+      "a": "Véletlenül törölt címtárobjektum online, azonnali, teljes körű visszaállítására",
+      "x": [
+        "A lemezterület felszabadítására",
+        "Régi naplók tárolására",
+        "Jelszavak mentésére"
+      ]
+    },
+    {
+      "t": "mc",
+      "l": "ffl",
+      "q": "Mi a Link Valued Replication (finomított replikáció)?",
+      "a": "Csak a megváltozott elemet replikálja (sávszélességkímélő)",
+      "x": [
+        "Teljes adatbázis-másolás",
+        "DNS-zóna átvitel",
+        "Fájlreplikáció a SYSVOL-ban"
+      ]
+    },
+    {
+      "t": "mc",
+      "l": "ffl",
+      "q": "Mit tud a Windows Server 2008 erdőszint?",
+      "a": "Szűrhető, mely attribútumok replikálódnak az RODC-re (RODC FAS)",
+      "x": [
+        "AD lomtár",
+        "Univerzális csoportok",
+        "Tartomány átnevezése"
+      ]
+    },
+    {
+      "t": "mc",
+      "l": "ffl",
+      "q": "Mihez kell igazítani az erdő működési szintjét?",
+      "a": "A tartományok működési szintjéhez",
+      "x": [
+        "A kliensek verziójához",
+        "A DNS verziójához",
+        "A RAM mennyiségéhez"
+      ]
+    }
+  ]
+}

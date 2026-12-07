@@ -1,0 +1,310 @@
+{
+  "unit": "win-konyv",
+  "id": "k-tortenet",
+  "order": 1,
+  "name": "Windows Server története, 2008 / R2 újdonságai",
+  "icon": "📜",
+  "color": "#3ecf8e",
+  "sum": "NT-től a 2008 R2-ig, Server Core, RODC, NAP, ADAC",
+  "learn": [
+    {
+      "id": "tort",
+      "title": "Egy kis történelem",
+      "b": [
+        "1988: a Microsoft a DEC fejlesztőcsapatát kéri fel egy teljesen új 32 bites rendszerre → Windows NT (New Technology), nem az MS-DOS továbbfejlesztése.",
+        "Áttörés: Windows NT 4.0 (1996), a Windows 95-höz hasonló felülettel. Már ekkor két változat: Server és Workstation (azonos kódbázis).",
+        "Windows 2000 (NT 5.0): Server és Professional. A szerver nagy újdonsága az Active Directory (AD) – azóta a Windows szerverek alapja. Kiadások: Server, Advanced Server, Datacenter Server.",
+        "Windows XP (2001, NT 5.1) – innen válik el időben a kliens és a szerver kiadása.",
+        "Windows Server 2003 (NT 5.2): új kiadások – Web Server, Standard, Enterprise (+ Datacenter). SBS (Small Business Server) = kisvállalkozásoknak, Standard + Exchange levelező.",
+        "Server 2003 R2 (Release 2): ugyanaz a kódbázis, ugyanúgy NT 5.2.",
+        "Vista (NT 6.0) – nagy erőforrásigény, megbukott. Server 2008 = Vista SP1 kódbázis (újraírt hálózatkezelés, lemezkép alapú telepítés, BitLocker, ASLR).",
+        "Server 2008 R2 (NT 6.1, 2009 nyara) = Windows 7 kódbázis → újra szinkronban a szerver és a kliens."
+      ]
+    },
+    {
+      "id": "uj8",
+      "title": "Windows Server 2008 újdonságai",
+      "b": [
+        "Kiszolgálókezelő (Server Manager): MMC konzolba integrált központi kezelő; szerepkörök és szolgáltatások telepítése, törlése, konfigurálása, diagnosztika, akár távolról.",
+        "Címtár: RODC (Read-Only Domain Controller, csak olvasható tartományvezérlő), újraindítható címtárszolgáltatás, fejlettebb csoportházirend.",
+        "Server Core: minden kiadásnak van ilyen változata – csak a szükséges összetevők, GUI nélkül, csak parancssorból kezelhető (PowerShell 1.0). Kevesebb erőforrás, kevesebb hibalehetőség.",
+        "NAP (Network Access Protection): csak a biztonságosnak tekinthető gépeket engedi a hálózatra.",
+        "IIS 7: moduláris webkiszolgáló platform webalkalmazásokhoz és webszolgáltatásokhoz.",
+        "Terminálszolgáltatások: Web Access, TS Gateway, Easy Printing, RemoteApp. Virtualizáció: beépített Hyper-V hypervisor."
+      ]
+    },
+    {
+      "id": "ujr2",
+      "title": "Windows Server 2008 R2 újdonságai",
+      "b": [
+        "Csak 64 bites változat; max. 256 logikai processzor; SLAT (Second Level Address Translation) a virtualizációhoz; processzormagok ki-be kapcsolása (energiatakarékosság).",
+        "ADAC (Active Directory felügyeleti központ): önálló webszolgáltatás (nem az IIS része), minden címtárfunkció elérhető rajta.",
+        "Kliensek offline tartományba léptetése, AD lomtár, csoportházirend-fejlesztések.",
+        "PowerShell 2.0 – már az AD-t és az IIS-t is kezeli.",
+        "Terminal Services → Remote Desktop Services (RDS); VDI (Virtual Desktop Infrastructure): központi szervereken futó virtuális gépek, pl. RD Web Access-en keresztül."
+      ]
+    }
+  ],
+  "cards": [
+    {
+      "t": "mc",
+      "l": "tort",
+      "q": "Mit jelent az NT a Windows NT-ben?",
+      "a": "New Technology",
+      "x": [
+        "Network Terminal",
+        "New Tools",
+        "Network Technology"
+      ]
+    },
+    {
+      "t": "mc",
+      "l": "tort",
+      "q": "Melyik szerverváltozatban jelent meg először az Active Directory?",
+      "a": "Windows 2000 Server",
+      "x": [
+        "Windows NT 4.0",
+        "Windows Server 2003",
+        "Windows Server 2008"
+      ]
+    },
+    {
+      "t": "match",
+      "l": "tort",
+      "q": "Melyik NT verzió?",
+      "pairs": [
+        [
+          "Windows 2000",
+          "NT 5.0"
+        ],
+        [
+          "Windows XP",
+          "NT 5.1"
+        ],
+        [
+          "Windows Server 2003 / 2003 R2",
+          "NT 5.2"
+        ],
+        [
+          "Windows Vista / Server 2008",
+          "NT 6.0"
+        ],
+        [
+          "Windows 7 / Server 2008 R2",
+          "NT 6.1"
+        ]
+      ]
+    },
+    {
+      "t": "mc",
+      "l": "tort",
+      "q": "Melyik kliens rendszerrel azonos a Windows Server 2008 R2 kódbázisa?",
+      "a": "Windows 7",
+      "x": [
+        "Windows Vista",
+        "Windows XP",
+        "Windows 8"
+      ]
+    },
+    {
+      "t": "mc",
+      "l": "tort",
+      "q": "Melyik rendszerrel azonos a Windows Server 2008 kódbázisa?",
+      "a": "Windows Vista SP1",
+      "x": [
+        "Windows XP SP2",
+        "Windows 7",
+        "Windows 2000"
+      ]
+    },
+    {
+      "t": "type",
+      "l": "tort",
+      "q": "Mi az SBS kiadás teljes neve?",
+      "a": "Small Business Server",
+      "alt": [
+        "small business server"
+      ]
+    },
+    {
+      "t": "mc",
+      "l": "tort",
+      "q": "Mi az SBS kiadás lényege?",
+      "a": "Kisvállalkozásoknak: Standard kiadás Exchange levelezőkiszolgálóval",
+      "x": [
+        "Csak webkiszolgálónak készült",
+        "64 processzoros nagyvállalati kiadás",
+        "Ingyenes próbaverzió"
+      ]
+    },
+    {
+      "t": "tf",
+      "l": "tort",
+      "q": "A Windows Server 2003 R2 új kódbázisra épült, és NT 6.0 verziószámú.",
+      "ok": false,
+      "w": "Ugyanaz a kódbázis, mint a 2003-é, NT 5.2."
+    },
+    {
+      "t": "order",
+      "l": "tort",
+      "q": "Tedd időrendbe!",
+      "items": [
+        "Windows NT 4.0",
+        "Windows 2000",
+        "Windows Server 2003",
+        "Windows Server 2008",
+        "Windows Server 2008 R2"
+      ]
+    },
+    {
+      "t": "mc",
+      "l": "uj8",
+      "q": "Mi a Server Core?",
+      "a": "GUI nélküli telepítés, parancssorból (PowerShell) kezelhető",
+      "x": [
+        "Egy virtuálisgép-típus",
+        "A kiszolgálókezelő új neve",
+        "Egy RAID szint"
+      ]
+    },
+    {
+      "t": "type",
+      "l": "uj8",
+      "q": "Mi az RODC?",
+      "a": "csak olvasható tartományvezérlő",
+      "alt": [
+        "Read-Only Domain Controller",
+        "read only domain controller",
+        "csak olvashato tartomanyvezerlo"
+      ]
+    },
+    {
+      "t": "mc",
+      "l": "uj8",
+      "q": "Mit csinál a NAP (Network Access Protection)?",
+      "a": "Csak a biztonságosnak tekinthető gépeket engedi csatlakozni",
+      "x": [
+        "IP-címeket oszt",
+        "Mentést készít",
+        "Webkiszolgálót futtat"
+      ]
+    },
+    {
+      "t": "mc",
+      "l": "uj8",
+      "q": "Mi a kiszolgálókezelő (Server Manager)?",
+      "a": "MMC konzolba integrált központi eszköz: szerepkörök, szolgáltatások telepítése, konfigurálása, diagnosztika",
+      "x": [
+        "Egy webkiszolgáló",
+        "A tűzfal beállítóablaka",
+        "Egy parancssoros eszköz"
+      ]
+    },
+    {
+      "t": "flash",
+      "l": "uj8",
+      "q": "Miért jó a Server Core? (2 ok)",
+      "a": "A GUI sok erőforrást emészt fel fölöslegesen, és több vele a hibalehetőség – a Server Core csak a szükséges összetevőket telepíti."
+    },
+    {
+      "t": "mc",
+      "l": "uj8",
+      "q": "Mi az IIS 7?",
+      "a": "A Windows Server 2008 webkiszolgálója (moduláris platform)",
+      "x": [
+        "Címtárszolgáltatás",
+        "Virtualizációs szoftver",
+        "Mentőprogram"
+      ]
+    },
+    {
+      "t": "sort",
+      "l": "uj8",
+      "q": "Melyik verzió újdonsága?",
+      "cats": [
+        "Server 2008",
+        "Server 2008 R2"
+      ],
+      "ca": [
+        "RODC",
+        "Server Core",
+        "NAP",
+        "IIS 7"
+      ],
+      "cb": [
+        "csak 64 bites",
+        "ADAC",
+        "AD lomtár",
+        "PowerShell 2.0"
+      ]
+    },
+    {
+      "t": "tf",
+      "l": "ujr2",
+      "q": "A Windows Server 2008 R2-ből már csak 64 bites változat készült.",
+      "ok": true
+    },
+    {
+      "t": "mc",
+      "l": "ujr2",
+      "q": "Legfeljebb hány logikai processzort támogat a Server 2008 R2?",
+      "a": "256",
+      "x": [
+        "64",
+        "32",
+        "1024"
+      ]
+    },
+    {
+      "t": "type",
+      "l": "ujr2",
+      "q": "Mi az ADAC magyarul?",
+      "a": "Active Directory felügyeleti központ",
+      "alt": [
+        "AD felügyeleti központ",
+        "active directory felugyeleti kozpont",
+        "Active Directory Administrative Center"
+      ]
+    },
+    {
+      "t": "tf",
+      "l": "ujr2",
+      "q": "Az ADAC az IIS része.",
+      "ok": false,
+      "w": "Teljesen önálló webszolgáltatás."
+    },
+    {
+      "t": "mc",
+      "l": "ujr2",
+      "q": "Mire való a SLAT?",
+      "a": "A virtualizációnál a CPU-kihasználtság optimalizálására",
+      "x": [
+        "Lemeztitkosításra",
+        "Mentésre",
+        "Névfeloldásra"
+      ]
+    },
+    {
+      "t": "mc",
+      "l": "ujr2",
+      "q": "Mi lett a Terminal Services új neve az R2-ben?",
+      "a": "Remote Desktop Services (távoli asztali szolgáltatások)",
+      "x": [
+        "Hyper-V",
+        "Server Core",
+        "RemoteApp Center"
+      ]
+    },
+    {
+      "t": "mc",
+      "l": "ujr2",
+      "q": "Mi a VDI?",
+      "a": "Központi szervereken futó virtuális asztali gépek futtatása és felügyelete",
+      "x": [
+        "Virtuális lemezformátum",
+        "Egy DNS rekord",
+        "Egy RAID szint"
+      ]
+    }
+  ]
+}

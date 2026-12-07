@@ -1,0 +1,299 @@
+{
+  "unit": "win-konyv",
+  "id": "k-ment",
+  "order": 16,
+  "name": "Karbantartás, mentés, visszaállítás",
+  "icon": "💾",
+  "color": "#3ecf8e",
+  "sum": "Mentési stratégia, teljes/inkrementális, katasztrófaterv, Windows Server Backup, wbadmin, visszaállítás",
+  "learn": [
+    {
+      "id": "karb",
+      "title": "Karbantartás és mentési stratégia",
+      "b": [
+        "Karbantartás = hibák megelőzése és elhárítása: tűzvédelem, katasztrófára felkészülés, fizikai és szoftveres védelem, szünetmentes táp, hardverfelügyelet, frissítések (Windows Update), vírusadatbázis, töredezettségmentesítés, biztonsági mentés.",
+        "Hibaelhárítás: meg kell találni a hiba valódi okát; néha áthidaló, ideiglenes megoldás kell.",
+        "Mentés (Backup): a mentést ne a gépekkel azonos helyen tárold (elemi csapás), és védd illetéktelenektől.",
+        "Mentési stratégia: függ a mentendő anyagtól, tárterülettől, rendelkezésre állástól, mentési kapacitástól, jogi szabályozástól; része a tárolási idő is.",
+        "Kézi mentés (egyszeri, speciális esetek) vs automatikus/ütemezett mentés.",
+        "Teljes mentés (Full Backup): minden fájl. Inkrementális: a kiinduló állapothoz (teljes mentéshez) képesti változások. Gyakori: hetente teljes, a többi napon inkrementális; éjfél és hajnal között; általános anyagnál kb. 1 hónap megőrzés.",
+        "Katasztrófaterv: teljes rendszert érintő hardverhiba, árvíz, tűz, földrengés → teljes helyreállítás mentésből, akár új hardverre.",
+        "A mentés nem archiválás: archiválásnál régi, ritkán kellő fájlokat raknak el, hogy ne foglaljanak helyet."
+      ]
+    },
+    {
+      "id": "wsb",
+      "title": "Windows Server biztonsági másolat",
+      "b": [
+        "Windows Server Backup Features: bármilyen adathordozóra (cserélhető lemez, memóriakártya, helyi HDD, hálózati tárhely, CD/DVD).",
+        "Mentési jog: Rendszergazdák és Biztonságimásolat-felelősök. Külön jogok: „Biztonsági másolat készítése fájlokról és könyvtárakról” és „Fájlok és könyvtárak helyreállítása”.",
+        "Alapból nincs telepítve: szolgáltatásként kell hozzáadni (Add Feature) a kiszolgálókezelőben; vele jön a parancssoros wbadmin.exe; kérhetők a Command-line Tools is.",
+        "Elég egy dedikált mentőkiszolgáló (azt is menteni kell); más gépre: Connect To Another Computer.",
+        "Konfiguráció: teljes kiszolgáló (Full Server – ajánlott) vagy egyéni (Custom): kötetek, mappák, fájlok, rendszerállapot (System state), operációs rendszer nélküli visszaállítás (Bare metal recovery); kizárások (pl. mp3).",
+        "Gyakoriság: naponta egyszer vagy többször.",
+        "Cél: külön mentési merevlemez (ajánlott – ütemezett mentéshez gyakorlatilag az egyetlen jó; formázza, a lemezcímkét jegyezd fel); kötet (legrosszabb – nagy I/O, a többi kötet lassú lesz); megosztott hálózati mappa (UNC név; mindig felülírja az előző mentést)."
+      ]
+    },
+    {
+      "id": "vissza",
+      "title": "Visszaállítás",
+      "b": [
+        "Windows Server biztonsági másolat → Helyreállítás (Recover) → ez a kiszolgáló → mentés dátuma → helyreállítás típusa.",
+        "Típusok: fájlok és mappák (leggyakoribb); alkalmazások (pl. Exchange, SQL Server adatai); kötetek (a rendszerkötet kivételével bármelyik).",
+        "Rendszerkötet visszaállítása: a telepítőlemezről indított Windows helyreállítási környezetben (Windows Recovery Environment) – így megy a katasztrófa utáni teljes visszaállítás.",
+        "Visszaállítható az eredeti vagy egy másik helyre."
+      ]
+    }
+  ],
+  "cards": [
+    {
+      "t": "mc",
+      "l": "karb",
+      "q": "Mi a karbantartás lényege?",
+      "a": "A hibák megelőzése és elhárítása",
+      "x": [
+        "Új felhasználók felvétele",
+        "Csak a hardver tisztítása",
+        "A naplók törlése"
+      ]
+    },
+    {
+      "t": "tf",
+      "l": "karb",
+      "q": "A karbantartás megelőző jellegű feladat (pl. frissítések).",
+      "ok": true
+    },
+    {
+      "t": "sort",
+      "l": "karb",
+      "q": "Karbantartás része?",
+      "cats": [
+        "Igen",
+        "Nem"
+      ],
+      "ca": [
+        "frissítések",
+        "vírusadatbázis frissítése",
+        "töredezettségmentesítés",
+        "biztonsági mentés",
+        "szünetmentes táp"
+      ],
+      "cb": [
+        "DNS zóna létrehozása"
+      ]
+    },
+    {
+      "t": "tf",
+      "l": "karb",
+      "q": "A mentést érdemes ugyanabban a szerverteremben tárolni, mint a szervert.",
+      "ok": false,
+      "w": "Elemi csapásnál mindkettő elveszne."
+    },
+    {
+      "t": "mc",
+      "l": "karb",
+      "q": "Mit ment az inkrementális mentés?",
+      "a": "A kiinduló állapothoz (teljes mentéshez) képest történt változásokat",
+      "x": [
+        "Minden fájlt",
+        "Csak a rendszerállapotot",
+        "Csak a törölt fájlokat"
+      ]
+    },
+    {
+      "t": "mc",
+      "l": "karb",
+      "q": "Mi egy gyakori mentési stratégia?",
+      "a": "Hetente teljes mentés, a többi napon inkrementális",
+      "x": [
+        "Évente egy teljes mentés",
+        "Csak inkrementális",
+        "Óránként teljes mentés"
+      ]
+    },
+    {
+      "t": "mc",
+      "l": "karb",
+      "q": "Mikor fusson a mentés?",
+      "a": "Amikor a szerver a legkevésbé terhelt (pl. éjfél és hajnal között), de ne fusson bele a reggeli csúcsba",
+      "x": [
+        "Délben",
+        "Munkaidőben",
+        "Mindegy"
+      ]
+    },
+    {
+      "t": "mc",
+      "l": "karb",
+      "q": "Meddig elég általában megtartani az általános mentéseket a könyv szerint?",
+      "a": "Kb. 1 hónapig",
+      "x": [
+        "1 napig",
+        "10 évig",
+        "Örökké"
+      ]
+    },
+    {
+      "t": "mc",
+      "l": "karb",
+      "q": "Mi a katasztrófaterv?",
+      "a": "Felkészülés teljes rendszerkiesésre (hardverhiba, tűz, árvíz) – a rendszer újraépítése mentésekből",
+      "x": [
+        "A tűzoltók telefonszáma",
+        "A jelszavak listája",
+        "Egy GPO"
+      ]
+    },
+    {
+      "t": "mc",
+      "l": "karb",
+      "q": "Mi a különbség a mentés és az archiválás között?",
+      "a": "Archiválásnál a ritkán kellő régi fájlokat rakják el, hogy ne foglaljanak helyet",
+      "x": [
+        "Nincs különbség",
+        "Az archiválás gyorsabb mentés",
+        "A mentés törli a fájlokat"
+      ]
+    },
+    {
+      "t": "mc",
+      "l": "wsb",
+      "q": "Melyik mentési mód az ajánlott a Windows Server biztonsági másolatnál?",
+      "a": "Teljes kiszolgáló (Full Server)",
+      "x": [
+        "Csak a Dokumentumok mappa",
+        "Egyéni, csak mp3 fájlok",
+        "Nincs ajánlás"
+      ]
+    },
+    {
+      "t": "mc",
+      "l": "wsb",
+      "q": "Kik menthetnek alapból minden fájlt?",
+      "a": "Rendszergazdák és Biztonságimásolat-felelősök",
+      "x": [
+        "Mindenki",
+        "Csak a Vendégek",
+        "A Domain Users"
+      ]
+    },
+    {
+      "t": "type",
+      "l": "wsb",
+      "q": "Mi a Windows Server biztonsági másolat parancssoros eszköze?",
+      "a": "wbadmin.exe",
+      "alt": [
+        "wbadmin"
+      ]
+    },
+    {
+      "t": "tf",
+      "l": "wsb",
+      "q": "A Windows Server biztonsági másolat szolgáltatás alapból telepítve van.",
+      "ok": false,
+      "w": "Szolgáltatásként (Add Feature) kell hozzáadni."
+    },
+    {
+      "t": "sort",
+      "l": "wsb",
+      "q": "Mit választhatsz egyéni (Custom) mentésnél?",
+      "cats": [
+        "Választható",
+        "Nem"
+      ],
+      "ca": [
+        "kötetek",
+        "mappák, fájlok",
+        "rendszerállapot (System state)",
+        "Bare metal recovery"
+      ],
+      "cb": [
+        "DHCP bérletek törlése"
+      ]
+    },
+    {
+      "t": "match",
+      "l": "wsb",
+      "q": "Mentés helye",
+      "pairs": [
+        [
+          "Külön mentési merevlemez",
+          "ajánlott, ütemezett mentéshez a legjobb"
+        ],
+        [
+          "Kötet",
+          "legrosszabb: nagy I/O, lassul a lemez"
+        ],
+        [
+          "Megosztott hálózati mappa",
+          "mindig felülírja az előző mentést"
+        ]
+      ]
+    },
+    {
+      "t": "mc",
+      "l": "wsb",
+      "q": "Mit csinál a Bare metal recovery?",
+      "a": "Operációs rendszer nélküli (teljes) visszaállítást tesz lehetővé",
+      "x": [
+        "Csak a fájlokat menti",
+        "Törli a lemezt",
+        "Titkosít"
+      ]
+    },
+    {
+      "t": "mc",
+      "l": "wsb",
+      "q": "Mit jegyezz fel a mentési lemez kiválasztásakor?",
+      "a": "A lemez címkéjét – visszaállításkor erre hivatkozik a Windows",
+      "x": [
+        "A gyártót",
+        "A sorozatszámot",
+        "Semmit"
+      ]
+    },
+    {
+      "t": "match",
+      "l": "vissza",
+      "q": "Helyreállítás típusai",
+      "pairs": [
+        [
+          "Fájlok és mappák",
+          "egyes fájlok, mappák (leggyakoribb)"
+        ],
+        [
+          "Alkalmazások",
+          "pl. Exchange, SQL Server adatai"
+        ],
+        [
+          "Kötetek",
+          "bármely kötet, a rendszerkötet kivételével"
+        ]
+      ]
+    },
+    {
+      "t": "mc",
+      "l": "vissza",
+      "q": "Hogyan állítod vissza a rendszerkötetet?",
+      "a": "A telepítőlemezről indított Windows helyreállítási környezetben (Windows RE)",
+      "x": [
+        "A futó Windowsból",
+        "Eszközkezelővel",
+        "Nem lehet"
+      ]
+    },
+    {
+      "t": "order",
+      "l": "vissza",
+      "q": "Visszaállítás lépései",
+      "items": [
+        "Helyreállítás (Recover)",
+        "Ez a kiszolgáló",
+        "Mentés dátuma",
+        "Helyreállítás típusa",
+        "Elemek kijelölése",
+        "Eredeti vagy másik hely"
+      ]
+    }
+  ]
+}

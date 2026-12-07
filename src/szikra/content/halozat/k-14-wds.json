@@ -1,0 +1,384 @@
+{
+  "unit": "win-konyv",
+  "id": "k-wds",
+  "order": 14,
+  "name": "Tömeges telepítés (WDS)",
+  "icon": "🚀",
+  "color": "#3ecf8e",
+  "sum": "WDS, PXE, DHCP 60-as opció, lemezképek, Multicast, WAIK, válaszfájl",
+  "learn": [
+    {
+      "id": "wds",
+      "title": "WDS – központi Windows-telepítési szolgáltatások",
+      "b": [
+        "Vállalati környezet: sok, homogén (azonos hardverű és szoftverű) kliens → tömeges telepítés és központi menedzsment.",
+        "WDS (Windows Deployment Services): Windows Server 2003-tól; hálózaton keresztül, akár több gépet egyszerre, emberi beavatkozás nélkül (tömeges telepítés). Tiszta telepítés vagy referencia gép „sokszorosítása” telepítési képpel (Windows Image). Kell hozzá: WAIK (Windows Automated Installation Kit, ingyenes).",
+        "Szerepkör-szolgáltatások: központi telepítési kiszolgáló (Deployment Server – mindenképp kell) és továbbítókiszolgáló (Transport Server – csoportos küldés, Multicast, Server 2008-tól).",
+        "Feltételek: aktív DHCP (a PXE környezet igényli), aktív DNS, NTFS partíció a lemezképeknek (pl. C:\\RemoteInstall – a gyártó szerint ne a rendszerpartíción).",
+        "Ha ugyanazon a gépen DHCP is fut: „ne figyeljen a 67-es porton” + DHCP 60-as opció = PXEClient.",
+        "PXE válasz: minden (ismert és ismeretlen) kliensnek, ismeretlennél rendszergazdai jóváhagyással.",
+        "Mappák: Telepítési lemezképek (Install Images – install.wim vagy saját referencia kép), Rendszerindító lemezképek (Boot Images – Windows PE, boot.wim a DVD Sources mappájából), Folyamatban lévő eszközök (Pending Devices – jóváhagyásra várók), Csoportos átvitelek (Multicast Transmissions), Illesztőprogramok."
+      ]
+    },
+    {
+      "id": "tav",
+      "title": "Távtelepítés menete",
+      "b": [
+        "A kliens hálózati kártyájának PXE ROM-mal (Pre-Boot eXecution Environment) kell rendelkeznie, és a hálózati indítás legyen elöl a boot sorrendben.",
+        "DHCP-től IP + 60-as opcióban PXEClient → csatlakozik a PXE kiszolgálóhoz → alapból F12-re vár. A PXE és a TFTP (Trivial File Transfer Protocol) kiszolgáló a WDS része.",
+        "Letölti a Windows PE-t és a WDS klienst → területi beállítás, billentyűzet, bejelentkezés, lemezkép, partíció → telepítés. Újraindításkor F12 nélkül már a telepített Windows indul.",
+        "Ha nincs PXE vagy driver: felderítő lemezkép (Discovery Image) lemezen/pendrive-on – megkeresi a WDS kiszolgálót.",
+        "PXE házirend: F12 kell (alap) / nem kell beavatkozás / automatikus, ESC-pel megszakítható. Üres lemezes gépeknél a lemez lehet elöl a boot sorrendben. Wake On LAN-nal távolról is bekapcsolhatók."
+      ]
+    },
+    {
+      "id": "tom",
+      "title": "Tömeges, felügyelet nélküli telepítés",
+      "b": [
+        "Azonos architektúrájú gépek kellenek (egyszerre egyféle lemezkép); csoportos küldés (Multicast) a hálózat kímélésére.",
+        "Nem felügyelt (Unattended) telepítés: válaszfájl (Unattend.xml) – előre megadja a telepítő kérdéseire a válaszokat.",
+        "Válaszfájl készítése: Windows rendszerképkezelő (Windows System Image Manager), a WAIK része.",
+        "Két válaszfájl: WDS kliens válaszfájl (WDSClientUnattend.xml – telepítés közben: nyelv, tartományi azonosítás, partíciók, lemezkép kiválasztása; 1. fázis windowsPE) és a lemezképhez rendelt (telepítés utáni, OOBE = kezdőélmény: gépnév, időzóna, EULA kihagyása, hálózat típusa, felhasználói fiók; specialize és oobeSystem fázis).",
+        "Gépnévben * = véletlen név; max. 63 karakter. Magyar időzóna: Central Europe Standard Time. Magyar Windowsnál a csoport neve Rendszergazdák (nem Administrators).",
+        "Csoportos átvitel: automatikus vagy ütemezett (küszöb = gépszám, vagy kezdési időpont; ha egyik sincs, kézzel indul)."
+      ]
+    }
+  ],
+  "cards": [
+    {
+      "t": "mc",
+      "l": "wds",
+      "q": "Mire jó a WDS?",
+      "a": "Windows hálózaton keresztüli (tömeges) telepítésére",
+      "x": [
+        "Fájlmegosztásra",
+        "Eseménynaplózásra",
+        "DNS névfeloldásra"
+      ]
+    },
+    {
+      "t": "type",
+      "l": "wds",
+      "q": "Mi a WDS teljes angol neve?",
+      "a": "Windows Deployment Services",
+      "alt": [
+        "windows deployment services"
+      ]
+    },
+    {
+      "t": "mc",
+      "l": "wds",
+      "q": "Melyik Windows Server verziótól érhető el a WDS?",
+      "a": "Windows Server 2003",
+      "x": [
+        "Windows 2000",
+        "Windows Server 2008 R2",
+        "Windows NT"
+      ]
+    },
+    {
+      "t": "flash",
+      "l": "wds",
+      "q": "Mi a vállalati környezet jellemzője a telepítés szempontjából?",
+      "a": "Sok, homogén (azonos hardverű és szoftverű) kliens – ezért központilag, tömegesen telepíthető és kezelhető."
+    },
+    {
+      "t": "mc",
+      "l": "wds",
+      "q": "Melyik WDS szerepkör-szolgáltatás kell a csoportos küldéshez (Multicast)?",
+      "a": "Továbbítókiszolgáló (Transport Server)",
+      "x": [
+        "Központi telepítési kiszolgáló (Deployment Server)",
+        "DHCP kiszolgáló",
+        "DNS kiszolgáló"
+      ]
+    },
+    {
+      "t": "mc",
+      "l": "wds",
+      "q": "Melyik WDS szerepkör-szolgáltatást kell mindenképp bekapcsolni?",
+      "a": "Központi telepítési kiszolgáló (Deployment Server)",
+      "x": [
+        "Továbbítókiszolgáló (Transport Server)",
+        "IIS",
+        "Hyper-V"
+      ]
+    },
+    {
+      "t": "sort",
+      "l": "wds",
+      "q": "Kell a WDS-hez?",
+      "cats": [
+        "Kell",
+        "Nem kell"
+      ],
+      "ca": [
+        "aktív DHCP",
+        "aktív DNS",
+        "NTFS partíció a lemezképeknek"
+      ],
+      "cb": [
+        "FAT32 partíció",
+        "Hyper-V",
+        "RAID 5"
+      ]
+    },
+    {
+      "t": "mc",
+      "l": "wds",
+      "q": "Mit kell beállítani, ha a WDS szerveren DHCP is fut?",
+      "a": "Ne figyeljen a 67-es porton, és DHCP 60-as opció = PXEClient",
+      "x": [
+        "Kapcsold ki a DNS-t",
+        "Használj 80-as portot",
+        "Semmit"
+      ]
+    },
+    {
+      "t": "match",
+      "l": "wds",
+      "q": "WDS mappák",
+      "pairs": [
+        [
+          "Telepítési lemezképek",
+          "install.wim – ez kerül a kliensre"
+        ],
+        [
+          "Rendszerindító lemezképek",
+          "boot.wim – Windows PE"
+        ],
+        [
+          "Folyamatban lévő eszközök",
+          "jóváhagyásra váró ismeretlen gépek"
+        ],
+        [
+          "Csoportos átvitelek",
+          "Multicast telepítések"
+        ]
+      ]
+    },
+    {
+      "t": "mc",
+      "l": "wds",
+      "q": "Mi van a rendszerindító lemezképben (boot.wim)?",
+      "a": "A Windows előtelepítési környezet (Windows PE) és a WDS kliens",
+      "x": [
+        "Maga a telepítendő Windows",
+        "A válaszfájl",
+        "A driverek"
+      ]
+    },
+    {
+      "t": "type",
+      "l": "wds",
+      "q": "Mi a Windows előtelepítési környezet rövidítése?",
+      "a": "Windows PE",
+      "alt": [
+        "WinPE",
+        "windows pe",
+        "winpe"
+      ]
+    },
+    {
+      "t": "type",
+      "l": "tav",
+      "q": "Milyen hálózati indítást kell támogatnia a hálózati kártyának a WDS-hez?",
+      "a": "PXE",
+      "alt": [
+        "pxe"
+      ]
+    },
+    {
+      "t": "type",
+      "l": "tav",
+      "q": "Mit jelent a PXE?",
+      "a": "Pre-Boot eXecution Environment",
+      "alt": [
+        "pre-boot execution environment",
+        "előindítási végrehajtási környezet",
+        "Preboot Execution Environment"
+      ]
+    },
+    {
+      "t": "mc",
+      "l": "tav",
+      "q": "Melyik billentyűre vár alapból a PXE kliens?",
+      "a": "F12",
+      "x": [
+        "F8",
+        "ESC",
+        "Enter"
+      ]
+    },
+    {
+      "t": "mc",
+      "l": "tav",
+      "q": "Melyik fájlátviteli protokoll része a WDS-nek?",
+      "a": "TFTP",
+      "x": [
+        "FTP",
+        "SMB",
+        "HTTP"
+      ]
+    },
+    {
+      "t": "mc",
+      "l": "tav",
+      "q": "Mit tegyél, ha a gép nem tud PXE-ről indulni?",
+      "a": "Felderítő lemezképet (Discovery Image) készítesz lemezre vagy pendrive-ra",
+      "x": [
+        "Nem telepíthető",
+        "BIOS-t frissítesz",
+        "Átrakod FAT32-re"
+      ]
+    },
+    {
+      "t": "mc",
+      "l": "tav",
+      "q": "Miért figyelj az újraindításra a telepítés közben?",
+      "a": "Ha újra hálózatról indul, a telepítés nem tud folytatódni",
+      "x": [
+        "Mert törlődik a lemez",
+        "Mert elveszik az IP",
+        "Nem kell figyelni"
+      ]
+    },
+    {
+      "t": "order",
+      "l": "tav",
+      "q": "Távtelepítés sorrendje",
+      "items": [
+        "Hálózati (PXE) indítás",
+        "IP a DHCP-től (60-as opció: PXEClient)",
+        "F12 lenyomása",
+        "Windows PE és WDS kliens letöltése",
+        "Lemezkép kiválasztása és telepítés"
+      ]
+    },
+    {
+      "t": "mc",
+      "l": "tom",
+      "q": "Mire jó a válaszfájl?",
+      "a": "Előre megadja a telepítő kérdéseire a válaszokat",
+      "x": [
+        "Naplózza a hibákat",
+        "Titkosítja a lemezt",
+        "IP-címet oszt"
+      ]
+    },
+    {
+      "t": "type",
+      "l": "tom",
+      "q": "Mi a WAIK?",
+      "a": "Windows Automated Installation Kit",
+      "alt": [
+        "windows automated installation kit",
+        "Windows automatikus telepítési csomag",
+        "windows automatikus telepitesi csomag"
+      ]
+    },
+    {
+      "t": "mc",
+      "l": "tom",
+      "q": "Melyik programmal készül a válaszfájl?",
+      "a": "Windows rendszerképkezelő (Windows System Image Manager)",
+      "x": [
+        "Jegyzettömb kötelezően",
+        "Eszközkezelő",
+        "Kiszolgálókezelő"
+      ]
+    },
+    {
+      "t": "mc",
+      "l": "tom",
+      "q": "Mi a WDS kliens válaszfájljának neve?",
+      "a": "WDSClientUnattend.xml",
+      "x": [
+        "autoexec.bat",
+        "boot.ini",
+        "install.wim"
+      ]
+    },
+    {
+      "t": "sort",
+      "l": "tom",
+      "q": "Melyik válaszfájlba kerül?",
+      "cats": [
+        "WDS kliens válaszfájl",
+        "Lemezképhez rendelt (OOBE)"
+      ],
+      "ca": [
+        "nyelvi beállítások",
+        "tartományi azonosítás",
+        "partíciók"
+      ],
+      "cb": [
+        "gépnév",
+        "időzóna",
+        "EULA kihagyása",
+        "felhasználói fiók"
+      ]
+    },
+    {
+      "t": "mc",
+      "l": "tom",
+      "q": "Mi az OOBE?",
+      "a": "Kezdőélmény (Out-Of-Box Experience) – a telepítés utáni első beállítások",
+      "x": [
+        "Egy fájlrendszer",
+        "Egy DHCP opció",
+        "Egy hálózati protokoll"
+      ]
+    },
+    {
+      "t": "mc",
+      "l": "tom",
+      "q": "Miért kell azonos architektúra a tömeges telepítésnél?",
+      "a": "Egyszerre egyféle telepítési lemezkép küldhető a hálózaton",
+      "x": [
+        "A licenc miatt",
+        "A DNS miatt",
+        "Nem kell"
+      ]
+    },
+    {
+      "t": "mc",
+      "l": "tom",
+      "q": "Mire jó a csoportos küldés (Multicast)?",
+      "a": "Sok gép egyszerre telepíthető különösebb hálózati terhelés nélkül",
+      "x": [
+        "Titkosít",
+        "Gyorsítja a DNS-t",
+        "Mentést készít"
+      ]
+    },
+    {
+      "t": "mc",
+      "l": "tom",
+      "q": "Milyen időzónát adsz meg magyar gépnek a válaszfájlban?",
+      "a": "Central Europe Standard Time",
+      "x": [
+        "GMT Standard Time",
+        "Pacific Standard Time",
+        "UTC"
+      ]
+    },
+    {
+      "t": "mc",
+      "l": "tom",
+      "q": "Mit jelent a * a gépnévben a válaszfájlban?",
+      "a": "Véletlen nevet generál",
+      "x": [
+        "Minden gép neve * lesz",
+        "Hiba",
+        "A tartomány nevét"
+      ]
+    },
+    {
+      "t": "tf",
+      "l": "tom",
+      "q": "Magyar Windows válaszfájljában a rendszergazda csoport neve „Rendszergazdák”.",
+      "ok": true
+    }
+  ]
+}

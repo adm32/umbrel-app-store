@@ -1,0 +1,438 @@
+{
+  "unit": "win-konyv",
+  "id": "k-csop",
+  "order": 10,
+  "name": "Felhasználócsoportok",
+  "icon": "👥",
+  "color": "#3ecf8e",
+  "sum": "Jogok vs engedélyek, beépített csoportok, típus, hatókör, A-G-DL-P",
+  "learn": [
+    {
+      "id": "alap",
+      "title": "Miért csoportok?",
+      "b": [
+        "Sok felhasználónak ugyanaz a feladata → ugyanaz a jogosultság. A tagság egyszerűen kezelhető.",
+        "Engedélyek (Permissions): fájl, mappa, nyomtató elérése – NTFS-ben, hozzáférés-vezérlési listákban (ACL) tárolódnak.",
+        "Jogok (Rights): rendszerműveletek, pl. számítógép elérése hálózatról, rendszeridő megváltoztatása, távoli leállítás.",
+        "Kevesebb ACL bejegyzés → kevesebb tárhely, gyorsabb engedélyvizsgálat, gyorsabb elérés.",
+        "Helyi csoportok AD nélkül is vannak (Users, Administrators). A DC-n nincsenek helyi felhasználók és csoportok – helyettük beépített (Builtin) tartományi helyi csoportok és a Users tároló csoportjai."
+      ]
+    },
+    {
+      "id": "beep",
+      "title": "Beépített csoportok (Builtin)",
+      "b": [
+        "Fiókfelelősök (Account Operators): felhasználókat, csoportokat hozhatnak létre és kezelhetnek (magasabb jogú csoportba nem vehetnek fel).",
+        "Rendszergazdák (Administrators): rendszergazdák a tartomány minden gépén – legmagasabb szint.",
+        "Biztonságimásolat-felelősök (Backup Operators): mentéshez minden fájlhoz hozzáférnek, de csak a mentőprogramon keresztül.",
+        "Vendégek (Guests): korlátozott jog, nem lehet profiljuk.",
+        "Hálózatbeállítási felelősök (Network Configuration Operators): hálózati beállítások.",
+        "Teljesítménynapló felhasználói, Teljesítményfigyelő felhasználói: teljesítmény naplózása, figyelése.",
+        "Pre-Windows 2000 Compatible Access: NT 4.0 módon való hozzáférés; minden hitelesített felhasználó tagja.",
+        "Nyomtatófelelősök: nyomtatók hozzáférése, nyomtatási sor – új nyomtatót NEM telepíthetnek.",
+        "Asztal távoli felhasználói (Remote Desktop Users): távoli asztalon beléphetnek.",
+        "Kiszolgálófelelősök (Server Operators): mappákat oszthatnak meg és szabályozhatják a hozzáférést.",
+        "Bejövő erdőszintű bizalmi kapcsolat építői, Windows-hitelesítés hozzáférési csoport."
+      ]
+    },
+    {
+      "id": "users",
+      "title": "A Users tároló csoportjai",
+      "b": [
+        "Univerzális: Vállalati rendszergazdák (Enterprise Admins) – rendszergazdák az erdő minden tartományában, tartományok feletti műveletek (új tartomány, GC kijelölése); kezdetben a gyökértartomány Administratora a tag. Sémafelelősök (Schema Admins) – módosíthatják a sémát.",
+        "Globális: Tartománygazdák (Domain Admins) – rendszergazdák a tartományban (mert tagjai az Administrators csoportnak); Tartományi számítógépek (Domain Computers) – a DC-k kivételével minden gép; Tartományvezérlők (Domain Controllers); Tartományi vendégek (Domain Guests); Tartományfelhasználók (Domain Users) – minden új felhasználó ide kerül, ez az elsődleges csoport (Primary Group); Csoportházirend-létrehozó tulajdonosok – GPO-t hozhatnak létre és OU-hoz rendelhetnek; DnsUpdateProxy – más gépek nevében DNS-be jegyeznek (pl. DHCP szerver).",
+        "Tartományi helyi: Tanúsítványközzétevők (Cert Publishers), DNS Admins."
+      ]
+    },
+    {
+      "id": "tip",
+      "title": "Típus és hatókör",
+      "b": [
+        "Típus: biztonsági csoport (Security Group – kaphat engedélyt) vagy terjesztési csoport (Distribution Group – információs, pl. csoportos levélküldés).",
+        "Átalakítható: biztonsági → terjesztési esetén a SID nem törlődik, csak inaktív lesz (az engedélyek nem érvényesülnek); visszaalakítva újra érvényesek.",
+        "Tartományi helyi (Domain Local): csak saját tartományában kaphat engedélyt és lehet más csoport tagja; tagjai lehetnek: bármely tartomány felhasználói, globális és univerzális csoportjai + saját tartomány tartományi helyi csoportjai. Vegyes módban nem ágyazható egymásba.",
+        "Globális (Global): az erdő bármely tartományában kaphat engedélyt és lehet tartományi helyi csoport tagja; tagjai csak saját tartományából (felhasználók, globális csoportok). Natív módban egymásba ágyazható.",
+        "Univerzális (Universal): bármely tartomány felhasználója, globális és univerzális csoportja lehet tagja (tartományi helyi nem); bárhol kaphat engedélyt. Tagságával együtt a globális katalógusban tárolódik.",
+        "Hatókörváltás: tartományi helyi ↔ univerzális ↔ globális (globálisból tartományi helyi csak az univerzálison át). Nem megy, ha az új hatókörrel nem tartható tag van benne."
+      ]
+    },
+    {
+      "id": "agdlp",
+      "title": "A-G-DL-P elv",
+      "b": [
+        "A = felhasználói fiók (Account), G = globális csoport, DL = tartományi helyi csoport (Domain Local), P = hozzáférési engedélyek (Permissions).",
+        "A felhasználók munkakör szerint globális csoportba; a globális csoportok az erőforrás tartományában lévő tartományi helyi csoportba; az engedélyt a tartományi helyi csoport kapja.",
+        "Tartományi helyi csoport: erőforrásigény szerint; globális csoport: munkaköri szerep szerint.",
+        "Egy tartománynál rövidíthető (A-G-P, A-DL-P, A-P), de a teljes lánc áttekinthetőbb. Több tartományban lévő erőforrásnál: A-G-U-DL-P (U = univerzális).",
+        "Példa: MarketingManager és SalesManager globális csoport → ManagerFilesAndPrinter tartományi helyi csoport a gyökértartományban → engedély a megosztásra és a nyomtatóra."
+      ]
+    }
+  ],
+  "cards": [
+    {
+      "t": "sort",
+      "l": "alap",
+      "q": "Engedély (Permission) vagy jog (Right)?",
+      "cats": [
+        "Engedély",
+        "Jog"
+      ],
+      "ca": [
+        "mappa olvasása",
+        "fájl módosítása",
+        "nyomtatás egy nyomtatóra"
+      ],
+      "cb": [
+        "rendszeridő megváltoztatása",
+        "számítógép elérése hálózatról",
+        "rendszer távoli leállítása"
+      ]
+    },
+    {
+      "t": "type",
+      "l": "alap",
+      "q": "Mit jelent az ACL?",
+      "a": "hozzáférés-vezérlési lista",
+      "alt": [
+        "Access Control List",
+        "access control list",
+        "hozzáférés vezérlési lista",
+        "hozzaferes-vezerlesi lista"
+      ]
+    },
+    {
+      "t": "flash",
+      "l": "alap",
+      "q": "Miért jó a csoportok használata? (3 ok)",
+      "a": "Egyszerű tagságkezelés, átlátható jogosultságkezelés; kevesebb ACL bejegyzés → kevesebb tárhely és gyorsabb engedélyvizsgálat, gyorsabb elérés."
+    },
+    {
+      "t": "tf",
+      "l": "alap",
+      "q": "A tartományvezérlőn is elérhetők a helyi felhasználók és csoportok.",
+      "ok": false
+    },
+    {
+      "t": "mc",
+      "l": "beep",
+      "q": "Melyik csoport NEM kaphat hozzáférési engedélyt?",
+      "a": "Terjesztési csoport",
+      "x": [
+        "Biztonsági csoport",
+        "Globális biztonsági csoport",
+        "Tartományi helyi biztonsági csoport"
+      ]
+    },
+    {
+      "t": "match",
+      "l": "beep",
+      "q": "Mit tehetnek a tagjai?",
+      "pairs": [
+        [
+          "Fiókfelelősök",
+          "felhasználókat, csoportokat kezelnek"
+        ],
+        [
+          "Biztonságimásolat-felelősök",
+          "mindent menthetnek"
+        ],
+        [
+          "Nyomtatófelelősök",
+          "nyomtatókat kezelnek, de újat nem telepítenek"
+        ],
+        [
+          "Kiszolgálófelelősök",
+          "mappákat osztanak meg"
+        ]
+      ]
+    },
+    {
+      "t": "mc",
+      "l": "beep",
+      "q": "A Biztonságimásolat-felelősök hogyan férnek a fájlokhoz?",
+      "a": "Csak a biztonságimásolat-készítő programon keresztül",
+      "x": [
+        "Szabadon olvashatják és írhatják",
+        "Sehogy",
+        "Csak a saját fájljaikhoz"
+      ]
+    },
+    {
+      "t": "tf",
+      "l": "beep",
+      "q": "A Nyomtatófelelősök új nyomtatót telepíthetnek.",
+      "ok": false
+    },
+    {
+      "t": "mc",
+      "l": "beep",
+      "q": "Melyik beépített csoport kezelheti a hálózati beállításokat?",
+      "a": "Hálózatbeállítási felelősök (Network Configuration Operators)",
+      "x": [
+        "Vendégek",
+        "Fiókfelelősök",
+        "Teljesítményfigyelő felhasználói"
+      ]
+    },
+    {
+      "t": "mc",
+      "l": "beep",
+      "q": "Ki tagja a Pre-Windows 2000 Compatible Access csoportnak?",
+      "a": "Minden hitelesített felhasználó",
+      "x": [
+        "Senki",
+        "Csak a rendszergazda",
+        "Csak a vendégek"
+      ]
+    },
+    {
+      "t": "mc",
+      "l": "users",
+      "q": "Melyik csoport tagjai rendszergazdák az erdő összes tartományában?",
+      "a": "Vállalati rendszergazdák (Enterprise Admins)",
+      "x": [
+        "Tartománygazdák",
+        "Rendszergazdák",
+        "Sémafelelősök"
+      ]
+    },
+    {
+      "t": "mc",
+      "l": "users",
+      "q": "Melyik csoportba kerül automatikusan minden új tartományi felhasználó?",
+      "a": "Tartományfelhasználók (Domain Users)",
+      "x": [
+        "Vendégek",
+        "Tartománygazdák",
+        "Hitelesített felhasználók"
+      ]
+    },
+    {
+      "t": "sort",
+      "l": "users",
+      "q": "Univerzális vagy globális csoport (Users tároló)?",
+      "cats": [
+        "Univerzális",
+        "Globális"
+      ],
+      "ca": [
+        "Enterprise Admins",
+        "Schema Admins"
+      ],
+      "cb": [
+        "Domain Admins",
+        "Domain Users",
+        "Domain Computers",
+        "DnsUpdateProxy"
+      ]
+    },
+    {
+      "t": "mc",
+      "l": "users",
+      "q": "Miért rendszergazdák a Tartománygazdák (Domain Admins)?",
+      "a": "Mert tagjai a tartomány Rendszergazdák (Administrators) csoportjának",
+      "x": [
+        "Mert ők telepítették a DC-t",
+        "Mert univerzálisak",
+        "Mert ők a sémafelelősök"
+      ]
+    },
+    {
+      "t": "mc",
+      "l": "users",
+      "q": "Kik a Tartományi számítógépek (Domain Computers) tagjai?",
+      "a": "A tartomány összes gépe a tartományvezérlők kivételével",
+      "x": [
+        "Csak a DC-k",
+        "Csak a szerverek",
+        "Minden felhasználó"
+      ]
+    },
+    {
+      "t": "mc",
+      "l": "users",
+      "q": "Mire való a DnsUpdateProxy csoport?",
+      "a": "Olyan gépeké, amelyek más gépek nevében jegyeznek be a DNS-be (pl. DHCP szerver)",
+      "x": [
+        "DNS szerver telepítésére",
+        "Proxy szerverek kezelésére",
+        "Webes hozzáférésre"
+      ]
+    },
+    {
+      "t": "mc",
+      "l": "users",
+      "q": "Ki lehet kezdetben a Vállalati rendszergazdák tagja?",
+      "a": "A gyökértartomány Administrator felhasználója",
+      "x": [
+        "Senki",
+        "Minden felhasználó",
+        "A Domain Users"
+      ]
+    },
+    {
+      "t": "mc",
+      "l": "users",
+      "q": "Kik hozhatnak létre GPO-t és rendelhetik OU-hoz?",
+      "a": "Csoportházirend-létrehozó tulajdonosok",
+      "x": [
+        "Fiókfelelősök",
+        "Vendégek",
+        "DNS Admins"
+      ]
+    },
+    {
+      "t": "mc",
+      "l": "tip",
+      "q": "Mit határoz meg a csoport típusa?",
+      "a": "Kaphat-e hozzáférési engedélyt (biztonsági vagy terjesztési)",
+      "x": [
+        "Mely tartományból lehetnek tagjai",
+        "A csoport méretét",
+        "A jelszóházirendet"
+      ]
+    },
+    {
+      "t": "mc",
+      "l": "tip",
+      "q": "Mit határoz meg a csoport hatóköre?",
+      "a": "Mely tartományokból kaphat tagokat, és hol kaphat engedélyt / lehet más csoport tagja",
+      "x": [
+        "Hogy levelezhet-e",
+        "A csoport színét",
+        "A SID hosszát"
+      ]
+    },
+    {
+      "t": "tf",
+      "l": "tip",
+      "q": "Biztonsági csoportot terjesztési csoporttá alakítva a SID-je törlődik.",
+      "ok": false,
+      "w": "Nem törlődik, csak inaktív lesz; visszaalakítva újra érvényes."
+    },
+    {
+      "t": "match",
+      "l": "tip",
+      "q": "Párosítsd a hatókört!",
+      "pairs": [
+        [
+          "Tartományi helyi",
+          "csak a saját tartományában kaphat engedélyt"
+        ],
+        [
+          "Globális",
+          "csak saját tartományából lehetnek tagjai"
+        ],
+        [
+          "Univerzális",
+          "tagságával együtt a GC-ben tárolódik"
+        ]
+      ]
+    },
+    {
+      "t": "mc",
+      "l": "tip",
+      "q": "Melyik csoport NEM lehet univerzális csoport tagja?",
+      "a": "Tartományi helyi csoport",
+      "x": [
+        "Globális csoport",
+        "Másik univerzális csoport",
+        "Felhasználói fiók"
+      ]
+    },
+    {
+      "t": "mc",
+      "l": "tip",
+      "q": "Kik lehetnek egy globális csoport tagjai?",
+      "a": "Csak a saját tartománya felhasználói és globális csoportjai",
+      "x": [
+        "Bármely tartomány felhasználói",
+        "Tartományi helyi csoportok",
+        "Univerzális csoportok"
+      ]
+    },
+    {
+      "t": "mc",
+      "l": "tip",
+      "q": "Hogyan lesz globális csoportból tartományi helyi?",
+      "a": "Előbb univerzálissá, aztán tartományi helyivé alakítjuk",
+      "x": [
+        "Közvetlenül",
+        "Sehogy",
+        "Újra kell létrehozni"
+      ]
+    },
+    {
+      "t": "mc",
+      "l": "tip",
+      "q": "Melyik csoport tárolódik tagságával együtt a globális katalógusban?",
+      "a": "Univerzális",
+      "x": [
+        "Globális",
+        "Tartományi helyi",
+        "Helyi"
+      ]
+    },
+    {
+      "t": "mc",
+      "l": "agdlp",
+      "q": "Mit jelent a DL az A-G-DL-P-ben?",
+      "a": "Tartományi helyi csoport (Domain Local)",
+      "x": [
+        "Domain Leader",
+        "Delegált lista",
+        "Distribution List"
+      ]
+    },
+    {
+      "t": "order",
+      "l": "agdlp",
+      "q": "Tedd sorba az A-G-DL-P elv szerint!",
+      "items": [
+        "Felhasználói fiók (A)",
+        "Globális csoport (G)",
+        "Tartományi helyi csoport (DL)",
+        "Engedély (P)"
+      ]
+    },
+    {
+      "t": "mc",
+      "l": "agdlp",
+      "q": "Mi alapján alakítsunk globális csoportokat?",
+      "a": "Munkaköri szerepek szerint",
+      "x": [
+        "Erőforrásigények szerint",
+        "Ábécérend szerint",
+        "IP-cím szerint"
+      ]
+    },
+    {
+      "t": "mc",
+      "l": "agdlp",
+      "q": "Mi alapján alakítsunk tartományi helyi csoportokat?",
+      "a": "Erőforrásigények szerint",
+      "x": [
+        "Munkakör szerint",
+        "Életkor szerint",
+        "Tartomány szerint"
+      ]
+    },
+    {
+      "t": "mc",
+      "l": "agdlp",
+      "q": "Mi a lánc, ha az erőforrások több tartományban vannak?",
+      "a": "A-G-U-DL-P",
+      "x": [
+        "A-P",
+        "A-DL-G-P",
+        "G-A-DL-P"
+      ]
+    },
+    {
+      "t": "flash",
+      "l": "agdlp",
+      "q": "Magyarázd el az A-G-DL-P elvet egy példával!",
+      "a": "A marketinges és sales vezetők a saját tartományuk globális csoportjába kerülnek (MarketingManager, SalesManager); ezek a gyökértartomány ManagerFilesAndPrinter tartományi helyi csoportjába; az engedélyt (mappa, nyomtató) a tartományi helyi csoport kapja."
+    }
+  ]
+}

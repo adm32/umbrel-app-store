@@ -1,0 +1,233 @@
+{
+  "unit": "win-konyv",
+  "id": "k-telepites2",
+  "order": 3,
+  "name": "Telepítés előtt, tiszta telepítés",
+  "icon": "📀",
+  "color": "#3ecf8e",
+  "sum": "HCL, kiadások, partíciók, jelszóházirend, hálózati hely",
+  "learn": [
+    {
+      "id": "elott",
+      "title": "A telepítés előtt",
+      "b": [
+        "Támogatja-e az OS a hardvert? → HCL (Hardware Compatibility List, hardverkompatibilitási lista).",
+        "Új rendszer vagy meglévő frissítése/migrálása? Tervezés előzze meg a telepítést (több telephely!). A szerverkomponensek később is telepíthetők.",
+        "Régi rendszernél: helyben frissítés vagy tiszta telepítés (Clean Install) új hardverre + migráció – ez utóbbi gyakoribb és jobb (a régi vas elavult, nincs hozzá driver).",
+        "Kiadás kiválasztása: licenszszámok, méretezés."
+      ]
+    },
+    {
+      "id": "kiad",
+      "title": "Server 2008 R2 kiadások (táblázat)",
+      "b": [
+        "Foundation: max. 8 GB RAM, 1 CPU, nincs virtualizációs jog.",
+        "Web: 32 GB, 4 CPU, virtualizációs jog: csak vendég.",
+        "Standard: 32 GB, 4 CPU, Host + 1 VM.",
+        "Enterprise: 2 TB, 8 CPU, Host + 4 VM; azonnali RAM-bővítés, DFS-R.",
+        "Datacenter: 2 TB, 64 CPU, korlátlan VM; azonnali RAM- és CPU-bővítés/csere.",
+        "Itanium: 2 TB, 64 CPU. RD admin kapcsolat mindenhol 2."
+      ]
+    },
+    {
+      "id": "tisz",
+      "title": "Tiszta telepítés lépései",
+      "b": [
+        "Windows 7: DVD → Windows előtelepítési környezet → nyelv, idő- és pénznemformátum, billentyűzet → licencfeltételek (EULA) → Egyéni (Custom) = tiszta telepítés.",
+        "A telepítő automatikusan partícionál: 100 MB-os rendszerpartíció + elsődleges partíció NTFS-re formázva. Ha nem látja a lemezt (új vezérlő), illesztőprogramot kell betölteni (pl. pendrive-ról).",
+        "Másol, kitömörít, összetevők, driverek, frissítések → újraindul. Felhasználónév és gépnév; a beépített Administrator és Guest letiltva marad. Termékkulcs (Enterprise-nál elmarad).",
+        "Biztonsági beállítás (ajánlott), idő/időzóna, hálózati hely: otthoni (Home), munkahelyi (Work), nyilvános (Public) – három különböző biztonsági séma.",
+        "Server 2008 R2: majdnem ugyanaz, de a Rendszergazda (Administrator) jelszavát kell megadni a jelszóházirend szerint: min. 8 karakter, legalább 2-2-2 kisbetű, nagybetű és szám (a könyv szerint)."
+      ]
+    }
+  ],
+  "cards": [
+    {
+      "t": "type",
+      "l": "elott",
+      "q": "Mi a HCL?",
+      "a": "hardverkompatibilitási lista",
+      "alt": [
+        "Hardware Compatibility List",
+        "hardver kompatibilitasi lista",
+        "hardware compatibility list"
+      ]
+    },
+    {
+      "t": "mc",
+      "l": "elott",
+      "q": "Mire való a HCL?",
+      "a": "Megmutatja, hogy egy hardverelemet támogat-e az operációs rendszer",
+      "x": [
+        "Licenckulcsokat tárol",
+        "A hálózati címeket listázza",
+        "A frissítéseket telepíti"
+      ]
+    },
+    {
+      "t": "mc",
+      "l": "elott",
+      "q": "Melyik a gyakoribb és jobb megoldás régi szerver lecserélésekor a könyv szerint?",
+      "a": "Tiszta telepítés új hardverre, majd migráció",
+      "x": [
+        "Helyben frissítés a régi vason",
+        "Semmi, maradjon a régi",
+        "Server Core telepítése a régi gépre"
+      ]
+    },
+    {
+      "t": "match",
+      "l": "kiad",
+      "q": "Mennyi a maximális RAM?",
+      "pairs": [
+        [
+          "Foundation",
+          "8 GB"
+        ],
+        [
+          "Standard",
+          "32 GB"
+        ],
+        [
+          "Enterprise",
+          "2 TB"
+        ],
+        [
+          "Datacenter",
+          "2 TB, 64 CPU"
+        ]
+      ]
+    },
+    {
+      "t": "match",
+      "l": "kiad",
+      "q": "Virtualizációs használati jog",
+      "pairs": [
+        [
+          "Foundation",
+          "nincs"
+        ],
+        [
+          "Standard",
+          "Host + 1 VM"
+        ],
+        [
+          "Enterprise",
+          "Host + 4 VM"
+        ],
+        [
+          "Datacenter",
+          "korlátlan"
+        ]
+      ]
+    },
+    {
+      "t": "mc",
+      "l": "kiad",
+      "q": "Melyik kiadás tud azonnali CPU-bővítést és -cserét?",
+      "a": "Datacenter (és Itanium)",
+      "x": [
+        "Standard",
+        "Foundation",
+        "Web"
+      ]
+    },
+    {
+      "t": "mc",
+      "l": "kiad",
+      "q": "Hány CPU-t támogat a Foundation kiadás?",
+      "a": "1",
+      "x": [
+        "4",
+        "8",
+        "64"
+      ]
+    },
+    {
+      "t": "mc",
+      "l": "tisz",
+      "q": "Mekkora rendszerpartíciót hoz létre automatikusan a telepítő?",
+      "a": "100 MB",
+      "x": [
+        "1 GB",
+        "10 MB",
+        "500 MB"
+      ]
+    },
+    {
+      "t": "mc",
+      "l": "tisz",
+      "q": "Milyen fájlrendszerre formázza a telepítő a Windows partícióját?",
+      "a": "NTFS",
+      "x": [
+        "FAT32",
+        "exFAT",
+        "ext4"
+      ]
+    },
+    {
+      "t": "mc",
+      "l": "tisz",
+      "q": "Mit kell tenni, ha a telepítő nem látja a lemezt (új vezérlő)?",
+      "a": "Be kell tölteni a vezérlő illesztőprogramját (pl. pendrive-ról)",
+      "x": [
+        "Újra kell indítani",
+        "FAT32-re kell formázni",
+        "Nem lehet telepíteni"
+      ]
+    },
+    {
+      "t": "mc",
+      "l": "tisz",
+      "q": "Melyik telepítési módot választjuk tiszta telepítéshez?",
+      "a": "Egyéni (Custom / Advanced)",
+      "x": [
+        "Frissítés (Upgrade)",
+        "Javítás",
+        "Server Core"
+      ]
+    },
+    {
+      "t": "match",
+      "l": "tisz",
+      "q": "Hálózati hely (Windows 7)",
+      "pairs": [
+        [
+          "Otthoni (Home)",
+          "megbízható otthoni gépek"
+        ],
+        [
+          "Munkahelyi (Work)",
+          "tűzfallal védett céges hálózat"
+        ],
+        [
+          "Nyilvános (Public)",
+          "kávézó, nyílt wifi"
+        ]
+      ]
+    },
+    {
+      "t": "tf",
+      "l": "tisz",
+      "q": "Windows 7 telepítés után a beépített Administrator és Guest fiók letiltva marad.",
+      "ok": true
+    },
+    {
+      "t": "mc",
+      "l": "tisz",
+      "q": "Server 2008 R2 telepítésekor mit kell megadni felhasználónév helyett?",
+      "a": "A Rendszergazda (Administrator) jelszavát a jelszóházirend szerint",
+      "x": [
+        "Termékkulcsot",
+        "Tartománynevet",
+        "IP-címet"
+      ]
+    },
+    {
+      "t": "flash",
+      "l": "tisz",
+      "q": "Milyen jelszó kell az Administratornak (könyv szerint)?",
+      "a": "Legalább 8 karakter, és legalább 2-2-2 kisbetű, nagybetű és számjegy."
+    }
+  ]
+}

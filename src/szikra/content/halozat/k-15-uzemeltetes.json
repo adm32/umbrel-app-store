@@ -1,0 +1,271 @@
+{
+  "unit": "win-konyv",
+  "id": "k-uzem",
+  "order": 15,
+  "name": "Üzemeltetés, eseménynapló, teljesítmény, mobil",
+  "icon": "📈",
+  "color": "#3ecf8e",
+  "sum": "Karbantartás vs monitorozás, 3 napló, Event Viewer, teljesítményfigyelő, erőforrás-figyelő, offline fájlok",
+  "learn": [
+    {
+      "id": "uz",
+      "title": "Üzemeltetés",
+      "b": [
+        "Két nagy csoport: karbantartás (hibák megelőzése) és monitorozás (rendszerek figyelése, kialakult hibák felderítése és javítása).",
+        "Figyelendő: szabad lemezhely, CPU- és memóriakihasználtság, események, felhasználói tevékenység; új programok, beállítások tesztelése – teszt szerveren, nem élesben.",
+        "Legnagyobb segítség: rendszernaplózás (System Logging); a naplók az eseménynapló alkalmazással (MMC beépülő modul) érhetők el."
+      ]
+    },
+    {
+      "id": "napl",
+      "title": "Eseménynapló",
+      "b": [
+        "Alapból 3 napló (alkalmazások telepítésével bővülhet):",
+        "Rendszernapló (System log): a rendszer, szolgáltatások, illesztőprogramok indítása, működése, leállítása. Szintek: hiba (error – kritikus művelet meghiúsult), figyelmeztetés (warning – most nem okoz kárt, de később okozhat), információ (information – sikeres művelet).",
+        "Biztonsági napló (Security log): felhasználók és programok műveletei, volt-e jogosultságuk. Szintek: sikeres naplózás (Success Audit) és sikertelen naplózás (Failure Audit – a rendszer megtagadta).",
+        "Alkalmazásnapló (Application log): alkalmazások, kiszolgálóprogramok hibái, figyelmeztetései, információi (a szintek a rendszernaplóéval egyeznek).",
+        "Megtekintés: Eseménynapló (Event Viewer) – Felügyeleti eszközök, Vezérlőpult, Kiszolgálókezelő, Számítógép-kezelés; parancssorból: eventvwr.exe. Windows naplók (Windows Logs) ág.",
+        "Oszlopok: szint (Level), dátum és idő, forrás (Source), eseményazonosító (Event ID), feladatkategória. Pontos rendszeróra kell! A rendszernapló bejegyzéseinek nagy része a szolgáltatásvezérlőtől (Service Control Manager) jön.",
+        "Példa: megszakításütközés miatt nem indul a hálózati kártya → minden tőle függő szolgáltatás (hálózat, címtár) leáll."
+      ]
+    },
+    {
+      "id": "telj",
+      "title": "Teljesítmény és mobil",
+      "b": [
+        "Rendszeres terhelésfigyelés → előre látható, mikor kell bővíteni a hardvert.",
+        "Teljesítményfigyelő (Performance Monitor): grafikonon az alrendszerek kihasználtsága; az ábrázolt objektumok a számlálók (Counter), pl. CPU kihasználtság, Memória → Available MBytes. A + ikonnal adható hozzá számláló.",
+        "Erőforrás-figyelő (Resource Monitor): processzor, memória, lemez, hálózat kihasználtsága és az azt használó folyamatok (Kellékek → Rendszereszközök).",
+        "Megbízhatóságfigyelő (Reliability Monitor): napokra bontva a telepített/eltávolított programok, alkalmazás- és hardverhibák; R2-ben Vezérlőpult → Műveletközpont → megbízhatósági előzmények.",
+        "Mobil: Windows Mobile 2002 → … → 8; XP-hez Windows Mobile Eszközközpont (szinkronizálás partnerségen át, kezdetben max. 2 partnerség; IR, Bluetooth, USB/COM). Programtelepítés: .cab fájl az eszközön vagy exe az asztali gépen. Vista: Szinkronizáló központ. Windows 7: Windows Mobilközpont (Windows Mobile Device Center). Csak Windows Mobile eszközökhöz; iOS-hez iTunes. Windows 8: Microsoft Live ID-val szinkronizál.",
+        "Hálózati fájlok kapcsolat nélküli kezelése (offline fájlok): helyi másolat a hálózati fájlokról, a kiszolgáló elérhetetlensége esetén azt használja; a kiszolgálón megosztásonként engedélyezni kell."
+      ]
+    }
+  ],
+  "cards": [
+    {
+      "t": "sort",
+      "l": "uz",
+      "q": "Karbantartás (megelőzés) vagy monitorozás (figyelés)?",
+      "cats": [
+        "Karbantartás",
+        "Monitorozás"
+      ],
+      "ca": [
+        "frissítések telepítése",
+        "vírusadatbázis frissítése",
+        "biztonsági mentés"
+      ],
+      "cb": [
+        "eseménynapló vizsgálata",
+        "teljesítményfigyelés",
+        "hibák felderítése"
+      ]
+    },
+    {
+      "t": "tf",
+      "l": "uz",
+      "q": "Új programokat, beállításokat élesben kell kipróbálni.",
+      "ok": false,
+      "w": "Teszt szerveren."
+    },
+    {
+      "t": "mc",
+      "l": "napl",
+      "q": "Melyik NEM a 3 alapértelmezett eseménynapló egyike?",
+      "a": "DNS napló",
+      "x": [
+        "Rendszernapló",
+        "Biztonsági napló",
+        "Alkalmazásnapló"
+      ]
+    },
+    {
+      "t": "match",
+      "l": "napl",
+      "q": "Melyik naplóba kerül?",
+      "pairs": [
+        [
+          "Rendszernapló",
+          "szolgáltatások és illesztőprogramok eseményei"
+        ],
+        [
+          "Biztonsági napló",
+          "sikeres és sikertelen naplózás"
+        ],
+        [
+          "Alkalmazásnapló",
+          "programok hibái, figyelmeztetései"
+        ]
+      ]
+    },
+    {
+      "t": "mc",
+      "l": "napl",
+      "q": "Mik a rendszernapló eseményszintjei?",
+      "a": "Hiba, figyelmeztetés, információ",
+      "x": [
+        "Kritikus, közepes, alacsony",
+        "Piros, sárga, zöld",
+        "Success Audit, Failure Audit"
+      ]
+    },
+    {
+      "t": "match",
+      "l": "napl",
+      "q": "Eseményszintek",
+      "pairs": [
+        [
+          "Hiba (error)",
+          "kritikus művelet meghiúsult"
+        ],
+        [
+          "Figyelmeztetés (warning)",
+          "most nem okoz kárt, de később okozhat"
+        ],
+        [
+          "Információ",
+          "sikeres művelet"
+        ],
+        [
+          "Failure Audit",
+          "a rendszer jogosultság hiányában megtagadta"
+        ]
+      ]
+    },
+    {
+      "t": "mc",
+      "l": "napl",
+      "q": "Milyen szintek vannak a biztonsági naplóban?",
+      "a": "Sikeres naplózás (Success Audit) és sikertelen naplózás (Failure Audit)",
+      "x": [
+        "Hiba és információ",
+        "Csak figyelmeztetés",
+        "Kritikus és nem kritikus"
+      ]
+    },
+    {
+      "t": "type",
+      "l": "napl",
+      "q": "Melyik paranccsal indul az eseménynapló?",
+      "a": "eventvwr.exe",
+      "alt": [
+        "eventvwr",
+        "eventvwr.msc"
+      ]
+    },
+    {
+      "t": "mc",
+      "l": "napl",
+      "q": "Mi a „forrás” oszlop az eseménynaplóban?",
+      "a": "Az alkalmazás vagy szolgáltatás, amely a bejegyzést generálta",
+      "x": [
+        "A naplófájl helye",
+        "A felhasználó IP-je",
+        "Az esemény súlyossága"
+      ]
+    },
+    {
+      "t": "mc",
+      "l": "napl",
+      "q": "Miért kell pontos rendszeróra a naplózáshoz?",
+      "a": "Az események időpontja nélkül nem követhető a hibakeresés",
+      "x": [
+        "A licenc miatt",
+        "A DHCP miatt",
+        "Nem kell"
+      ]
+    },
+    {
+      "t": "mc",
+      "l": "telj",
+      "q": "Mit mutat a teljesítményfigyelő?",
+      "a": "Grafikonon a gép alrendszereinek kihasználtságát (számlálók)",
+      "x": [
+        "A telepített programokat",
+        "Az eseményeket",
+        "A felhasználók jelszavait"
+      ]
+    },
+    {
+      "t": "type",
+      "l": "telj",
+      "q": "Hogy hívják a teljesítményfigyelőben az ábrázolt objektumokat?",
+      "a": "számlálók",
+      "alt": [
+        "számláló",
+        "counter",
+        "Counter",
+        "szamlalok"
+      ]
+    },
+    {
+      "t": "mc",
+      "l": "telj",
+      "q": "Melyik számlálóval figyeled a szabad memóriát?",
+      "a": "Memória → Available MBytes",
+      "x": [
+        "Processzor → % Idle",
+        "Lemez → Queue",
+        "Hálózat → Bytes Sent"
+      ]
+    },
+    {
+      "t": "mc",
+      "l": "telj",
+      "q": "Mit mutat az erőforrás-figyelő?",
+      "a": "CPU, memória, lemez, hálózat kihasználtságát és az azt használó folyamatokat",
+      "x": [
+        "A naplókat",
+        "A GPO-kat",
+        "A mentéseket"
+      ]
+    },
+    {
+      "t": "mc",
+      "l": "telj",
+      "q": "Mit mutat a megbízhatóságfigyelő?",
+      "a": "Napokra bontva a programtelepítéseket és az alkalmazás- és hardverhibákat",
+      "x": [
+        "A CPU hőmérsékletét",
+        "A jelszavakat",
+        "A DNS rekordokat"
+      ]
+    },
+    {
+      "t": "flash",
+      "l": "telj",
+      "q": "Miért figyeld rendszeresen a szerver terhelését?",
+      "a": "Az összegyűjtött adatokból előre megbecsülhető, mikor kell bővíteni a hardvert."
+    },
+    {
+      "t": "mc",
+      "l": "telj",
+      "q": "Mi a hálózati fájlok kapcsolat nélküli kezelése?",
+      "a": "Helyi másolat a hálózati fájlokról, ha a szerver nem elérhető, azt használja",
+      "x": [
+        "Fájlok törlése",
+        "Fájlok titkosítása",
+        "Fájlok tömörítése"
+      ]
+    },
+    {
+      "t": "mc",
+      "l": "telj",
+      "q": "Mi a Windows 7 mobil szinkronizáló programja?",
+      "a": "Windows Mobilközpont (Windows Mobile Device Center)",
+      "x": [
+        "iTunes",
+        "Eszközkezelő",
+        "WDS"
+      ]
+    },
+    {
+      "t": "tf",
+      "l": "telj",
+      "q": "A Windows Mobile Eszközközpont iPhone-t is szinkronizál.",
+      "ok": false,
+      "w": "Csak Windows Mobile eszközt; iOS-hez iTunes kell."
+    }
+  ]
+}

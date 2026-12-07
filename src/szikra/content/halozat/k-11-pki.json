@@ -1,0 +1,292 @@
+{
+  "unit": "win-konyv",
+  "id": "k-pki",
+  "order": 11,
+  "name": "PKI és tanúsítványok",
+  "icon": "🔐",
+  "color": "#3ecf8e",
+  "sum": "Nyilvános és szimmetrikus kulcs, CA, CRL, CTL, vállalati vs önálló CA",
+  "learn": [
+    {
+      "id": "kulcs",
+      "title": "Nyilvános és szimmetrikus kulcsú titkosítás",
+      "b": [
+        "Kérdés: hogyan biztosítható a hálózaton átmenő adat hitelessége és titkossága? Megoldás: PKI (Public Key Infrastructure, nyilvános kulcsú infrastruktúra).",
+        "Nyilvános kulcsú titkosítás: mindenkinek két kulcsa van – privát (titkos, csak a tulajdonosé) és publikus (bárki elérheti). Amit az egyikkel titkosítanak, csak a másikkal fejthető vissza.",
+        "Hitelesítés (ki küldte?): a feladó a saját PRIVÁT kulcsával titkosít, a címzett a feladó PUBLIKUS kulcsával fejti vissza.",
+        "Titkosítás (más ne olvassa): a feladó a CÍMZETT publikus kulcsával titkosít, a címzett a saját privát kulcsával fejti vissza.",
+        "A nyilvános kulcsú titkosítás lassú (erőforrásigényes) → csak a szimmetrikus (osztott kulcsú, Pre-Shared Key) titkosítás kulcsát titkosítják vele; ez titkosítja a tényleges forgalmat. Legismertebb: RSA.",
+        "Lépések: 1) a feladó osztott kulcsot készít, a címzett publikus kulcsával titkosítja; 2) elküldi, a címzett a privát kulcsával visszafejti; 3) a kommunikációt az osztott kulcs titkosítja.",
+        "A publikus kulcs a tanúsítványkiszolgálótól kapott tanúsítványban van; a privát kulcs biztonságos helyen (mappa, USB-kulcs, intelligens kártya)."
+      ]
+    },
+    {
+      "id": "pki",
+      "title": "A PKI és elemei",
+      "b": [
+        "Összetevők: elektronikus tanúsítványok (Certificate), hitelesítésszolgáltatók (CA – kiadják és hitelesítik a tanúsítványt), regisztrációs szervezetek (RA). Nyílt szabványok + jogi környezet; tanúsítványkezelés: X.509 szabvány.",
+        "Felhasználás: biztonságosabb hitelesítés (intelligens kártya), adattitkosítás, jelszavak kiváltása; SSL/TLS (webkiszolgálók), S/MIME (e-mail), wifi hitelesítés, programok aláírása, IP forgalom és mappák titkosítása.",
+        "Funkciói: titkosság (lehallgatás ellen), hitelesség (azonosság ellenőrzése), bizonyíthatóság (a kommunikáció nem tagadható le), integritás/sérthetetlenség (az érkezik meg, amit elküldtek).",
+        "Digitális aláírás (digitális pecsét): a feladó titkos kulcsával aláírt kivonat; a címzett a feladó publikus kulcsával visszafejti és összeveti a saját kivonatával → hitelesség és sértetlenség.",
+        "Tanúsítványlánc (Certificate Chain): a CA-knak is van tanúsítványuk egy felettes CA-tól … a lánc végén a gyökér hitelesítésszolgáltató (Root CA).",
+        "CTL (Certificate Trust List): a megbízható CA-k listája a gépen. CRL (Certificate Revocation List): a visszavont tanúsítványok listája.",
+        "Folyamatok: közzététel, igénylés (enrollment), ellenőrzés (visszavonták? lejárt?), megújítás, visszavonás."
+      ]
+    },
+    {
+      "id": "ca",
+      "title": "CA telepítése Server 2008 R2-n",
+      "b": [
+        "Kis rendszerben elég egy CA. Szerepkör: Active Directory tanúsítványszolgáltatások → hitelesítésszolgáltató (CA); opcionálisan webes igénylés (CA Web Enrollment – ehhez IIS kell), pl. otthoni gépekhez.",
+        "Vállalati (Enterprise) CA: sablonok alapján dolgozik, AD-ba integrált automatikus igénylés, felhasználói tanúsítványok. Önálló (StandAlone): ezek nélkül, főleg gyökér CA-nak, vagy ha nincs címtár.",
+        "Ha van AD: vállalati, gyökér (legfelső szintű) CA, ha ez az első vagy egyetlen. Alárendelt CA: ha a felettes CA-tól kap tanúsítványt.",
+        "Új titkos kulcs; kulcs bithossza, kanonikus név (pl. Cégnév Root CA), érvényesség (pl. 20 év – több mint a rendszer üzemideje).",
+        "Tanúsítványsablonok: duplikálással (pl. Webkiszolgáló → „Webkiszolgáló 2008 I”), a Hitelesített felhasználóknak igénylési engedély. Igénylés: webes felületen, beépülő modullal (MMC) vagy certreq paranccsal. A tulajdonos nevének léteznie kell a DNS-ben."
+      ]
+    }
+  ],
+  "cards": [
+    {
+      "t": "mc",
+      "l": "kulcs",
+      "q": "Mi a PKI?",
+      "a": "Nyilvános kulcsú infrastruktúra (tanúsítványok, CA-k, titkosítás, aláírás)",
+      "x": [
+        "Egy DNS rekordtípus",
+        "Egy RAID szint",
+        "Csoportházirend-sablon"
+      ]
+    },
+    {
+      "t": "mc",
+      "l": "kulcs",
+      "q": "E-mail feladójának hitelesítése: mivel titkosít a feladó?",
+      "a": "A saját privát kulcsával",
+      "x": [
+        "A címzett publikus kulcsával",
+        "A saját publikus kulcsával",
+        "Osztott kulccsal"
+      ]
+    },
+    {
+      "t": "mc",
+      "l": "kulcs",
+      "q": "Üzenet titkosítása, hogy csak a címzett olvashassa: mivel titkosít a feladó?",
+      "a": "A címzett publikus kulcsával",
+      "x": [
+        "A saját privát kulcsával",
+        "A címzett privát kulcsával",
+        "Jelszóval"
+      ]
+    },
+    {
+      "t": "tf",
+      "l": "kulcs",
+      "q": "A privát kulccsal titkosított üzenet csak a publikus kulccsal fejthető vissza.",
+      "ok": true
+    },
+    {
+      "t": "mc",
+      "l": "kulcs",
+      "q": "Miért kell a szimmetrikus titkosítás is?",
+      "a": "A nyilvános kulcsú lassú, ezért csak az osztott kulcsot titkosítják vele",
+      "x": [
+        "Mert a nyilvános kulcsú nem biztonságos",
+        "Mert a Windows nem ismeri",
+        "A licenc miatt"
+      ]
+    },
+    {
+      "t": "order",
+      "l": "kulcs",
+      "q": "Titkosítási folyamat sorrendje",
+      "items": [
+        "A feladó osztott kulcsot készít",
+        "Titkosítja a címzett publikus kulcsával",
+        "Elküldi, a címzett a privát kulcsával visszafejti",
+        "A kommunikációt az osztott kulcs titkosítja"
+      ]
+    },
+    {
+      "t": "type",
+      "l": "kulcs",
+      "q": "Melyik a legismertebb nyilvános kulcsú algoritmus?",
+      "a": "RSA",
+      "alt": [
+        "rsa"
+      ]
+    },
+    {
+      "t": "mc",
+      "l": "kulcs",
+      "q": "Hol lehet a privát kulcs?",
+      "a": "Biztonságos mappában, USB-kulcson vagy intelligens kártyán",
+      "x": [
+        "A tanúsítványban",
+        "A DNS-ben",
+        "Nyilvános weboldalon"
+      ]
+    },
+    {
+      "t": "match",
+      "l": "pki",
+      "q": "PKI fogalmak",
+      "pairs": [
+        [
+          "CA",
+          "tanúsítványokat bocsát ki"
+        ],
+        [
+          "CRL",
+          "visszavont tanúsítványok listája"
+        ],
+        [
+          "CTL",
+          "megbízható CA-k listája"
+        ],
+        [
+          "X.509",
+          "a tanúsítványkezelés szabványa"
+        ]
+      ]
+    },
+    {
+      "t": "match",
+      "l": "pki",
+      "q": "A PKI funkciói",
+      "pairs": [
+        [
+          "Titkosság",
+          "védelem a lehallgatás ellen"
+        ],
+        [
+          "Hitelesség",
+          "a személy azonosságának ellenőrzése"
+        ],
+        [
+          "Bizonyíthatóság",
+          "nem tagadható le a kommunikáció"
+        ],
+        [
+          "Integritás",
+          "az érkezik meg, amit elküldtek"
+        ]
+      ]
+    },
+    {
+      "t": "mc",
+      "l": "pki",
+      "q": "Mi a digitális aláírás?",
+      "a": "A feladó titkos kulcsával aláírt kivonat – hitelességet és sértetlenséget biztosít",
+      "x": [
+        "Egy beszkennelt aláírás",
+        "Egy jelszó",
+        "A tanúsítvány lejárati ideje"
+      ]
+    },
+    {
+      "t": "mc",
+      "l": "pki",
+      "q": "Ki áll a tanúsítványlánc végén?",
+      "a": "A gyökér hitelesítésszolgáltató (Root CA)",
+      "x": [
+        "A felhasználó",
+        "A DNS szerver",
+        "A tartományvezérlő"
+      ]
+    },
+    {
+      "t": "mc",
+      "l": "pki",
+      "q": "Melyik protokoll titkosítja a webkiszolgálók forgalmát tanúsítvánnyal?",
+      "a": "SSL / TLS",
+      "x": [
+        "S/MIME",
+        "SMTP",
+        "DHCP"
+      ]
+    },
+    {
+      "t": "mc",
+      "l": "pki",
+      "q": "Melyik szabvány a titkosított e-mailhez?",
+      "a": "S/MIME",
+      "x": [
+        "SSL",
+        "X.500",
+        "LDAP"
+      ]
+    },
+    {
+      "t": "type",
+      "l": "pki",
+      "q": "Mi a tanúsítványigénylés angol neve?",
+      "a": "enrollment",
+      "alt": [
+        "Enrollment"
+      ]
+    },
+    {
+      "t": "mc",
+      "l": "ca",
+      "q": "Milyen hitelesítésszolgáltatót telepítsünk, ha van AD a hálózatban (első CA)?",
+      "a": "Vállalati (Enterprise) gyökér CA",
+      "x": [
+        "Önálló alárendelt CA",
+        "Nem kell CA",
+        "Webes CA"
+      ]
+    },
+    {
+      "t": "sort",
+      "l": "ca",
+      "q": "Vállalati vagy önálló CA?",
+      "cats": [
+        "Vállalati (Enterprise)",
+        "Önálló (StandAlone)"
+      ],
+      "ca": [
+        "sablonok alapján dolgozik",
+        "AD-ba integrált automatikus igénylés",
+        "felhasználói tanúsítványok"
+      ],
+      "cb": [
+        "főleg gyökér CA-nak",
+        "ha nincs címtár"
+      ]
+    },
+    {
+      "t": "mc",
+      "l": "ca",
+      "q": "Mi kell a CA webes igényléséhez (Web Enrollment)?",
+      "a": "IIS webkiszolgáló",
+      "x": [
+        "DHCP",
+        "Hyper-V",
+        "WDS"
+      ]
+    },
+    {
+      "t": "mc",
+      "l": "ca",
+      "q": "Mekkora érvényességet adjunk a gyökértanúsítványnak a könyv szerint?",
+      "a": "A rendszer üzemidejénél valamivel többet (pl. 20 év)",
+      "x": [
+        "1 napot",
+        "1 hónapot",
+        "Nem kell érvényesség"
+      ]
+    },
+    {
+      "t": "mc",
+      "l": "ca",
+      "q": "Hogyan lehet tanúsítványt igényelni?",
+      "a": "Webes felületen, beépülő modullal (MMC) vagy certreq paranccsal",
+      "x": [
+        "Csak telefonon",
+        "Csak DNS-ben",
+        "dcpromo-val"
+      ]
+    }
+  ]
+}

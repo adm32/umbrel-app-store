@@ -2,7 +2,7 @@ manifestVersion: 1
 id: adam-szikra
 category: productivity
 name: Szikra
-version: "1.3.0"
+version: "1.3.1"
 tagline: Érettségi felkészülés rövid, játékos körökben
 icon: https://raw.githubusercontent.com/adm32/umbrel-app-store/main/adam-szikra/icon.svg
 description: >-
@@ -45,6 +45,7 @@ defaultPassword: ""
 submitter: Adam
 submission: https://github.com/adm32/umbrel-app-store
 releaseNotes: >-
+  1.3.1 – a Rendszeradminisztráció könyv mind a 11 fejezete feldolgozva: 16 témakör, 364 kártya (történet, virtualizáció, telepítés, frissítés és migráció, rendszerbeállítások, hálózat, AD működési szintek, DNS és DC telepítés, objektumok, csoportok, PKI, GPO, NTFS és megosztás, WDS, üzemeltetés, mentés).
   1.3.0 – új tantárgy: Hálózat – Windows Server („Windows dolgozat”): Active Directory, Virtualizáció és Hyper-V, RAID kötet, Rendszeradminisztráció (könyv) – 23 témakör rövid jegyzetekkel, 199 kártya; a „Mit tanulsz most?” minden tantárgy anyagát mutatja.
   1.2.1 – profilválasztás után „Mit tanulsz most?”: a főoldalon csak a választott anyag látszik (Szóbeli tételek vagy Ady Endre), a napi kör és az ismétlés is csak abból kérdez; tételenként saját oldal.
   1.2.0 – Szóbeli tételek: Ady szerelmi lírája, Mikszáth parasztábrázolása, Herczeg: Az élet kapuja – tételenként kis témákra bontva, felelet-vázlattal, „Egész tétel” és „Mind a 3 vegyesen” körrel, kifordítható „mondd el hangosan” kártyákkal; a dolgozat dátuma péntek reggelre ugrik.

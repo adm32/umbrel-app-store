@@ -1,0 +1,177 @@
+{
+  "unit": "win-ad",
+  "id": "ad-felepites",
+  "order": 3,
+  "name": "Erdő, fa, tartomány, OU",
+  "icon": "🌲",
+  "color": "#4da3ff",
+  "sum": "Az AD logikai felépítése és a tartományvezérlő",
+  "learn": [
+    {
+      "id": "erdo",
+      "title": "Erdő és fa",
+      "b": [
+        "Erdő (Forest): a legmagasabb szintű tároló; fák (Tree) alkotják.",
+        "Létezik egy fából álló erdő is – ez a leggyakoribb, főleg kisebb hálózatoknál.",
+        "Több fából álló erdő: vállalatok egyesülésekor, eltérő hálózatok összekapcsolásánál.",
+        "A fa tartományokból (Domain) áll. Az erdőben a fák különböző DNS névtereket alkotnak."
+      ]
+    },
+    {
+      "id": "tart",
+      "title": "Tartomány és tartományvezérlő",
+      "b": [
+        "A tartomány az AD alapvető szervezeti és biztonsági egysége: egy címtáradatbázisban lévő erőforrások gyűjteménye.",
+        "Ez a közös címtáradatbázis a replikáció alapegysége is.",
+        "Az erdő (és a fa) első tartománya a gyökértartomány.",
+        "A tartományt egy DNS-beli tartománynév azonosítja.",
+        "Legalább 1 tartományvezérlő (Domain Controller – DC) kell; ajánlott 2 vagy több (redundancia: kiesésnél a többi átveszi).",
+        "Tartományfa: a tartományok összefüggő DNS nevekkel, szülő–gyerek viszonyban (pl. vall.ceg.tld → marketing.vall.ceg.tld)."
+      ]
+    },
+    {
+      "id": "ou",
+      "title": "Szervezeti egység (OU)",
+      "b": [
+        "A tartományon belül a fa a DNS-től függetlenül tovább osztható: ennek alapegysége a szervezeti egység (Organizational Unit – OU).",
+        "Célja a szervezet leképezése és az erőforrások szétválasztott, áttekinthető tárolása.",
+        "A csoportházirendek és a jogok delegálása OU-kon keresztül történik.",
+        "Magyarországon az egy tartományos hálózat a jellemző, a szervezetet OU-k fedik le."
+      ]
+    }
+  ],
+  "cards": [
+    {
+      "t": "order",
+      "l": "erdo",
+      "q": "Tedd sorba a legnagyobbtól a legkisebbig!",
+      "items": [
+        "Erdő (Forest)",
+        "Fa (Tree)",
+        "Tartomány (Domain)",
+        "Szervezeti egység (OU)"
+      ]
+    },
+    {
+      "t": "mc",
+      "l": "erdo",
+      "q": "Mi az AD legmagasabb szintű tárolója?",
+      "a": "Az erdő (Forest)",
+      "x": [
+        "A fa (Tree)",
+        "A tartomány (Domain)",
+        "A szervezeti egység (OU)"
+      ]
+    },
+    {
+      "t": "tf",
+      "l": "erdo",
+      "q": "Létezhet egyetlen fából álló erdő is.",
+      "ok": true,
+      "w": "Sőt, ez a leggyakoribb, főleg kisebb hálózatokban."
+    },
+    {
+      "t": "mc",
+      "l": "erdo",
+      "q": "Mikor fordul elő inkább több fából álló erdő?",
+      "a": "Vállalatok egyesülésekor, eltérő hálózatok összekapcsolásakor",
+      "x": [
+        "Ha kevés a felhasználó",
+        "Ha nincs DNS a hálózatban",
+        "Ha csak egy tartományvezérlő van"
+      ]
+    },
+    {
+      "t": "mc",
+      "l": "tart",
+      "q": "Mi az AD alapvető szervezeti és biztonsági egysége?",
+      "a": "A tartomány (Domain)",
+      "x": [
+        "Az erdő",
+        "A globális katalógus",
+        "A séma"
+      ]
+    },
+    {
+      "t": "type",
+      "l": "tart",
+      "q": "Hogy hívják az erdő legelső tartományát?",
+      "a": "gyökértartomány",
+      "alt": [
+        "gyokertartomany",
+        "gyökér tartomány",
+        "root domain"
+      ]
+    },
+    {
+      "t": "mc",
+      "l": "tart",
+      "q": "Minimum hány tartományvezérlő kell egy tartományba, és mennyi az ajánlott?",
+      "a": "Legalább 1, ajánlott 2 vagy több",
+      "x": [
+        "Legalább 2, ajánlott 5",
+        "Pontosan 1",
+        "Legalább 3, ajánlott 3"
+      ],
+      "w": "A második DC a redundancia miatt kell: ha az egyik kiesik, a másik átveszi a szerepét."
+    },
+    {
+      "t": "mc",
+      "l": "tart",
+      "q": "Mi azonosítja az AD tartományt?",
+      "a": "Egy DNS-beli tartománynév",
+      "x": [
+        "Egy MAC-cím",
+        "Egy IP-cím",
+        "Egy RID"
+      ]
+    },
+    {
+      "t": "tf",
+      "l": "tart",
+      "q": "A tartományfa tartományainak összefüggő, szülő–gyerek viszonyú DNS nevei vannak.",
+      "ok": true
+    },
+    {
+      "t": "tf",
+      "l": "erdo",
+      "q": "Egy erdő különböző fái ugyanazt a DNS névteret használják.",
+      "ok": false,
+      "w": "Az erdőben a különböző fák különböző DNS névtereket alkotnak."
+    },
+    {
+      "t": "cloze",
+      "l": "tart",
+      "s": "A közös címtáradatbázis a [replikáció] alapegysége is.",
+      "x": [
+        "partíció",
+        "séma",
+        "erdő"
+      ]
+    },
+    {
+      "t": "mc",
+      "l": "ou",
+      "q": "Mi a szervezeti egység (OU) egyik fő szerepe?",
+      "a": "Rajta keresztül történik a csoportházirendek és a jogok delegálása",
+      "x": [
+        "Ez azonosítja a tartományt a DNS-ben",
+        "Ez tárolja a sémát",
+        "Ez osztja ki a RID-eket"
+      ]
+    },
+    {
+      "t": "tf",
+      "l": "ou",
+      "q": "Az OU-k szerinti felosztás a DNS-től függetlenül történik a tartományon belül.",
+      "ok": true
+    },
+    {
+      "t": "tf",
+      "l": "ou",
+      "q": "Magyarországon a több tartományos hálózat a jellemző.",
+      "ok": false,
+      "w": "Az egy tartományos a jellemző, a szervezetet OU-k fedik le."
+    }
+  ]
+}

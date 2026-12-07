@@ -1,0 +1,214 @@
+{
+  "unit": "win-ad",
+  "id": "ad-fsmo",
+  "order": 5,
+  "name": "FSMO szerepkörök",
+  "icon": "👑",
+  "color": "#4da3ff",
+  "sum": "Az 5 egyedi főkiszolgáló-művelet",
+  "learn": [
+    {
+      "id": "fsmo",
+      "title": "Mi az FSMO?",
+      "b": [
+        "Flexible Single Master Operations – egyedi főkiszolgáló műveletek.",
+        "Öt funkció, amely nem működhet elosztottan: csak egyetlen DC-n lehet a tartományban, illetve az erdőben.",
+        "Nem kell mind az ötnek ugyanazon a DC-n lennie.",
+        "Alapértelmezés: a tartományi szerepek a tartomány, az erdőszintűek az erdő első DC-jére kerülnek; utólag áthelyezhetők.",
+        "Ha a szerepet hordozó DC-t eltávolítjuk, a szerepet előbb át kell helyezni."
+      ]
+    },
+    {
+      "id": "tart",
+      "title": "A 3 tartományszintű szerep",
+      "b": [
+        "RID főkiszolgáló: relatív azonosítót (RID) ad ki az új objektumokhoz. Minden objektumot SID azonosít, ennek része a RID. 200-as RID-csomagokat oszt ki a DC-knek (így hálózati leállásnál is tudnak objektumot létrehozni).",
+        "PDC emulátor: a Windows 2000 előtti kliensek felé NT-s elsődleges tartományvezérlőnek (PDC) mutatja magát; kezeli a bejelentkezéseket, jelszóváltoztatásokat, és szinkronizálja a DC-k idejét (Windows Time).",
+        "Infrastruktúra főkiszolgáló: több tartomány esetén kezeli a más tartományok objektumaira mutató hivatkozásokat; kiesésekor a más tartománybeli objektumok nem érhetők el."
+      ]
+    },
+    {
+      "id": "erdo",
+      "title": "A 2 erdőszintű szerep",
+      "b": [
+        "Tartománynév-nyilvántartási főkiszolgáló (Domain Naming Master): új tartományok hozzáadása, régiek törlése; a tartományok és fák kapcsolatai csak itt módosíthatók.",
+        "Séma főkiszolgáló (Schema Master): a séma módosításai ezen végezhetők, onnan replikálódnak a többi DC-re.",
+        "Memóriatrükk: erdő szinten a „nevek és a séma”, tartomány szinten a „RID, PDC, Infra”."
+      ]
+    }
+  ],
+  "cards": [
+    {
+      "t": "type",
+      "l": "fsmo",
+      "q": "Mi az FSMO rövidítés feloldása?",
+      "a": "Flexible Single Master Operations",
+      "alt": [
+        "flexible single master operations",
+        "egyedi főkiszolgáló műveletek",
+        "egyedi fokiszolgalo muveletek"
+      ]
+    },
+    {
+      "t": "mc",
+      "l": "fsmo",
+      "q": "Hány FSMO szerepkör van?",
+      "a": "5",
+      "x": [
+        "3",
+        "4",
+        "7"
+      ]
+    },
+    {
+      "t": "sort",
+      "l": "fsmo",
+      "q": "Tartomány szintű vagy erdő szintű FSMO szerep?",
+      "cats": [
+        "Tartomány szintű",
+        "Erdő szintű"
+      ],
+      "ca": [
+        "RID főkiszolgáló",
+        "PDC emulátor",
+        "Infrastruktúra főkiszolgáló"
+      ],
+      "cb": [
+        "Tartománynév-nyilvántartási főkiszolgáló",
+        "Séma főkiszolgáló"
+      ]
+    },
+    {
+      "t": "tf",
+      "l": "fsmo",
+      "q": "Mind az öt FSMO szerepnek ugyanazon a DC-n kell futnia.",
+      "ok": false,
+      "w": "Nem feltétlenül; alapértelmezés szerint az első DC-re kerülnek, de áthelyezhetők."
+    },
+    {
+      "t": "mc",
+      "l": "fsmo",
+      "q": "Hová kerülnek alapértelmezés szerint az erdőszintű szerepek?",
+      "a": "Az erdő legelső tartományvezérlőjére",
+      "x": [
+        "A legújabb DC-re",
+        "Véletlenszerű DC-re",
+        "A globális katalógusba"
+      ]
+    },
+    {
+      "t": "mc",
+      "l": "tart",
+      "q": "Mit csinál a RID főkiszolgáló?",
+      "a": "Relatív azonosítókat (RID) oszt ki az új objektumokhoz",
+      "x": [
+        "Szinkronizálja az időt",
+        "Új tartományokat vesz fel",
+        "Módosítja a sémát"
+      ]
+    },
+    {
+      "t": "mc",
+      "l": "tart",
+      "q": "Hány darabos RID-csomagokat oszt ki a RID főkiszolgáló a DC-knek?",
+      "a": "200",
+      "x": [
+        "50",
+        "500",
+        "1000"
+      ]
+    },
+    {
+      "t": "cloze",
+      "l": "tart",
+      "s": "Minden objektumot egy [SID] (biztonsági azonosító) azonosít, amelynek része a [RID].",
+      "x": [
+        "GUID",
+        "DN",
+        "UPN"
+      ]
+    },
+    {
+      "t": "mc",
+      "l": "tart",
+      "q": "Melyik szerep szinkronizálja a tartományvezérlők idejét (Windows Time)?",
+      "a": "PDC emulátor",
+      "x": [
+        "RID főkiszolgáló",
+        "Infrastruktúra főkiszolgáló",
+        "Séma főkiszolgáló"
+      ]
+    },
+    {
+      "t": "mc",
+      "l": "tart",
+      "q": "Melyik szerep kezeli a Windows 2000 előtti kliensek bejelentkezését és a jelszóváltoztatásokat?",
+      "a": "PDC emulátor",
+      "x": [
+        "Tartománynév-nyilvántartási főkiszolgáló",
+        "Globális katalógus",
+        "RID főkiszolgáló"
+      ]
+    },
+    {
+      "t": "mc",
+      "l": "tart",
+      "q": "Melyik szerepre van igazán csak több tartományos hálózatban szükség?",
+      "a": "Infrastruktúra főkiszolgáló",
+      "x": [
+        "PDC emulátor",
+        "RID főkiszolgáló",
+        "Séma főkiszolgáló"
+      ]
+    },
+    {
+      "t": "mc",
+      "l": "erdo",
+      "q": "Melyik szerep szabályozza új tartományok hozzáadását és törlését az erdőben?",
+      "a": "Tartománynév-nyilvántartási főkiszolgáló (Domain Naming Master)",
+      "x": [
+        "Séma főkiszolgáló",
+        "Infrastruktúra főkiszolgáló",
+        "PDC emulátor"
+      ]
+    },
+    {
+      "t": "mc",
+      "l": "erdo",
+      "q": "Melyik DC-n végezhető el a séma módosítása?",
+      "a": "A séma főkiszolgálón (Schema Master)",
+      "x": [
+        "Bármelyik DC-n",
+        "A PDC emulátoron",
+        "A RID főkiszolgálón"
+      ]
+    },
+    {
+      "t": "match",
+      "l": "tart",
+      "q": "Párosítsd a szerepet a feladatával!",
+      "pairs": [
+        [
+          "RID főkiszolgáló",
+          "relatív azonosítók kiosztása"
+        ],
+        [
+          "PDC emulátor",
+          "időszinkron, jelszóváltoztatás"
+        ],
+        [
+          "Infrastruktúra főkiszolgáló",
+          "más tartományok objektumaira mutató hivatkozások"
+        ],
+        [
+          "Domain Naming Master",
+          "tartományok felvétele, törlése"
+        ],
+        [
+          "Schema Master",
+          "a séma módosítása"
+        ]
+      ]
+    }
+  ]
+}

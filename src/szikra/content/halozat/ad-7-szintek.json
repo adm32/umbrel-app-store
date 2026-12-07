@@ -1,0 +1,141 @@
+{
+  "unit": "win-ad",
+  "id": "ad-szintek",
+  "order": 7,
+  "name": "Működési szintek",
+  "icon": "📶",
+  "color": "#4da3ff",
+  "sum": "DFL, FFL és a verziók újdonságai",
+  "learn": [
+    {
+      "id": "alap",
+      "title": "Működési szintek alapjai",
+      "b": [
+        "Tartományi működési szint (Domain Functional Level – DFL) és erdő működési szint (Forest Functional Level – FFL), külön állíthatók.",
+        "A szint a támogatott szolgáltatások körét határozza meg, és a Windows Server verzióhoz kötődik.",
+        "Szintemelés kizárhatja a régebbi DC-k csatolását (tagkiszolgálóként a gép még a tartomány tagja maradhat).",
+        "Az emelést a tartományvezérlőkön kell végrehajtani, és általában nem vonható vissza.",
+        "A tartomány szintje a leggyengébb (legrégebbi) DC-hez igazodik, az erdőé a tartományok szintjéhez."
+      ]
+    },
+    {
+      "id": "verz",
+      "title": "Verziók – amit tudni kell",
+      "b": [
+        "2008 R2: AD Recycle Bin (lomtár – törölt objektumok visszaállítása), Managed Service Accounts, Fine-Grained Password Policies.",
+        "2012 / 2012 R2: Dynamic Access Control (DAC), virtualizált AD támogatás (VM-GenerationID).",
+        "2016: Privileged Access Management (PAM).",
+        "2019: Authentication Silos fejlesztései, jobb auditálás.",
+        "2022: Secure LDAP (LDAPS) alapértelmezett, jobb Azure AD kompatibilitás.",
+        "2025 (előzetes): Delegated Managed Service Accounts (dMSA)."
+      ]
+    }
+  ],
+  "cards": [
+    {
+      "t": "type",
+      "l": "alap",
+      "q": "Mi a DFL rövidítés feloldása?",
+      "a": "Domain Functional Level",
+      "alt": [
+        "domain functional level",
+        "tartományi működési szint"
+      ]
+    },
+    {
+      "t": "type",
+      "l": "alap",
+      "q": "Mi az FFL rövidítés feloldása?",
+      "a": "Forest Functional Level",
+      "alt": [
+        "forest functional level",
+        "erdő működési szint"
+      ]
+    },
+    {
+      "t": "tf",
+      "l": "alap",
+      "q": "A működési szint emelése általában visszavonható.",
+      "ok": false,
+      "w": "Általában nem vonható vissza – ezt mindenképp számolni kell."
+    },
+    {
+      "t": "tf",
+      "l": "alap",
+      "q": "Szintemelés után egy régebbi kiszolgáló tagkiszolgálóként továbbra is a tartomány tagja lehet.",
+      "ok": true,
+      "w": "Csak tartományvezérlőként nem csatolható."
+    },
+    {
+      "t": "mc",
+      "l": "alap",
+      "q": "Mi a működési szintek közötti legfontosabb különbség?",
+      "a": "A támogatott szolgáltatások köre",
+      "x": [
+        "A felhasználók száma",
+        "A hálózat sebessége",
+        "A partíciók száma"
+      ]
+    },
+    {
+      "t": "match",
+      "l": "verz",
+      "q": "Melyik verzióval jelent meg?",
+      "pairs": [
+        [
+          "2008 R2",
+          "AD Recycle Bin"
+        ],
+        [
+          "2012",
+          "Dynamic Access Control"
+        ],
+        [
+          "2016",
+          "Privileged Access Management"
+        ],
+        [
+          "2022",
+          "LDAPS alapértelmezett"
+        ],
+        [
+          "2025",
+          "dMSA"
+        ]
+      ]
+    },
+    {
+      "t": "mc",
+      "l": "verz",
+      "q": "Melyik funkció teszi lehetővé a törölt AD-objektumok visszaállítását?",
+      "a": "Active Directory Recycle Bin (lomtár)",
+      "x": [
+        "Dynamic Access Control",
+        "Authentication Silos",
+        "VM-GenerationID"
+      ]
+    },
+    {
+      "t": "mc",
+      "l": "verz",
+      "q": "Mire jó a Fine-Grained Password Policies?",
+      "a": "Finomhangolt jelszabályzatok",
+      "x": [
+        "Hibrid hitelesítés",
+        "Jobb replikáció",
+        "Virtualizált DC-k"
+      ]
+    },
+    {
+      "t": "mc",
+      "l": "alap",
+      "q": "Mihez kell igazítani a tartomány működési szintjét?",
+      "a": "Ahhoz, hogy legalább milyen verziójú DC-k működnek a tartományban",
+      "x": [
+        "A kliensgépek számához",
+        "Az internet sebességéhez",
+        "A globális katalógusok számához"
+      ]
+    }
+  ]
+}

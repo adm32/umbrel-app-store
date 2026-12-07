@@ -1,0 +1,130 @@
+{
+  "unit": "win-hv",
+  "id": "hv-lemezek",
+  "order": 5,
+  "name": "VHDX és lemeztípusok",
+  "icon": "💿",
+  "color": "#9b7bff",
+  "sum": "VHD vs VHDX, Fixed, Dynamic, Differencing",
+  "learn": [
+    {
+      "id": "vhdx",
+      "title": "VHDX",
+      "b": [
+        "A Hyper-V virtuális lemezformátuma.",
+        "Előnyei: nagyobb kapacitás, jobb adatvédelem, jobb teljesítmény.",
+        "VHD: max. 2 TB, nem modern, alacsonyabb hibatűrés. VHDX: max. 64 TB, modern, magasabb hibatűrés."
+      ]
+    },
+    {
+      "id": "tip",
+      "title": "A VHDX típusai",
+      "b": [
+        "Fixed Size: a teljes méret azonnal lefoglalódik (100 GB-os lemez = azonnal 100 GB). Előny: nagyobb teljesítmény.",
+        "Dynamically Expanding: a fájl fokozatosan nő (100 GB-ot állítunk be, kezdetben csak 10–15 GB). Előny: helytakarékos.",
+        "Differencing Disk: szülő lemez alapján működik; főleg labor és oktatási környezetben."
+      ]
+    }
+  ],
+  "cards": [
+    {
+      "t": "mc",
+      "l": "vhdx",
+      "q": "Mekkora a VHDX maximális mérete?",
+      "a": "64 TB",
+      "x": [
+        "2 TB",
+        "16 TB",
+        "128 GB"
+      ]
+    },
+    {
+      "t": "mc",
+      "l": "vhdx",
+      "q": "Mekkora a régi VHD maximális mérete?",
+      "a": "2 TB",
+      "x": [
+        "64 TB",
+        "4 GB",
+        "16 TB"
+      ]
+    },
+    {
+      "t": "sort",
+      "l": "vhdx",
+      "q": "VHD vagy VHDX?",
+      "cats": [
+        "VHD",
+        "VHDX"
+      ],
+      "ca": [
+        "max. 2 TB",
+        "alacsonyabb hibatűrés"
+      ],
+      "cb": [
+        "max. 64 TB",
+        "modern formátum",
+        "magasabb hibatűrés"
+      ]
+    },
+    {
+      "t": "match",
+      "l": "tip",
+      "q": "Párosítsd a lemeztípust a jellemzőjével!",
+      "pairs": [
+        [
+          "Fixed Size",
+          "a teljes méret azonnal lefoglalódik"
+        ],
+        [
+          "Dynamically Expanding",
+          "a fájl fokozatosan nő"
+        ],
+        [
+          "Differencing Disk",
+          "szülő lemez alapján működik"
+        ]
+      ]
+    },
+    {
+      "t": "mc",
+      "l": "tip",
+      "q": "Melyik lemeztípus a leghelytakarékosabb?",
+      "a": "Dynamically Expanding",
+      "x": [
+        "Fixed Size",
+        "Pass-through",
+        "VHD"
+      ]
+    },
+    {
+      "t": "mc",
+      "l": "tip",
+      "q": "Melyik lemeztípusnak nagyobb a teljesítménye?",
+      "a": "Fixed Size",
+      "x": [
+        "Dynamically Expanding",
+        "Differencing Disk",
+        "Mindegyik egyforma"
+      ]
+    },
+    {
+      "t": "mc",
+      "l": "tip",
+      "q": "Hol használják főleg a Differencing Disket?",
+      "a": "Labor és oktatási környezetben",
+      "x": [
+        "Éles adatbázis-szervereken",
+        "Mentésre",
+        "RAID 5 tömbben"
+      ]
+    },
+    {
+      "t": "tf",
+      "l": "tip",
+      "q": "100 GB-os Dynamically Expanding lemez kezdetben is 100 GB helyet foglal.",
+      "ok": false,
+      "w": "Fokozatosan nő, kezdetben csak 10–15 GB lehet."
+    }
+  ]
+}

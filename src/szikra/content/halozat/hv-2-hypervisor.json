@@ -1,0 +1,148 @@
+{
+  "unit": "win-hv",
+  "id": "hv-hypervisor",
+  "order": 2,
+  "name": "Hypervisor és típusai",
+  "icon": "🧱",
+  "color": "#9b7bff",
+  "sum": "Type 1 (bare metal) és Type 2, a Hyper-V helye",
+  "learn": [
+    {
+      "id": "hyp",
+      "title": "Mi a hypervisor?",
+      "b": [
+        "A virtualizációt megvalósító szoftverréteg.",
+        "Feladatai: VM-ek létrehozása, erőforrások kiosztása, hardver virtualizálása, VM-ek kezelése."
+      ]
+    },
+    {
+      "id": "tip",
+      "title": "Type 1 és Type 2",
+      "b": [
+        "Type 1 (Bare Metal): közvetlenül a hardveren fut. Példák: Microsoft Hyper-V, VMware ESXi, Citrix XenServer. Előny: nagy teljesítmény, magas biztonság.",
+        "Type 2: operációs rendszer felett fut. Példák: Oracle VirtualBox, VMware Workstation. Előny: könnyű használat."
+      ]
+    },
+    {
+      "id": "hv",
+      "title": "Miért Type 1 a Hyper-V?",
+      "b": [
+        "„Határeset”: bekapcsolva úgy tűnik, mintha a Windows felett futna.",
+        "Valójában a Hyper-V hypervisor kerül közvetlenül a hardver fölé, a Windows is egy speciális partícióban fut.",
+        "Hardver → Hyper-V hypervisor → Windows host OS (Parent Partition) és virtuális gépek (Child Partitions).",
+        "Hyper-V-vel: VM-ek, Windows és Linux rendszerek, virtuális hálózatok, szerverkörnyezetek."
+      ]
+    }
+  ],
+  "cards": [
+    {
+      "t": "mc",
+      "l": "hyp",
+      "q": "Mi a hypervisor?",
+      "a": "A virtualizációt megvalósító szoftverréteg",
+      "x": [
+        "Egy virtuális merevlemez-formátum",
+        "Egy virtuális kapcsoló",
+        "A gép BIOS-a"
+      ]
+    },
+    {
+      "t": "sort",
+      "l": "tip",
+      "q": "Type 1 vagy Type 2 hypervisor?",
+      "cats": [
+        "Type 1 (bare metal)",
+        "Type 2"
+      ],
+      "ca": [
+        "Microsoft Hyper-V",
+        "VMware ESXi",
+        "Citrix XenServer"
+      ],
+      "cb": [
+        "Oracle VirtualBox",
+        "VMware Workstation"
+      ]
+    },
+    {
+      "t": "mc",
+      "l": "tip",
+      "q": "Hol fut a Type 1 (bare metal) hypervisor?",
+      "a": "Közvetlenül a hardveren",
+      "x": [
+        "Egy operációs rendszer felett",
+        "A böngészőben",
+        "Egy virtuális gépen belül"
+      ]
+    },
+    {
+      "t": "mc",
+      "l": "tip",
+      "q": "Mi a Type 2 hypervisor fő előnye?",
+      "a": "Könnyű használat",
+      "x": [
+        "Nagy teljesítmény",
+        "Magas biztonság",
+        "Nem kell hozzá operációs rendszer"
+      ]
+    },
+    {
+      "t": "mc",
+      "l": "tip",
+      "q": "Mi a Type 1 hypervisor két előnye?",
+      "a": "Nagy teljesítmény és magas biztonság",
+      "x": [
+        "Könnyű használat és ingyenesség",
+        "Kis memóriaigény és GUI",
+        "Csak Linuxon fut"
+      ]
+    },
+    {
+      "t": "tf",
+      "l": "hv",
+      "q": "A Hyper-V hivatalosan Type 2 hypervisor, mert a Windows felett fut.",
+      "ok": false,
+      "w": "Type 1: bekapcsolás után a hypervisor kerül a hardver fölé, a Windows a Parent Partitionben fut."
+    },
+    {
+      "t": "order",
+      "l": "hv",
+      "q": "Tedd sorba a rétegeket alulról felfelé (bekapcsolt Hyper-V)!",
+      "items": [
+        "Hardver",
+        "Hyper-V hypervisor",
+        "Windows host OS és VM-ek (partíciók)"
+      ]
+    },
+    {
+      "t": "match",
+      "l": "hv",
+      "q": "Párosítsd!",
+      "pairs": [
+        [
+          "Parent Partition",
+          "a Windows host OS"
+        ],
+        [
+          "Child Partitions",
+          "a virtuális gépek"
+        ],
+        [
+          "Hypervisor",
+          "közvetlenül a hardver felett"
+        ]
+      ]
+    },
+    {
+      "t": "type",
+      "l": "hv",
+      "q": "Hogy hívják azt a partíciót, amelyben a Windows host fut a Hyper-V alatt?",
+      "a": "Parent Partition",
+      "alt": [
+        "parent partition",
+        "szülő partíció",
+        "szulo particio"
+      ]
+    }
+  ]
+}

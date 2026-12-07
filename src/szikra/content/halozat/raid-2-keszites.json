@@ -1,0 +1,131 @@
+{
+  "unit": "win-raid",
+  "id": "raid-keszites",
+  "order": 2,
+  "name": "RAID kötet készítése",
+  "icon": "🛠️",
+  "color": "#ffb347",
+  "sum": "Lemezek → tárolókészlet → virtuális lemez → kötet",
+  "learn": [
+    {
+      "id": "lepes",
+      "title": "A lépések (Windows Server, Kiszolgálókezelő)",
+      "b": [
+        "1. Hyper-V-ben a VM beállításainál: SCSI-vezérlő → Merevlemez → Hozzáadás (új virtuális lemezek felcsatolása).",
+        "2. Kiszolgálókezelő → Fájl- és tárolási szolgáltatások → Kötetek → Lemezek.",
+        "3. Az Offline lemez: jobb klikk → Online állapotba helyezés (figyelmeztetés → Igen).",
+        "4. Ismeretlen partíciójú lemez: Inicializálás → GPT lemez lesz (minden adat törlődik → Igen).",
+        "5. Tárolókészletek → Primordial (rendelkezésre álló lemezek) → Új tárolókészlet… → név (pl. HDD_RAID1) → fizikai lemezek kijelölése → Létrehozás.",
+        "6. Új virtuális lemez varázsló: készlet, név, tárolási elrendezés (Simple / Mirror / Parity), létesítés típusa (Vékony / Rögzített), méret.",
+        "7. Új kötet varázsló: méret, meghajtóbetűjel (pl. D), fájlrendszer NTFS, kötetcímke (pl. ADAT1) → kész."
+      ]
+    },
+    {
+      "id": "elr",
+      "title": "Elrendezések a varázslóban",
+      "b": [
+        "Mirror (tükrözés): két vagy három adatpéldány; 1 lemez kiesése ellen legalább 2 lemez kell, 2 lemez kiesése ellen legalább 5.",
+        "Parity: paritással véd (mint a RAID 5).",
+        "Létesítés: Vékony = szükség szerint foglal a készletből; Rögzített = a kötet méretével egyező területet foglal azonnal."
+      ]
+    }
+  ],
+  "cards": [
+    {
+      "t": "order",
+      "l": "lepes",
+      "q": "Tedd sorba a RAID kötet készítésének lépéseit!",
+      "items": [
+        "Virtuális lemezek hozzáadása (SCSI-vezérlő)",
+        "Lemezek online állapotba helyezése",
+        "Inicializálás (GPT)",
+        "Új tárolókészlet",
+        "Új virtuális lemez (elrendezés: Mirror)",
+        "Új kötet (betűjel, NTFS)"
+      ]
+    },
+    {
+      "t": "mc",
+      "l": "lepes",
+      "q": "Hol kezeljük a lemezeket a Kiszolgálókezelőben?",
+      "a": "Fájl- és tárolási szolgáltatások → Kötetek → Lemezek",
+      "x": [
+        "Helyi kiszolgáló → Tulajdonságok",
+        "DHCP → Hatókörök",
+        "Active Directory → Felhasználók"
+      ]
+    },
+    {
+      "t": "mc",
+      "l": "lepes",
+      "q": "Mit kell tenni először egy Offline állapotú új lemezzel?",
+      "a": "Online állapotba helyezni",
+      "x": [
+        "Formázni FAT32-re",
+        "Törölni",
+        "Kiadni"
+      ]
+    },
+    {
+      "t": "mc",
+      "l": "lepes",
+      "q": "Milyen partíciós stílusú lesz a lemez inicializálás után?",
+      "a": "GPT",
+      "x": [
+        "MBR",
+        "FAT32",
+        "NTFS"
+      ]
+    },
+    {
+      "t": "mc",
+      "l": "lepes",
+      "q": "Hol hozunk létre új tárolókészletet?",
+      "a": "Tárolókészletek → Primordial → Új tárolókészlet…",
+      "x": [
+        "Lemezek → Kiadási lemez",
+        "Megosztások → Új megosztás",
+        "iSCSI → Új virtuális lemez"
+      ]
+    },
+    {
+      "t": "mc",
+      "l": "elr",
+      "q": "Melyik elrendezést választjuk tükrözéshez (RAID 1-szerű kötet)?",
+      "a": "Mirror",
+      "x": [
+        "Simple",
+        "Parity",
+        "Thin"
+      ]
+    },
+    {
+      "t": "mc",
+      "l": "elr",
+      "q": "Mi a Rögzített létesítés?",
+      "a": "A kötet méretével egyező területet foglal azonnal a készletből",
+      "x": [
+        "Szükség szerint foglal helyet",
+        "Nem foglal helyet",
+        "Csak olvasható kötet"
+      ]
+    },
+    {
+      "t": "mc",
+      "l": "lepes",
+      "q": "Milyen fájlrendszert ad a kötetnek a példa?",
+      "a": "NTFS",
+      "x": [
+        "FAT32",
+        "exFAT",
+        "ext4"
+      ]
+    },
+    {
+      "t": "tf",
+      "l": "lepes",
+      "q": "Az inicializálás minden adatot töröl a lemezről.",
+      "ok": true
+    }
+  ]
+}

@@ -1,0 +1,91 @@
+{
+  "unit": "win-hv",
+  "id": "hv-alap",
+  "order": 1,
+  "name": "A virtualizáció alapjai",
+  "icon": "🧊",
+  "color": "#9b7bff",
+  "sum": "Mi a VM, előnyök, hátrányok",
+  "learn": [
+    {
+      "id": "vm",
+      "title": "Mi a virtualizáció?",
+      "b": [
+        "Egyetlen fizikai gépen több virtuális gép (Virtual Machine – VM) fut egyszerre.",
+        "A VM úgy viselkedik, mint egy valódi gép: saját operációs rendszer, saját tárhely, saját memória, saját hálózati kapcsolat.",
+        "A VM-ek egymástól függetlenül működnek."
+      ]
+    },
+    {
+      "id": "elony",
+      "title": "Előnyök és hátrányok",
+      "b": [
+        "Előnyök (7): jobb hardverkihasználás, költségcsökkentés, egyszerű tesztkörnyezet, gyors telepítés, biztonságos elkülönítés, egyszerű mentés és visszaállítás, szerverkonszolidáció.",
+        "Hátrányok (4): nagyobb hardverigény, több memória kell, komplexebb üzemeltetés, erőforrás-megosztás miatti teljesítménycsökkenés."
+      ]
+    }
+  ],
+  "cards": [
+    {
+      "t": "mc",
+      "l": "vm",
+      "q": "Mi a virtualizáció?",
+      "a": "Egy fizikai gépen több virtuális gép fut egyszerre",
+      "x": [
+        "Több fizikai gép egy hálózatba kötése",
+        "Egy program futtatása a felhőben",
+        "A merevlemez partícionálása"
+      ]
+    },
+    {
+      "t": "tf",
+      "l": "vm",
+      "q": "A virtuális gépeknek saját operációs rendszerük, memóriájuk és hálózati kapcsolatuk van.",
+      "ok": true
+    },
+    {
+      "t": "tf",
+      "l": "vm",
+      "q": "Ha az egyik VM lefagy, a többi VM is leáll, mert közös a rendszerük.",
+      "ok": false,
+      "w": "A VM-ek egymástól függetlenül működnek."
+    },
+    {
+      "t": "sort",
+      "l": "elony",
+      "q": "Előny vagy hátrány?",
+      "cats": [
+        "Előny",
+        "Hátrány"
+      ],
+      "ca": [
+        "szerverkonszolidáció",
+        "egyszerű mentés és visszaállítás",
+        "biztonságos elkülönítés",
+        "költségcsökkentés"
+      ],
+      "cb": [
+        "nagyobb hardverigény",
+        "komplexebb üzemeltetés",
+        "teljesítménycsökkenés az erőforrás-megosztás miatt"
+      ]
+    },
+    {
+      "t": "mc",
+      "l": "elony",
+      "q": "Melyik a virtualizáció hátránya?",
+      "a": "Több memória szükséges",
+      "x": [
+        "Gyors telepítés",
+        "Jobb hardverkihasználás",
+        "Egyszerű tesztelési környezet"
+      ]
+    },
+    {
+      "t": "flash",
+      "l": "elony",
+      "q": "Sorolj fel 4 előnyt és 2 hátrányt!",
+      "a": "Előny: jobb hardverkihasználás, költségcsökkentés, egyszerű teszt, gyors telepítés, elkülönítés, mentés/visszaállítás, szerverkonszolidáció. Hátrány: nagyobb hardverigény, több RAM, komplexebb üzemeltetés, teljesítménycsökkenés."
+    }
+  ]
+}

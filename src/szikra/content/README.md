@@ -1,6 +1,6 @@
 # Szikra study material
 
-One folder per subject (`magyar/`, later `tori/`, `matek/`). Each folder has a `subject.json`
+One folder per subject (`magyar/`, `halozat/`, later `tori/`, `matek/`). The study sets of all of a profile's subjects are listed together in „Mit tanulsz most?”. Each folder has a `subject.json`
 (name, icon, colour, units, and `for`: the profile ids who study it, e.g. `["hanna"]`) and one JSON file per topic.
 A unit can have a `group` (e.g. `"Szóbeli tételek"`, with `groupIcon` on one of them). Each group, and each
 unit without one, is a study set: after picking a profile you choose a set („Mit tanulsz most?”), and the

@@ -1,0 +1,152 @@
+{
+  "unit": "win-ad",
+  "id": "ad-replikacio",
+  "order": 4,
+  "name": "Replikáció és partíciók",
+  "icon": "🔁",
+  "color": "#4da3ff",
+  "sum": "Multimaster replikáció, laza konzisztencia, 4 címtárpartíció",
+  "learn": [
+    {
+      "id": "repl",
+      "title": "Replikáció",
+      "b": [
+        "Az AD adatbázisa több DC-n tárolódik, ezek automatikusan szinkronizálnak: ez a replikáció.",
+        "Minden replika (címtárpéldány) egyenértékű: a módosítás bármelyik DC-n elvégezhető – több főkiszolgálós (multimaster) replikáció.",
+        "A replikáció az attribútumok (tulajdonságok) szintjén történik, nem az objektumokén.",
+        "Ha ugyanannak az objektumnak ugyanazt a tulajdonságát több helyen módosítják, a későbbi módosítás az érvényes.",
+        "Laza konzisztencia: a példányok átmenetileg eltérhetnek, a teljes replikáció során ez feloldódik."
+      ]
+    },
+    {
+      "id": "part",
+      "title": "A címtárpartíciók",
+      "b": [
+        "Minden címtárpéldány legalább 3, általában 4 partícióból áll; ezek külön részfák, egységként replikálódnak.",
+        "Séma partíció: az objektumok és tulajdonságaik definíciói (osztály- és attribútumdefiníciók). Erdő szinten minden DC-n ugyanaz.",
+        "Konfigurációs partíció: az AD topológiája, tartományok, fák, erdő adatai és a replikációs (meta)adatok. Az erdő minden DC-jén azonos.",
+        "Tartomány partíció: a hálózati erőforrások (felhasználók, csoportok, számítógépek…). Tartomány szinten minden DC-n azonos.",
+        "Alkalmazás partíció: Windows Server 2003-tól, opcionális, alkalmazás-specifikus adatok (pl. DNS-zónák); csak az érintett DC-k replikálják."
+      ]
+    }
+  ],
+  "cards": [
+    {
+      "t": "type",
+      "l": "repl",
+      "q": "Hogy hívják a tartományvezérlők közötti automatikus szinkronizációt?",
+      "a": "replikáció",
+      "alt": [
+        "replikacio",
+        "replication"
+      ]
+    },
+    {
+      "t": "mc",
+      "l": "repl",
+      "q": "Hogy hívják az AD replikációját, ahol bármelyik DC-n lehet módosítani?",
+      "a": "Több főkiszolgálós (multimaster) replikáció",
+      "x": [
+        "Egy főkiszolgálós (single master)",
+        "Elsődleges–másodlagos replikáció",
+        "Kézi replikáció"
+      ]
+    },
+    {
+      "t": "mc",
+      "l": "repl",
+      "q": "Milyen szinten történik az AD replikációja?",
+      "a": "Az attribútumok (tulajdonságok) szintjén",
+      "x": [
+        "Az objektumok szintjén",
+        "A teljes adatbázis szintjén",
+        "A fájlok szintjén"
+      ]
+    },
+    {
+      "t": "mc",
+      "l": "repl",
+      "q": "Ha ugyanazt a tulajdonságot két DC-n egyszerre módosítják, melyik lesz érvényes?",
+      "a": "A későbbi módosítás",
+      "x": [
+        "A korábbi módosítás",
+        "A PDC emulátoron végzett",
+        "Egyik sem, hibát jelez"
+      ]
+    },
+    {
+      "t": "tf",
+      "l": "repl",
+      "q": "Laza konzisztencia: a címtárpéldányok átmenetileg tartalmazhatnak eltérő adatokat.",
+      "ok": true
+    },
+    {
+      "t": "match",
+      "l": "part",
+      "q": "Melyik partíció mit tárol?",
+      "pairs": [
+        [
+          "Séma",
+          "objektumosztály- és attribútumdefiníciók"
+        ],
+        [
+          "Konfigurációs",
+          "topológia, tartományok, replikációs adatok"
+        ],
+        [
+          "Tartomány",
+          "felhasználók, csoportok, számítógépek"
+        ],
+        [
+          "Alkalmazás",
+          "pl. DNS-zónák"
+        ]
+      ]
+    },
+    {
+      "t": "mc",
+      "l": "part",
+      "q": "Hány partícióból áll egy címtárpéldány?",
+      "a": "Legalább 3, általában 4 vagy több",
+      "x": [
+        "Pontosan 2",
+        "Mindig 5",
+        "Legalább 6"
+      ]
+    },
+    {
+      "t": "tf",
+      "l": "part",
+      "q": "Az alkalmazás partíció kötelező, és minden DC replikálja.",
+      "ok": false,
+      "w": "Opcionális (2003-tól), és csak az érintett DC-k replikálják."
+    },
+    {
+      "t": "sort",
+      "l": "part",
+      "q": "Erdő szinten vagy tartomány szinten azonos?",
+      "cats": [
+        "Az egész erdőben azonos",
+        "Tartományonként azonos"
+      ],
+      "ca": [
+        "séma partíció",
+        "konfigurációs partíció"
+      ],
+      "cb": [
+        "tartomány partíció"
+      ]
+    },
+    {
+      "t": "mc",
+      "l": "part",
+      "q": "Melyik partícióban vannak a felhasználói fiókok?",
+      "a": "Tartomány partíció",
+      "x": [
+        "Séma partíció",
+        "Konfigurációs partíció",
+        "Alkalmazás partíció"
+      ]
+    }
+  ]
+}

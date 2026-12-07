@@ -1,0 +1,99 @@
+{
+  "unit": "win-konyv",
+  "id": "k-telepites",
+  "order": 1,
+  "name": "Telepítés, frissítés, migráció",
+  "icon": "📀",
+  "color": "#3ecf8e",
+  "sum": "Server 2008 / R2 újdonságai, frissítés vs migráció",
+  "learn": [
+    {
+      "id": "uj",
+      "title": "Windows Server 2008 és 2008 R2 újdonságai",
+      "b": [
+        "2008: Kiszolgálókezelő (szerepkörök telepítése egy helyről), RODC (csak olvasható tartományvezérlő), újraindítható címtárszolgáltatás, Server Core (GUI nélkül, parancssor, PowerShell), NAP (csak biztonságos gép csatlakozhat), IIS 7, Hyper-V.",
+        "2008 R2: csak 64 bites, max. 256 logikai processzor, SLAT, AD felügyeleti központ (ADAC), AD lomtár, offline tartományba léptetés, PowerShell 2.0, Terminal Services → Remote Desktop Services."
+      ]
+    },
+    {
+      "id": "frm",
+      "title": "Frissítés vagy migráció?",
+      "b": [
+        "Frissítés (In-place Upgrade): a programok és beállítások megmaradnak. Feltételek: kompatibilis hardver (driver), azonos architektúra (32 → 64 bit nem megy), támogatott kiadás, azonos nyelv.",
+        "Migráció: tiszta telepítés (Clean Install), utána a beállítások és adatok átvitele, programok újratelepítése.",
+        "Eszközök: Windows 7 frissítési tanácsadó (Upgrade Advisor), Windows áttelepítő (Easy Transfer), szerveren Windows Server Migration Tools (WSMT).",
+        "A telepített alkalmazásokat nem lehet migrálni (csak ha van hozzájuk áttelepítő)."
+      ]
+    }
+  ],
+  "cards": [
+    {
+      "t": "mc",
+      "l": "uj",
+      "q": "Mi a Server Core?",
+      "a": "GUI nélküli telepítés, parancssorból (PowerShell) kezelhető",
+      "x": [
+        "Egy virtuálisgép-típus",
+        "A kiszolgálókezelő új neve",
+        "Egy RAID szint"
+      ]
+    },
+    {
+      "t": "type",
+      "l": "uj",
+      "q": "Mi az RODC?",
+      "a": "csak olvasható tartományvezérlő",
+      "alt": [
+        "Read-Only Domain Controller",
+        "read only domain controller",
+        "csak olvashato tartomanyvezerlo"
+      ]
+    },
+    {
+      "t": "mc",
+      "l": "uj",
+      "q": "Mit csinál a NAP (Network Access Protection)?",
+      "a": "Csak a biztonságosnak tekinthető gépeket engedi csatlakozni",
+      "x": [
+        "IP-címeket oszt",
+        "Mentést készít",
+        "Webkiszolgálót futtat"
+      ]
+    },
+    {
+      "t": "tf",
+      "l": "uj",
+      "q": "A Windows Server 2008 R2-ből már csak 64 bites változat készült.",
+      "ok": true
+    },
+    {
+      "t": "mc",
+      "l": "frm",
+      "q": "Mi a különbség a frissítés és a migráció között?",
+      "a": "Frissítésnél a programok és beállítások megmaradnak; migrációnál tiszta telepítés után visszük át őket",
+      "x": [
+        "Nincs különbség",
+        "Migrációnál nem kell telepíteni",
+        "Frissítésnél mindent újra kell telepíteni"
+      ]
+    },
+    {
+      "t": "tf",
+      "l": "frm",
+      "q": "32 bites rendszerről helyben frissíthetünk 64 bitesre.",
+      "ok": false,
+      "w": "Azonos architektúra kell."
+    },
+    {
+      "t": "mc",
+      "l": "frm",
+      "q": "Melyik eszköz segíti a szerverek migrációját?",
+      "a": "Windows Server Migration Tools (WSMT)",
+      "x": [
+        "Windows Easy Transfer",
+        "Eszközkezelő",
+        "WAIK"
+      ]
+    }
+  ]
+}

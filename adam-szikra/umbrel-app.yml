@@ -2,7 +2,7 @@ manifestVersion: 1
 id: adam-szikra
 category: productivity
 name: Szikra
-version: "1.2.1"
+version: "1.3.0"
 tagline: Érettségi felkészülés rövid, játékos körökben
 icon: https://raw.githubusercontent.com/adm32/umbrel-app-store/main/adam-szikra/icon.svg
 description: >-
@@ -29,7 +29,7 @@ description: >-
   locked until the password is set on the profile page from the Umbrel address (port 4780).
 
 
-  First subject: Hungarian literature – Ady Endre (10 topics, 41 poems, about 450 cards) and three oral exam topics (Ady's love poetry, Mikszáth's peasant stories, Herczeg: Az élet kapuja). New
+  Subjects: Hungarian literature – Ady Endre (10 topics, 41 poems, about 450 cards) and three oral exam topics (Ady's love poetry, Mikszáth's peasant stories, Herczeg: Az élet kapuja), and Windows Server networking (Active Directory, Hyper-V, RAID, system administration; about 200 cards). New
   material is a JSON file in src/szikra/content. Progress is a small JSON file in the app's data
   folder (daily copy kept for 7 days); the app itself is one static program of about 10 MB.
 developer: Adam
@@ -45,6 +45,7 @@ defaultPassword: ""
 submitter: Adam
 submission: https://github.com/adm32/umbrel-app-store
 releaseNotes: >-
+  1.3.0 – új tantárgy: Hálózat – Windows Server („Windows dolgozat”): Active Directory, Virtualizáció és Hyper-V, RAID kötet, Rendszeradminisztráció (könyv) – 23 témakör rövid jegyzetekkel, 199 kártya; a „Mit tanulsz most?” minden tantárgy anyagát mutatja.
   1.2.1 – profilválasztás után „Mit tanulsz most?”: a főoldalon csak a választott anyag látszik (Szóbeli tételek vagy Ady Endre), a napi kör és az ismétlés is csak abból kérdez; tételenként saját oldal.
   1.2.0 – Szóbeli tételek: Ady szerelmi lírája, Mikszáth parasztábrázolása, Herczeg: Az élet kapuja – tételenként kis témákra bontva, felelet-vázlattal, „Egész tétel” és „Mind a 3 vegyesen” körrel, kifordítható „mondd el hangosan” kártyákkal; a dolgozat dátuma péntek reggelre ugrik.
   1.1.0 – mindenkinek saját tananyag (az Ady-anyag csak Ádámé, Hanna üres kezdőképernyőt kap); jelszavas nyilvános cím (4781-es port, pl. szikra.admcore.hu), a jelszót a profiloldalon lehet beállítani.

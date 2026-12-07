@@ -1,0 +1,113 @@
+{
+  "unit": "win-konyv",
+  "id": "k-gpo",
+  "order": 5,
+  "name": "PKI és csoportházirend",
+  "icon": "📜",
+  "color": "#3ecf8e",
+  "sum": "Tanúsítványok, CA; GPO tárolása, sorrend, érvényre jutás",
+  "learn": [
+    {
+      "id": "pki",
+      "title": "PKI röviden",
+      "b": [
+        "PKI = nyilvános kulcsú infrastruktúra; elemei: tanúsítvány, hitelesítésszolgáltató (CA), digitális aláírás, tanúsítvány-visszavonási lista.",
+        "Ha van AD: vállalati (Enterprise) típusú, legfelső szintű (gyökér) hitelesítésszolgáltatót kell telepíteni (első/egyetlen CA esetén).",
+        "Tanúsítványsablonok szerkesztésével és duplikálásával egyszerűbb lesz az igénylés."
+      ]
+    },
+    {
+      "id": "gpo",
+      "title": "Csoportházirend (GPO)",
+      "b": [
+        "Szabályozza a felhasználói környezetet, jogokat, korlátozásokat és a gépek beállításait központosítottan.",
+        "Tárolás: részben az AD-ban, részben a SYSVOL mappában; a replikációt a DFSR (elosztott fájlrendszer replikáció) végzi.",
+        "Hozzárendelhető: telephelyhez, tartományhoz, szervezeti egységhez (OU). Alapból a Default Domain Policy érvényes.",
+        "Eredő számítása: öröklődés, a hierarchiában közelebbi az erősebb, prioritás, öröklés blokkolása, öröklődés kikényszerítése.",
+        "Érvényre jutás: a számítógép rész az OS betöltődése után, a felhasználói rész a bejelentkezés után.",
+        "Fő kategóriák (mindkét ágban): beállítások, házirendek, szoftverbeállítások, Windows beállításai, felügyeleti sablonok."
+      ]
+    }
+  ],
+  "cards": [
+    {
+      "t": "mc",
+      "l": "pki",
+      "q": "Mi a PKI?",
+      "a": "Nyilvános kulcsú infrastruktúra (tanúsítványok, hitelesítésszolgáltató)",
+      "x": [
+        "Egy RAID szint",
+        "Egy virtuális kapcsoló",
+        "Egy FSMO szerep"
+      ]
+    },
+    {
+      "t": "mc",
+      "l": "pki",
+      "q": "Milyen hitelesítésszolgáltatót telepítsünk, ha van AD a hálózatban (első CA)?",
+      "a": "Vállalati (Enterprise) gyökér CA",
+      "x": [
+        "Önálló alárendelt CA",
+        "Nem kell CA",
+        "Bármilyen webes CA"
+      ]
+    },
+    {
+      "t": "mc",
+      "l": "gpo",
+      "q": "Hol tárolódnak a csoportházirend-objektumok?",
+      "a": "Részben az AD-ban, részben a SYSVOL mappában",
+      "x": [
+        "A kliens asztalán",
+        "Csak a registryben",
+        "Az Ntds.dit-ben kizárólag"
+      ]
+    },
+    {
+      "t": "sort",
+      "l": "gpo",
+      "q": "Mihez rendelhető GPO?",
+      "cats": [
+        "Rendelhető",
+        "Nem rendelhető"
+      ],
+      "ca": [
+        "telephely",
+        "tartomány",
+        "szervezeti egység (OU)"
+      ],
+      "cb": [
+        "biztonsági csoport",
+        "nyomtató"
+      ]
+    },
+    {
+      "t": "tf",
+      "l": "gpo",
+      "q": "A hierarchiában közelebb eső házirend az erősebb.",
+      "ok": true
+    },
+    {
+      "t": "mc",
+      "l": "gpo",
+      "q": "Mikor jut érvényre a GPO felhasználói része?",
+      "a": "A felhasználó bejelentkezése után",
+      "x": [
+        "Az OS betöltődése előtt",
+        "Csak újraindításkor",
+        "Hetente egyszer"
+      ]
+    },
+    {
+      "t": "mc",
+      "l": "gpo",
+      "q": "Mikor jut érvényre a GPO számítógép része?",
+      "a": "Az operációs rendszer betöltődése után",
+      "x": [
+        "A bejelentkezés után",
+        "Csak kézi frissítéskor",
+        "Soha"
+      ]
+    }
+  ]
+}

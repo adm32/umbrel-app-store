@@ -1,0 +1,173 @@
+{
+  "unit": "win-raid",
+  "id": "raid-szintek",
+  "order": 1,
+  "name": "RAID szintek",
+  "icon": "💽",
+  "color": "#ffb347",
+  "sum": "RAID 0, 1, 5, 6, 10 – minimum lemez, előny, hátrány",
+  "learn": [
+    {
+      "id": "mi",
+      "title": "Mi a RAID?",
+      "b": [
+        "Több különálló merevlemezt vagy SSD-t kapcsol össze egyetlen logikai egységgé: sebesség, nagyobb tárhely vagy adatbiztonság.",
+        "A RAID NEM helyettesíti a biztonsági mentést (véletlen törlés, zsarolóvírus ellen nem véd)."
+      ]
+    },
+    {
+      "id": "szint",
+      "title": "A RAID szintek",
+      "b": [
+        "RAID 0 (csíkozás / striping): min. 2 lemez; gyors, teljes kapacitás, de nincs redundancia – 1 lemez hibája = minden adat elvész.",
+        "RAID 1 (tükrözés / mirroring): min. 2 lemez; pontos másolat mindkét lemezen; 1 lemez kiesésével is fut; hasznos tárhely az összkapacitás fele.",
+        "RAID 5 (csíkozás elosztott paritással): min. 3 lemez; 1 lemez kiesése helyreállítható; jó kompromisszum tárhely, sebesség és biztonság között.",
+        "RAID 6 (dupla paritás): min. 4 lemez; 2 lemez egyidejű kiesését is elviseli; lassabb írás, több paritáskapacitás; nagyobb tömböknél.",
+        "RAID 10 (1+0, tükrözött csíkozás): min. 4 lemez; tükrözés biztonsága + csíkozás sebessége; hasznos kapacitás a fele."
+      ]
+    }
+  ],
+  "cards": [
+    {
+      "t": "tf",
+      "l": "mi",
+      "q": "A RAID kiváltja a biztonsági mentést.",
+      "ok": false,
+      "w": "Véletlen törlés vagy zsarolóvírus ellen nem véd."
+    },
+    {
+      "t": "match",
+      "l": "szint",
+      "q": "Párosítsd a RAID szintet a nevével!",
+      "pairs": [
+        [
+          "RAID 0",
+          "csíkozás (striping)"
+        ],
+        [
+          "RAID 1",
+          "tükrözés (mirroring)"
+        ],
+        [
+          "RAID 5",
+          "csíkozás elosztott paritással"
+        ],
+        [
+          "RAID 6",
+          "dupla paritás"
+        ],
+        [
+          "RAID 10",
+          "tükrözött csíkozás"
+        ]
+      ]
+    },
+    {
+      "t": "match",
+      "l": "szint",
+      "q": "Párosítsd: minimum lemez és jellemző!",
+      "pairs": [
+        [
+          "RAID 0",
+          "min. 2 lemez, nincs redundancia"
+        ],
+        [
+          "RAID 1",
+          "min. 2 lemez, fele kapacitás"
+        ],
+        [
+          "RAID 5",
+          "min. 3 lemez, 1 hibát bír"
+        ],
+        [
+          "RAID 6",
+          "min. 4 lemez, 2 hibát bír"
+        ]
+      ]
+    },
+    {
+      "t": "mc",
+      "l": "szint",
+      "q": "Melyik RAID-nél veszik el minden adat, ha 1 lemez tönkremegy?",
+      "a": "RAID 0",
+      "x": [
+        "RAID 1",
+        "RAID 5",
+        "RAID 10"
+      ]
+    },
+    {
+      "t": "mc",
+      "l": "szint",
+      "q": "Melyik RAID viseli el 2 lemez egyidejű kiesését?",
+      "a": "RAID 6",
+      "x": [
+        "RAID 5",
+        "RAID 1",
+        "RAID 0"
+      ]
+    },
+    {
+      "t": "mc",
+      "l": "szint",
+      "q": "Mennyi a hasznos tárhely RAID 1-nél?",
+      "a": "Az összkapacitás fele",
+      "x": [
+        "A teljes kapacitás",
+        "Egy lemezzel kevesebb",
+        "Két lemezzel kevesebb"
+      ]
+    },
+    {
+      "t": "mc",
+      "l": "szint",
+      "q": "Hány lemez kell minimum a RAID 5-höz?",
+      "a": "3",
+      "x": [
+        "2",
+        "4",
+        "5"
+      ]
+    },
+    {
+      "t": "mc",
+      "l": "szint",
+      "q": "Mivel állítja helyre a RAID 5 egy kiesett lemez adatait?",
+      "a": "Paritásadatokkal",
+      "x": [
+        "Tükörmásolattal",
+        "A mentésből",
+        "Nem tudja helyreállítani"
+      ]
+    },
+    {
+      "t": "sort",
+      "l": "szint",
+      "q": "Van redundancia (bírja 1 lemez kiesését)?",
+      "cats": [
+        "Igen",
+        "Nem"
+      ],
+      "ca": [
+        "RAID 1",
+        "RAID 5",
+        "RAID 6",
+        "RAID 10"
+      ],
+      "cb": [
+        "RAID 0"
+      ]
+    },
+    {
+      "t": "mc",
+      "l": "szint",
+      "q": "Melyik ötvözi a tükrözés biztonságát és a csíkozás sebességét?",
+      "a": "RAID 10",
+      "x": [
+        "RAID 0",
+        "RAID 5",
+        "RAID 6"
+      ]
+    }
+  ]
+}

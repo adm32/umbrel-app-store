@@ -1,0 +1,108 @@
+{
+  "unit": "win-ad",
+  "id": "ad-sema",
+  "order": 6,
+  "name": "Séma és globális katalógus",
+  "icon": "📐",
+  "color": "#4da3ff",
+  "sum": "Mire jó a séma, mi a GC",
+  "learn": [
+    {
+      "id": "sema",
+      "title": "A séma",
+      "b": [
+        "Az AD adatbázis szerkezetét írja le: az objektumosztályokat és azok tulajdonságait (attribútumait).",
+        "Meghatározza, mely attribútum kötelező és melyik opcionális, és mely osztályok lehetnek szülő objektumok.",
+        "Az alapértelmezett séma szinte mindig elég (pl. felhasználó: név, jelszó, csoporttagság, logon szkript, telefonszám, cím).",
+        "A sémamódosítás gyorsan replikálódik az egész erdőre, és nem vonható vissza (legfeljebb mentésből).",
+        "Sémabővítést végez pl. az Exchange Server telepítője, vagy a Windows Server 2003 → 2008 R2 migráció.",
+        "A címtárobjektum egy objektumosztály példánya; egy attribútum több osztályban is szerepelhet."
+      ]
+    },
+    {
+      "id": "gc",
+      "title": "Globális katalógus (Global Catalog – GC)",
+      "b": [
+        "Egy tartományvezérlői szerepkör.",
+        "A saját tartomány objektumain kívül az erdő összes objektumának alapadatait tárolja: saját tartományból teljes, a többiből részleges másolat.",
+        "Kereshető adatbázis az objektumok leggyakrabban keresett tulajdonságaival.",
+        "Alapértelmezés szerint az erdő első DC-je; áthelyezhető, és érdemes több GC-t üzemeltetni."
+      ]
+    }
+  ],
+  "cards": [
+    {
+      "t": "mc",
+      "l": "sema",
+      "q": "Mit ír le a séma?",
+      "a": "Az objektumosztályokat és azok attribútumait (az adatbázis szerkezetét)",
+      "x": [
+        "A replikáció ütemezését",
+        "A DC-k IP-címeit",
+        "A felhasználók jelszavait"
+      ]
+    },
+    {
+      "t": "tf",
+      "l": "sema",
+      "q": "A séma módosítása könnyen visszavonható.",
+      "ok": false,
+      "w": "Nem vonható vissza, csak mentésből visszaállítással."
+    },
+    {
+      "t": "mc",
+      "l": "sema",
+      "q": "Mi végez például sémabővítést?",
+      "a": "Az Exchange Server telepítője",
+      "x": [
+        "A Paint",
+        "A DHCP kliens",
+        "A ping parancs"
+      ]
+    },
+    {
+      "t": "tf",
+      "l": "sema",
+      "q": "A séma meghatározza, mely attribútumok kötelezők és melyek opcionálisak egy objektumosztálynál.",
+      "ok": true
+    },
+    {
+      "t": "cloze",
+      "l": "sema",
+      "s": "A címtárobjektum egy [objektumosztály] példánya, tulajdonságait az [attribútumok] tárolják.",
+      "x": [
+        "partíció",
+        "replika",
+        "tartomány"
+      ]
+    },
+    {
+      "t": "mc",
+      "l": "gc",
+      "q": "Mit tárol a globális katalógus?",
+      "a": "Az erdő összes objektumának alapadatait (saját tartomány teljes, a többi részleges)",
+      "x": [
+        "Csak a saját tartomány sémáját",
+        "A DNS-zónákat",
+        "A tranzakciós naplót"
+      ]
+    },
+    {
+      "t": "mc",
+      "l": "gc",
+      "q": "Melyik DC a globális katalógus alapértelmezés szerint?",
+      "a": "Az erdő első tartományvezérlője",
+      "x": [
+        "A PDC emulátor tartományának utolsó DC-je",
+        "Minden DC automatikusan",
+        "Egyik sem, kézzel kell beállítani"
+      ]
+    },
+    {
+      "t": "tf",
+      "l": "gc",
+      "q": "Érdemes több globális katalógust is üzemeltetni az erdőben.",
+      "ok": true
+    }
+  ]
+}

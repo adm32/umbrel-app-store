@@ -1,0 +1,153 @@
+{
+  "unit": "win-konyv",
+  "id": "k-objektumok",
+  "order": 4,
+  "name": "AD objektumok és csoportok",
+  "icon": "👥",
+  "color": "#3ecf8e",
+  "sum": "UPN, csoport típus és hatókör, A-G-DL-P, beépített csoportok",
+  "learn": [
+    {
+      "id": "obj",
+      "title": "Objektumok és bejelentkezés",
+      "b": [
+        "Biztonsági objektum (kaphat engedélyt): felhasználó, számítógép, biztonsági csoport. Információs objektum (nem kaphat): pl. névjegy (Contact), terjesztési csoport.",
+        "Azonosítók: SID (biztonsági azonosító), GUID, DN.",
+        "UPN (elsődleges felhasználónév): felhasználó@tartomány DNS neve, pl. user@vall.ceg.tld; az egész erdőben egyedi; a GC-ben is szerepel.",
+        "SAM név: NETBIOS-tartomány\\felhasználó (Windows 2000 előtti forma)."
+      ]
+    },
+    {
+      "id": "csop",
+      "title": "Csoport típusa és hatóköre",
+      "b": [
+        "Típus: biztonsági csoport (kaphat engedélyt) vagy terjesztési csoport (pl. csoportos levél, nem kaphat engedélyt). Átalakítható; a SID megmarad.",
+        "Tartományi helyi (Domain Local): csak a saját tartományában kap engedélyt.",
+        "Globális (Global): csak saját tartományából kaphat tagokat, de az erdő bármely tartományában kaphat engedélyt.",
+        "Univerzális (Universal): bármely tartomány felhasználója/csoportja tagja lehet (a tartományi helyi kivételével); tagságával együtt a GC-ben tárolódik."
+      ]
+    },
+    {
+      "id": "agdlp",
+      "title": "A-G-DL-P és beépített csoportok",
+      "b": [
+        "A-G-DL-P: a fiókot (Account) globális (Global) csoportba, azt tartományi helyi (Domain Local) csoportba tesszük, és ez kapja az engedélyt (Permission).",
+        "Globális csoport: munkaköri szerep szerint; tartományi helyi: erőforrásigény szerint.",
+        "Fontos csoportok: Enterprise Admins (vállalati rendszergazdák – az erdő minden tartományában), Schema Admins (séma módosítása), Domain Admins (tartománygazdák), Domain Users (minden új felhasználó, elsődleges csoport), Backup Operators, Account Operators.",
+        "OU vs csoport: az OU a tartomány állandó logikai szerkezete, GPO rendelhető hozzá és más tárolót is tartalmazhat; a csoport feladat szerint szerveződik."
+      ]
+    }
+  ],
+  "cards": [
+    {
+      "t": "sort",
+      "l": "obj",
+      "q": "Biztonsági vagy információs objektum?",
+      "cats": [
+        "Biztonsági",
+        "Információs"
+      ],
+      "ca": [
+        "felhasználói fiók",
+        "számítógépfiók",
+        "biztonsági csoport"
+      ],
+      "cb": [
+        "névjegy (Contact)",
+        "terjesztési csoport"
+      ]
+    },
+    {
+      "t": "mc",
+      "l": "obj",
+      "q": "Mi az UPN?",
+      "a": "felhasználó@tartomány formájú bejelentkezési név (pl. user@vall.ceg.tld)",
+      "x": [
+        "A tartomány NetBIOS neve",
+        "Egy csoporttípus",
+        "A DC IP-címe"
+      ]
+    },
+    {
+      "t": "mc",
+      "l": "csop",
+      "q": "Melyik csoport NEM kaphat hozzáférési engedélyt?",
+      "a": "Terjesztési csoport",
+      "x": [
+        "Biztonsági csoport",
+        "Globális biztonsági csoport",
+        "Univerzális biztonsági csoport"
+      ]
+    },
+    {
+      "t": "match",
+      "l": "csop",
+      "q": "Párosítsd a hatókört!",
+      "pairs": [
+        [
+          "Tartományi helyi",
+          "csak a saját tartományában kap engedélyt"
+        ],
+        [
+          "Globális",
+          "tagok csak a saját tartományából"
+        ],
+        [
+          "Univerzális",
+          "tagságával együtt a globális katalógusban"
+        ]
+      ]
+    },
+    {
+      "t": "order",
+      "l": "agdlp",
+      "q": "Tedd sorba az A-G-DL-P elv szerint!",
+      "items": [
+        "Felhasználói fiók (Account)",
+        "Globális csoport",
+        "Tartományi helyi csoport",
+        "Hozzáférési engedély (Permission)"
+      ]
+    },
+    {
+      "t": "type",
+      "l": "agdlp",
+      "q": "Mit jelent a DL az A-G-DL-P-ben?",
+      "a": "Domain Local",
+      "alt": [
+        "domain local",
+        "tartományi helyi",
+        "tartomanyi helyi"
+      ]
+    },
+    {
+      "t": "mc",
+      "l": "agdlp",
+      "q": "Melyik csoport tagjai rendszergazdák az erdő összes tartományában?",
+      "a": "Enterprise Admins (vállalati rendszergazdák)",
+      "x": [
+        "Domain Users",
+        "Backup Operators",
+        "Account Operators"
+      ]
+    },
+    {
+      "t": "mc",
+      "l": "agdlp",
+      "q": "Melyik csoportba kerül automatikusan minden új tartományi felhasználó?",
+      "a": "Domain Users (tartományfelhasználók)",
+      "x": [
+        "Domain Admins",
+        "Guests",
+        "Schema Admins"
+      ]
+    },
+    {
+      "t": "tf",
+      "l": "csop",
+      "q": "Biztonsági csoportot terjesztési csoporttá alakítva a SID-je törlődik.",
+      "ok": false,
+      "w": "Megmarad, csak inaktív lesz; visszaalakítva az engedélyek újra élnek."
+    }
+  ]
+}

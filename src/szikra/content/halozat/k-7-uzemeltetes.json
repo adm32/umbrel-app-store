@@ -1,0 +1,132 @@
+{
+  "unit": "win-konyv",
+  "id": "k-uzemeltetes",
+  "order": 7,
+  "name": "Tömeges telepítés, üzemeltetés, mentés",
+  "icon": "🧰",
+  "color": "#3ecf8e",
+  "sum": "WDS, PXE, eseménynapló, mentés és visszaállítás",
+  "learn": [
+    {
+      "id": "wds",
+      "title": "Tömeges telepítés (WDS)",
+      "b": [
+        "WDS = központi Windows-telepítési szolgáltatások: hálózaton keresztüli telepítés.",
+        "A gép hálózatról indul: a hálózati kártyának támogatnia kell a PXE hálózati indítást.",
+        "Csoportos átvitel (Multicast): egyszerre több gép telepítése.",
+        "Válaszfájl: a telepítő kérdéseire előre megadott válaszok (nyelv, hálózat, felhasználók) – nem kell a helyszínen kattintani.",
+        "WAIK: Windows Automated Installation Kit (a válaszfájlok készítéséhez)."
+      ]
+    },
+    {
+      "id": "naplo",
+      "title": "Üzemeltetés és monitorozás",
+      "b": [
+        "Két nagy feladat: karbantartás (megelőzés) és monitorozás (figyelés, hibák felderítése).",
+        "Eseménynapló, 3 napló: rendszernapló (System), biztonsági napló (Security), alkalmazásnapló (Application).",
+        "Szintek: hiba, figyelmeztetés, információ; a biztonsági naplóban sikeres (Success Audit) és sikertelen (Failure Audit) naplózás.",
+        "Teljesítményfigyelő és erőforrás-figyelő: a terheltség figyelésére."
+      ]
+    },
+    {
+      "id": "ment",
+      "title": "Karbantartás, mentés",
+      "b": [
+        "Karbantartás = megelőzés: frissítések (Windows Update), töredezettségmentesítés.",
+        "Windows Server biztonsági másolat: egyszeri kézi vagy ütemezett; teljes kiszolgáló (Full Server, ajánlott) vagy egyéni (Custom): kötetek, mappák, fájlok, rendszerállapot (System state), Bare metal recovery.",
+        "Fontos a mentési stratégia és a katasztrófaelhárítási terv."
+      ]
+    }
+  ],
+  "cards": [
+    {
+      "t": "mc",
+      "l": "wds",
+      "q": "Mire jó a WDS?",
+      "a": "Windows hálózaton keresztüli (tömeges) telepítésére",
+      "x": [
+        "Fájlmegosztásra",
+        "Eseménynaplózásra",
+        "DNS névfeloldásra"
+      ]
+    },
+    {
+      "t": "type",
+      "l": "wds",
+      "q": "Milyen hálózati indítást kell támogatnia a hálózati kártyának a WDS-hez?",
+      "a": "PXE",
+      "alt": [
+        "pxe"
+      ]
+    },
+    {
+      "t": "mc",
+      "l": "wds",
+      "q": "Mire jó a válaszfájl?",
+      "a": "Előre megadja a telepítő kérdéseire a válaszokat",
+      "x": [
+        "Naplózza a hibákat",
+        "Titkosítja a lemezt",
+        "IP-címet oszt"
+      ]
+    },
+    {
+      "t": "mc",
+      "l": "naplo",
+      "q": "Melyik NEM a 3 alapértelmezett eseménynapló egyike?",
+      "a": "DNS napló",
+      "x": [
+        "Rendszernapló",
+        "Biztonsági napló",
+        "Alkalmazásnapló"
+      ]
+    },
+    {
+      "t": "match",
+      "l": "naplo",
+      "q": "Melyik naplóba kerül?",
+      "pairs": [
+        [
+          "Rendszernapló",
+          "szolgáltatások és illesztőprogramok eseményei"
+        ],
+        [
+          "Biztonsági napló",
+          "sikeres és sikertelen naplózás"
+        ],
+        [
+          "Alkalmazásnapló",
+          "programok hibái, figyelmeztetései"
+        ]
+      ]
+    },
+    {
+      "t": "mc",
+      "l": "naplo",
+      "q": "Mik a rendszernapló eseményszintjei?",
+      "a": "Hiba, figyelmeztetés, információ",
+      "x": [
+        "Kritikus, közepes, alacsony",
+        "Piros, sárga, zöld",
+        "Success Audit, Failure Audit"
+      ]
+    },
+    {
+      "t": "mc",
+      "l": "ment",
+      "q": "Melyik mentési mód az ajánlott a Windows Server biztonsági másolatnál?",
+      "a": "Teljes kiszolgáló (Full Server)",
+      "x": [
+        "Csak a Dokumentumok mappa",
+        "Egyéni, csak mp3 fájlok",
+        "Nincs ajánlás"
+      ]
+    },
+    {
+      "t": "tf",
+      "l": "ment",
+      "q": "A karbantartás megelőző jellegű feladat (pl. frissítések).",
+      "ok": true
+    }
+  ]
+}

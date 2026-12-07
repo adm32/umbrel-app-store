@@ -1,0 +1,128 @@
+{
+  "unit": "win-ad",
+  "id": "ad-ad",
+  "order": 2,
+  "name": "Az Active Directory",
+  "icon": "🛡️",
+  "color": "#4da3ff",
+  "sum": "Mire jó, szolgáltatásai, két fő feladata",
+  "learn": [
+    {
+      "id": "mire",
+      "title": "Mire jó az AD?",
+      "b": [
+        "A Microsoft tartományi hálózati modelljének alapja.",
+        "Roaming: a felhasználó bármelyik gépre ugyanazzal a névvel és jelszóval belépve ugyanazt a munkakörnyezetet kapja (asztal, dokumentumok, levelek, nyomtatók).",
+        "A gépek távolról, akár csoportosan telepíthetők és konfigurálhatók – a rendszergazda mindent egy helyről csinál.",
+        "A biztonsági beállítások és jogosultságok egyformán jutnak érvényre a hálózatban (központosított beállítások)."
+      ]
+    },
+    {
+      "id": "szolg",
+      "title": "Az AD szolgáltatásai",
+      "b": [
+        "Nyilvántartja a hálózat és a szervezet erőforrásait (fiókok, csoportok, megosztások, jogosultságok, szolgáltatások…).",
+        "Jól kereshető formában tárolja őket; létrehozás, törlés, mozgatás a fában.",
+        "Elosztott, de egy helyről is kezelhető adatbázis: centralizált és decentralizált felügyelet; csoportházirend (Group Policy – GP).",
+        "Egyszeri azonosítás (Single Sign On – SSO): egy belépéssel minden erőforrás.",
+        "Sok szerverszolgáltatáshoz elengedhetetlen: Exchange, RRAS, ISA Server, Certificate Services."
+      ]
+    },
+    {
+      "id": "ket",
+      "title": "Az AD két fő feladata",
+      "b": [
+        "1. Azonosítás (hitelesítés), 2. hozzáférés szabályozása.",
+        "Átveszi a kliensgépektől az azonosítást és a hozzáférés-vezérlést, és szerveralkalmazásoknál (IIS, SQL Server) is elvégzi az azonosítást."
+      ]
+    }
+  ],
+  "cards": [
+    {
+      "t": "mc",
+      "l": "ket",
+      "q": "Melyik az AD két alapvető feladata?",
+      "a": "Az azonosítás és a hozzáférés szabályozása",
+      "x": [
+        "A címkiosztás és a névfeloldás",
+        "A mentés és a visszaállítás",
+        "Az útválasztás és a tűzfal"
+      ]
+    },
+    {
+      "t": "type",
+      "l": "szolg",
+      "q": "Mi az SSO (Single Sign On) magyarul?",
+      "a": "egyszeri azonosítás",
+      "alt": [
+        "egyszeri bejelentkezés",
+        "egyszeri azonositas"
+      ],
+      "w": "Egy belépéssel hozzáférés a hálózat összes erőforrásához."
+    },
+    {
+      "t": "mc",
+      "l": "szolg",
+      "q": "Mi a GP rövidítés jelentése az AD-ban?",
+      "a": "Csoportházirend (Group Policy)",
+      "x": [
+        "Globális partíció",
+        "Gyökér-partíció",
+        "Global Permission"
+      ]
+    },
+    {
+      "t": "sort",
+      "l": "szolg",
+      "q": "Az AD szolgáltatása / nem az AD-é?",
+      "cats": [
+        "AD szolgáltatás",
+        "Nem az AD-é"
+      ],
+      "ca": [
+        "egyszeri azonosítás (SSO)",
+        "csoportházirend",
+        "erőforrások kereshető tárolása"
+      ],
+      "cb": [
+        "IP-címek kiosztása",
+        "VLAN-ok kialakítása"
+      ]
+    },
+    {
+      "t": "tf",
+      "l": "mire",
+      "q": "Az AD-val a felhasználó másik gépre belépve is ugyanazt a munkakörnyezetet kapja (roaming).",
+      "ok": true
+    },
+    {
+      "t": "mc",
+      "l": "szolg",
+      "q": "Melyik szerverszolgáltatáshoz elengedhetetlen az AD?",
+      "a": "Exchange",
+      "x": [
+        "VirtualBox",
+        "Jegyzettömb",
+        "BIOS"
+      ],
+      "w": "A lista: Exchange, RRAS, ISA Server, Certificate Services."
+    },
+    {
+      "t": "mc",
+      "l": "ket",
+      "q": "Mely szerveralkalmazásoknál végzi el az AD a felhasználói azonosítást?",
+      "a": "IIS és SQL Server",
+      "x": [
+        "DHCP és DNS",
+        "Hyper-V és VirtualBox",
+        "Excel és Word"
+      ]
+    },
+    {
+      "t": "flash",
+      "l": "mire",
+      "q": "Miért jó a rendszergazdának az AD? (2 dolog)",
+      "a": "Gépek távoli, csoportos telepítése és konfigurálása egy helyről; a biztonsági beállítások egyformán érvényesülnek mindenhol."
+    }
+  ]
+}

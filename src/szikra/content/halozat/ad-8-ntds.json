@@ -1,0 +1,141 @@
+{
+  "unit": "win-ad",
+  "id": "ad-ntds",
+  "order": 8,
+  "name": "Fizikai tárolás: NTDS, SYSVOL",
+  "icon": "💾",
+  "color": "#4da3ff",
+  "sum": "Ntds.dit, Edb.log, Edb.chk, SYSVOL",
+  "learn": [
+    {
+      "id": "ntds",
+      "title": "Az NTDS mappa fájljai",
+      "b": [
+        "Helye: %systemroot%\\NTDS – alapértelmezésben C:\\Windows\\NTDS.",
+        "Ntds.dit: maga az AD adatbázis (DIT = Directory Information Tree).",
+        "Edb.log: tranzakciós napló, minden változás először ide kerül, később az Ntds.dit-be. Mérete 10 MB; ha megtelik: Edb00001.log, Edb00002.log… (mind 10 MB).",
+        "Edb.chk: a címtárba még be nem került adatok állapota.",
+        "Edbres00001.jrs és Edbres00002.jrs (korábban Res1.log, Res2.log): 2 × 10 MB tartalék hely későbbi naplófájloknak.",
+        "Temp.edb: a tranzakciós adatok ideiglenes helye."
+      ]
+    },
+    {
+      "id": "sysvol",
+      "title": "SYSVOL",
+      "b": [
+        "A DC-n a %systemroot%\\SYSVOL\\sysvol mappa megosztása.",
+        "A kliensek induláskor és bejelentkezéskor innen töltenek le fájlokat: csoportházirend-fájlok, bejelentkezési szkriptek.",
+        "A DC-k között a fájlreplikációs szolgáltatás (File Replication Service – FRS) szinkronizálja."
+      ]
+    }
+  ],
+  "cards": [
+    {
+      "t": "mc",
+      "l": "ntds",
+      "q": "Hol vannak alapértelmezésben az AD adatbázis fájljai?",
+      "a": "C:\\Windows\\NTDS",
+      "x": [
+        "C:\\Program Files\\AD",
+        "C:\\Users\\Administrator",
+        "C:\\Windows\\System32\\drivers"
+      ]
+    },
+    {
+      "t": "type",
+      "l": "ntds",
+      "q": "Melyik fájl maga az AD adatbázis?",
+      "a": "Ntds.dit",
+      "alt": [
+        "ntds.dit",
+        "ntds dit"
+      ]
+    },
+    {
+      "t": "type",
+      "l": "ntds",
+      "q": "Mit jelent a DIT a Ntds.dit kiterjesztésében?",
+      "a": "Directory Information Tree",
+      "alt": [
+        "directory information tree"
+      ]
+    },
+    {
+      "t": "match",
+      "l": "ntds",
+      "q": "Párosítsd a fájlt a szerepével!",
+      "pairs": [
+        [
+          "Ntds.dit",
+          "az AD adatbázis"
+        ],
+        [
+          "Edb.log",
+          "tranzakciós napló"
+        ],
+        [
+          "Edb.chk",
+          "még be nem került adatok állapota"
+        ],
+        [
+          "Edbres0000x.jrs",
+          "tartalék hely a naplóknak"
+        ],
+        [
+          "Temp.edb",
+          "tranzakciós adatok ideiglenes helye"
+        ]
+      ]
+    },
+    {
+      "t": "mc",
+      "l": "ntds",
+      "q": "Mekkora egy tranzakciós naplófájl (Edb.log)?",
+      "a": "10 MB",
+      "x": [
+        "1 MB",
+        "100 MB",
+        "1 GB"
+      ]
+    },
+    {
+      "t": "tf",
+      "l": "ntds",
+      "q": "A címtárváltozások először az Edb.log-ba kerülnek, és csak később az Ntds.dit-be.",
+      "ok": true
+    },
+    {
+      "t": "mc",
+      "l": "ntds",
+      "q": "Mi történik, ha az Edb.log megtelik?",
+      "a": "A további tranzakciók az Edb00001.log-ba (majd 00002…) kerülnek",
+      "x": [
+        "Leáll az AD",
+        "Törlődik a régi tartalom",
+        "Az Ntds.dit mérete duplázódik"
+      ]
+    },
+    {
+      "t": "mc",
+      "l": "sysvol",
+      "q": "Mi található a SYSVOL megosztásban?",
+      "a": "Csoportházirend-fájlok és bejelentkezési szkriptek",
+      "x": [
+        "A felhasználók dokumentumai",
+        "A DNS gyorsítótár",
+        "A virtuális gépek lemezei"
+      ]
+    },
+    {
+      "t": "mc",
+      "l": "sysvol",
+      "q": "Mi szinkronizálja a SYSVOL tartalmát a DC-k között (az AD elméletben)?",
+      "a": "FRS (File Replication Service)",
+      "x": [
+        "DHCP",
+        "WDS",
+        "Windows Update"
+      ]
+    }
+  ]
+}

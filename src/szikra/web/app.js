@@ -415,6 +415,12 @@ function topBar(st) {
 // A study set is what the profile learns right now: a group of units (the oral exam tételek) or
 // one unit. It is chosen after picking the profile; home, the daily round and the review stay
 // inside it.
+// Every subject of the profile as one, so their study sets are listed together.
+function allSubj() {
+  const ss = S.lib?.subjects || [];
+  return ss.length < 2 ? ss[0] : { name: 'Tananyag', units: ss.flatMap(s => s.units), topics: ss.flatMap(s => s.topics) };
+}
+const isTetel = g => /tétel/i.test(g || '');
 function studySets(subj) {
   const live = subj.units.filter(u => subj.topics.some(t => t.unit === u.id)), out = [];
   for (const u of live) {
@@ -433,7 +439,7 @@ function currentSet(subj) {
   return sets.find(x => x.id === ls(focusKey(), '')) || (sets.length === 1 ? sets[0] : null);
 }
 function scopeQ() {
-  const subj = S.lib?.subjects?.[0], x = subj && currentSet(subj);
+  const subj = allSubj(), x = subj && currentSet(subj);
   return x ? { unit: x.units.map(u => u.id).join(',') } : {};
 }
 function agg(topics, state) {
@@ -471,7 +477,7 @@ function unitTile(u, subj, i, anim) {
 async function viewHome() {
   const st = await getState();
   if (!S.lib.subjects.length) return viewNoMaterial(st);
-  const subj = S.lib.subjects[0], sets = studySets(subj), set = currentSet(subj);
+  const subj = allSubj(), sets = studySets(subj), set = currentSet(subj);
   if (!set) { location.hash = '#/learn'; return null; }
   const focus = set.topics, ss = agg(focus, st);
   const first = S.visits++ === 0;
@@ -503,7 +509,7 @@ async function viewHome() {
   }));
   // several units (the tételek): one tile each and a mixed round; one unit: its topics
   const body = set.units.length > 1 ? [
-    h('h3', { class: 'sec' }, 'Tételek', h('span', {}, 'a tanár választ közülük')),
+    isTetel(set.name) ? h('h3', { class: 'sec' }, 'Tételek', h('span', {}, 'a tanár választ közülük')) : h('h3', { class: 'sec' }, 'Témák', h('span', {}, 'mindegyikből kérdezhet')),
     h('div', { class: 'tiles' }, set.units.map((u, i) => unitTile(u, subj, i, first))),
     h('button', { class: 'chip mix', onclick: () => start({ mode: 'unit', ...scopeQ() }) }, `🎲 Mind a ${set.units.length} vegyesen`)
   ] : [
@@ -523,7 +529,7 @@ async function viewHome() {
 async function viewLearn() {
   const st = await getState();
   if (!S.lib.subjects.length) { location.hash = '#/'; return null; }
-  const subj = S.lib.subjects[0], sets = studySets(subj), cur = currentSet(subj)?.id, who = me();
+  const subj = allSubj(), sets = studySets(subj), cur = currentSet(subj)?.id, who = me();
   const cards = sets.map((x, i) => {
     const a = agg(x.topics, st);
     const el = h('button', { class: 'tile utile set' + (x.id === cur ? ' cur' : ''), onclick: () => { lsSet(focusKey(), x.id); SND.page(); buzz(10); location.hash = '#/'; } },
@@ -551,7 +557,7 @@ async function viewUnit(id) {
     h('div', { class: 'stats' },
       h('span', { class: 'tag' }, `${ts.length} témakör`), a.due ? h('span', { class: 'tag warn' }, `↻ ${a.due} ismétlés`) : null,
       h('span', { class: 'tag' }, `✦ ${a.fresh} új`), h('span', { class: 'tag' }, `${pct(a.known)}%`)),
-    h('div', { style: { margin: '16px 0 6px' } }, h('button', { class: 'btn', onclick: () => start({ mode: 'unit', unit: id }) }, u.group ? '▶ Kör az egész tételből' : '▶ Kör az egészből', h('small', {}, '~5 perc'))),
+    h('div', { style: { margin: '16px 0 6px' } }, h('button', { class: 'btn', onclick: () => start({ mode: 'unit', unit: id }) }, isTetel(u.group) ? '▶ Kör az egész tételből' : '▶ Kör az egészből', h('small', {}, '~5 perc'))),
     h('h3', { class: 'sec' }, 'Témakörök', h('span', {}, 'haladj sorban, felülről lefelé')),
     h('div', { class: 'tiles' }, ts.map((t, i) => topicTile(t, i, true))));
   root.style.setProperty('--c', color);
@@ -585,7 +591,7 @@ async function viewTopic(id) {
       h('span', { class: 'y' }, `${p.year || ''} · ${pct(sp.known)}%`), bar(pct(sp.known), t.color));
   });
   const root = h('div', {},
-    h('header', { class: 'top' }, goBack(currentSet(S.lib.subjects[0])?.units.length > 1 ? '#/u/' + t.unit : '#/'), h('div', { class: 'logo' }), h('button', { class: 'pill', onclick: () => location.hash = '#/me' }, `⭐ ${st.level.level}`)),
+    h('header', { class: 'top' }, goBack(currentSet(allSubj())?.units.length > 1 ? '#/u/' + t.unit : '#/'), h('div', { class: 'logo' }), h('button', { class: 'pill', onclick: () => location.hash = '#/me' }, `⭐ ${st.level.level}`)),
     h('section', { class: 'hero', style: { '--c': t.color } }, h('div', { class: 'em' }, t.icon), h('div', {}, h('h1', {}, t.name), h('p', {}, t.sum || ''))),
     bar(pct(ts.known), t.color),
     h('div', { class: 'stats' },
@@ -942,7 +948,7 @@ async function viewPlay(qs) {
     const emoji = acc >= 90 ? '🏆' : acc >= 70 ? '🔥' : acc >= 40 ? '💪' : '🌱';
     const title = acc >= 90 ? 'Hibátlan kör!' : acc >= 70 ? 'Szép kör!' : acc >= 40 ? 'Haladsz!' : 'Jó kezdés!';
     const xpEl = h('b', {}, '0'), accEl = h('b', {}, '0%');
-    const subj = S.lib.subjects[0];
+    const subj = allSubj();
     const rows = [];
     if (subj && after) {
       const x = currentSet(subj), ft = x ? x.topics : subj.topics;

@@ -1,0 +1,82 @@
+{
+  "unit": "win-hv",
+  "id": "hv-kapcsolok",
+  "order": 4,
+  "name": "Virtuális kapcsolók",
+  "icon": "🔀",
+  "color": "#9b7bff",
+  "sum": "External, Internal, Private",
+  "learn": [
+    {
+      "id": "sw",
+      "title": "A három virtuális kapcsoló",
+      "b": [
+        "Külső (External): kapcsolat a fizikai hálózattal – internet, tartományi környezet.",
+        "Belső (Internal): csak a gép (host) és a VM-ek között.",
+        "Privát (Private): csak a VM-ek között.",
+        "VM létrehozásakor általában az External Switchet választjuk."
+      ]
+    }
+  ],
+  "cards": [
+    {
+      "t": "match",
+      "l": "sw",
+      "q": "Párosítsd a kapcsolót azzal, ki éri el!",
+      "pairs": [
+        [
+          "External",
+          "fizikai hálózat, internet"
+        ],
+        [
+          "Internal",
+          "a host és a VM-ek"
+        ],
+        [
+          "Private",
+          "csak a VM-ek egymás között"
+        ]
+      ]
+    },
+    {
+      "t": "mc",
+      "l": "sw",
+      "q": "Melyik kapcsoló kell, ha a VM-nek internet vagy tartományi környezet kell?",
+      "a": "Külső (External)",
+      "x": [
+        "Belső (Internal)",
+        "Privát (Private)",
+        "Egyik sem"
+      ]
+    },
+    {
+      "t": "mc",
+      "l": "sw",
+      "q": "Melyik kapcsolóval csak a VM-ek látják egymást (a host sem)?",
+      "a": "Privát (Private)",
+      "x": [
+        "Belső (Internal)",
+        "Külső (External)",
+        "Trunk"
+      ]
+    },
+    {
+      "t": "mc",
+      "l": "sw",
+      "q": "Melyik kapcsolóval kommunikál a host és a VM-ek, de a fizikai hálózat nem?",
+      "a": "Belső (Internal)",
+      "x": [
+        "Privát (Private)",
+        "Külső (External)",
+        "Default Gateway"
+      ]
+    },
+    {
+      "t": "tf",
+      "l": "sw",
+      "q": "A belső (Internal) kapcsolón keresztül a VM eléri az internetet.",
+      "ok": false,
+      "w": "Csak a gép és a VM-ek között működik; internethez External kell."
+    }
+  ]
+}

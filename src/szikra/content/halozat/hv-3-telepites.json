@@ -1,0 +1,118 @@
+{
+  "unit": "win-hv",
+  "id": "hv-telepites",
+  "order": 3,
+  "name": "Hyper-V: követelmények, telepítés",
+  "icon": "⚙️",
+  "color": "#9b7bff",
+  "sum": "VT-x/AMD-V, SLAT, DEP; bekapcsolás Windows 11-en",
+  "learn": [
+    {
+      "id": "req",
+      "title": "Hardverkövetelmények",
+      "b": [
+        "A processzornak támogatnia kell: Intel VT-x vagy AMD-V, Second Level Address Translation (SLAT), DEP (Data Execution Prevention).",
+        "Ajánlott: CPU 4–8 mag, RAM minimum 16 GB, tárhely SSD, hálózat Gigabit LAN."
+      ]
+    },
+    {
+      "id": "inst",
+      "title": "Telepítés Windows 11-en",
+      "b": [
+        "1. Vezérlőpult → Programok → Windows szolgáltatások be- vagy kikapcsolása.",
+        "2. Bejelölni: Hyper-V, Hyper-V Management Tools, Hyper-V Platform.",
+        "3. Újraindítás – utána települ a szolgáltatás."
+      ]
+    }
+  ],
+  "cards": [
+    {
+      "t": "mc",
+      "l": "req",
+      "q": "Melyik processzorfunkció kell a Hyper-V-hez?",
+      "a": "Intel VT-x vagy AMD-V",
+      "x": [
+        "Hyper-Threading",
+        "Turbo Boost",
+        "AVX-512"
+      ]
+    },
+    {
+      "t": "type",
+      "l": "req",
+      "q": "Mi a SLAT rövidítés feloldása?",
+      "a": "Second Level Address Translation",
+      "alt": [
+        "second level address translation"
+      ]
+    },
+    {
+      "t": "type",
+      "l": "req",
+      "q": "Mi a DEP rövidítés feloldása?",
+      "a": "Data Execution Prevention",
+      "alt": [
+        "data execution prevention"
+      ]
+    },
+    {
+      "t": "sort",
+      "l": "req",
+      "q": "Kötelező CPU-képesség vagy csak ajánlott?",
+      "cats": [
+        "Kötelező CPU-képesség",
+        "Ajánlott erőforrás"
+      ],
+      "ca": [
+        "VT-x / AMD-V",
+        "SLAT",
+        "DEP"
+      ],
+      "cb": [
+        "4–8 mag",
+        "minimum 16 GB RAM",
+        "SSD",
+        "Gigabit LAN"
+      ]
+    },
+    {
+      "t": "mc",
+      "l": "req",
+      "q": "Mennyi RAM az ajánlott minimum Hyper-V-hez?",
+      "a": "16 GB",
+      "x": [
+        "4 GB",
+        "8 GB",
+        "64 GB"
+      ]
+    },
+    {
+      "t": "order",
+      "l": "inst",
+      "q": "Tedd sorba a Hyper-V bekapcsolásának lépéseit!",
+      "items": [
+        "Vezérlőpult → Programok",
+        "Windows szolgáltatások be- vagy kikapcsolása",
+        "Hyper-V, Management Tools, Platform bejelölése",
+        "Újraindítás"
+      ]
+    },
+    {
+      "t": "mc",
+      "l": "inst",
+      "q": "Hol kapcsolható be a Hyper-V Windows 11-en?",
+      "a": "Vezérlőpult → Programok → Windows szolgáltatások be- vagy kikapcsolása",
+      "x": [
+        "Eszközkezelő → Processzorok",
+        "Gépház → Bluetooth",
+        "Feladatkezelő → Szolgáltatások"
+      ]
+    },
+    {
+      "t": "flash",
+      "l": "inst",
+      "q": "Mi a 3 bejelölendő elem a Hyper-V telepítésénél?",
+      "a": "Hyper-V, Hyper-V Management Tools, Hyper-V Platform (utána újraindítás)."
+    }
+  ]
+}

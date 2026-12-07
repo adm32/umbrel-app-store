@@ -1,0 +1,210 @@
+{
+  "unit": "win-hv",
+  "id": "hv-vm",
+  "order": 6,
+  "name": "VM létrehozása, Windows 11",
+  "icon": "🖥️",
+  "color": "#9b7bff",
+  "sum": "Lépések, Generation 1/2, memória, partíciók, erőforrások",
+  "learn": [
+    {
+      "id": "new",
+      "title": "VM létrehozása (Hyper-V Manager)",
+      "b": [
+        "1. Jobb kattintás a kiszolgálóra → New → Virtual Machine.",
+        "2. Név (pl. WIN11-CLIENT, SRV2022-DC).",
+        "3. Generation: 1 = régebbi rendszerekhez, 2 = UEFI alapú; Windows 11-hez Generation 2.",
+        "4. Memória: Windows 11 min. 4096 MB, ajánlott 8192 MB; Server 2022 min. 4096 MB, ajánlott 8192–16384 MB.",
+        "5. Hálózat: virtuális kapcsoló, általában External Switch.",
+        "6. Virtuális lemez (pl. WIN11.vhdx, 120 GB). 7. ISO csatolása (amiről a telepítés indul). 8. Finish."
+      ]
+    },
+    {
+      "id": "w11",
+      "title": "Windows 11 telepítése és partíciók",
+      "b": [
+        "Connect → Start: a VM az ISO-ról indul; magyar nyelv és billentyűzet; Install now; kiadás (pl. Windows 11 Pro); licenc elfogadása.",
+        "A telepítő partíciói: EFI kb. 100 MB (rendszerindítás), MSR 16 MB (Microsoft Reserved), Windows (a maradék), Recovery kb. 500–1000 MB (helyreállítás).",
+        "Manuális példa 120 GB-ra: C: 80 GB, D: 40 GB."
+      ]
+    },
+    {
+      "id": "res",
+      "title": "Mikor milyen erőforrás?",
+      "b": [
+        "Windows 11 kliens: 8 GB RAM, 2 CPU, 120 GB.",
+        "Tartományvezérlő: 4–8 GB RAM, 2 CPU, 100 GB.",
+        "Fájlszerver: 8 GB RAM, 2 CPU, 200 GB.",
+        "SQL Server: 16+ GB RAM, 4+ CPU, 250+ GB."
+      ]
+    }
+  ],
+  "cards": [
+    {
+      "t": "order",
+      "l": "new",
+      "q": "Tedd sorba a VM létrehozásának lépéseit!",
+      "items": [
+        "New → Virtual Machine",
+        "Név megadása",
+        "Generation kiválasztása",
+        "Memória megadása",
+        "Hálózati kapcsolat",
+        "Virtuális lemez",
+        "ISO csatlakoztatása",
+        "Finish"
+      ]
+    },
+    {
+      "t": "mc",
+      "l": "new",
+      "q": "Melyik Generationt kell választani Windows 11-hez?",
+      "a": "Generation 2 (UEFI alapú)",
+      "x": [
+        "Generation 1",
+        "Mindegy",
+        "Generation 3"
+      ]
+    },
+    {
+      "t": "mc",
+      "l": "new",
+      "q": "Mire való a Generation 1?",
+      "a": "Régebbi rendszerekhez",
+      "x": [
+        "UEFI-s rendszerekhez",
+        "Csak Linuxhoz",
+        "Windows 11-hez"
+      ]
+    },
+    {
+      "t": "mc",
+      "l": "new",
+      "q": "Mennyi a Windows 11 VM ajánlott memóriája?",
+      "a": "8192 MB",
+      "x": [
+        "2048 MB",
+        "4096 MB",
+        "16384 MB"
+      ]
+    },
+    {
+      "t": "mc",
+      "l": "new",
+      "q": "Mennyi a Windows 11 VM minimális memóriája?",
+      "a": "4096 MB",
+      "x": [
+        "1024 MB",
+        "2048 MB",
+        "8192 MB"
+      ]
+    },
+    {
+      "t": "mc",
+      "l": "new",
+      "q": "Mennyi az ajánlott memória Windows Server 2022-höz?",
+      "a": "8192–16384 MB",
+      "x": [
+        "2048 MB",
+        "4096 MB",
+        "32768 MB fölött"
+      ]
+    },
+    {
+      "t": "mc",
+      "l": "new",
+      "q": "Melyik virtuális kapcsolót választjuk általában a VM-nek?",
+      "a": "External Switch",
+      "x": [
+        "Private Switch",
+        "Internal Switch",
+        "Nem kell kapcsoló"
+      ]
+    },
+    {
+      "t": "mc",
+      "l": "new",
+      "q": "Mi az ISO fájl szerepe?",
+      "a": "Az image fájl, amiről a telepítés indul",
+      "x": [
+        "A VM memóriája",
+        "A virtuális kapcsoló beállítása",
+        "A mentés helye"
+      ]
+    },
+    {
+      "t": "match",
+      "l": "w11",
+      "q": "Párosítsd a partíciót a méretével!",
+      "pairs": [
+        [
+          "EFI",
+          "kb. 100 MB"
+        ],
+        [
+          "MSR",
+          "16 MB"
+        ],
+        [
+          "Recovery",
+          "kb. 500–1000 MB"
+        ],
+        [
+          "Windows",
+          "a fennmaradó terület"
+        ]
+      ]
+    },
+    {
+      "t": "mc",
+      "l": "w11",
+      "q": "Mi az EFI partíció feladata?",
+      "a": "Rendszerindítás",
+      "x": [
+        "Helyreállítás",
+        "Microsoft Reserved terület",
+        "Felhasználói adatok"
+      ]
+    },
+    {
+      "t": "type",
+      "l": "w11",
+      "q": "Mit jelent az MSR partíció?",
+      "a": "Microsoft Reserved",
+      "alt": [
+        "microsoft reserved",
+        "microsoft reserved partition"
+      ]
+    },
+    {
+      "t": "match",
+      "l": "res",
+      "q": "Mennyi RAM-ot adjunk?",
+      "pairs": [
+        [
+          "Windows 11 kliens",
+          "8 GB"
+        ],
+        [
+          "Tartományvezérlő",
+          "4–8 GB"
+        ],
+        [
+          "SQL Server",
+          "16+ GB"
+        ]
+      ]
+    },
+    {
+      "t": "mc",
+      "l": "res",
+      "q": "Mekkora lemezt ad az anyag egy fájlszervernek?",
+      "a": "200 GB",
+      "x": [
+        "100 GB",
+        "120 GB",
+        "250+ GB"
+      ]
+    }
+  ]
+}

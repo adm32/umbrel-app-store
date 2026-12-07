@@ -1,0 +1,44 @@
+{
+  "id": "halozat",
+  "name": "Hálózat – Windows Server",
+  "icon": "🖥️",
+  "color": "#4da3ff",
+  "for": [
+    "adam"
+  ],
+  "units": [
+    {
+      "id": "win-ad",
+      "name": "Active Directory",
+      "sub": "címtár, erdő, tartomány, FSMO, NTDS",
+      "group": "Windows dolgozat",
+      "groupIcon": "🖥️",
+      "icon": "🌳",
+      "color": "#4da3ff"
+    },
+    {
+      "id": "win-hv",
+      "name": "Virtualizáció és Hyper-V",
+      "sub": "hypervisor, kapcsolók, VHDX, VM",
+      "group": "Windows dolgozat",
+      "icon": "🧊",
+      "color": "#9b7bff"
+    },
+    {
+      "id": "win-raid",
+      "name": "RAID kötet",
+      "sub": "RAID 0/1/5/6/10 · Kiszolgálókezelő",
+      "group": "Windows dolgozat",
+      "icon": "💽",
+      "color": "#ffb347"
+    },
+    {
+      "id": "win-konyv",
+      "name": "Rendszeradminisztráció (könyv)",
+      "sub": "DNS, csoportok, GPO, engedélyek, mentés",
+      "group": "Windows dolgozat",
+      "icon": "📘",
+      "color": "#3ecf8e"
+    }
+  ]
+}

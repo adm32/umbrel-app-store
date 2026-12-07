@@ -1,0 +1,164 @@
+{
+  "unit": "win-ad",
+  "id": "ad-cimtar",
+  "order": 1,
+  "name": "A címtár",
+  "icon": "🗂️",
+  "color": "#4da3ff",
+  "sum": "Mi a címtár, fa szerkezet, DN, RDN, objektumok",
+  "learn": [
+    {
+      "id": "def",
+      "title": "Mi a címtár (Directory)?",
+      "b": [
+        "Adatbázis, amely erőforrásokról tárol információt, és hozzáférést ad ezekhez az információkhoz.",
+        "Tipikus erőforrások: felhasználók, számítógépek, nyomtatók, megosztott erőforrások.",
+        "Szabványok: X.500 (ITU és ISO, 1980-as évek, OSI-ra készült) és a TCP/IP-re készült LDAP (Lightweight Directory Access Protocol).",
+        "A címtárszolgáltatások (Directory Services) adják az értékét: pl. a felhasználók azonosítása, és átláthatóvá teszik a hálózatot (a felhasználónak nem kell tudnia, hol van a szolgáltatás)."
+      ]
+    },
+    {
+      "id": "fa",
+      "title": "Fa szerkezet",
+      "b": [
+        "Hierarchikus, a gráfelméletből ismert fa struktúra; kitüntetett pontja a gyökér (Root).",
+        "Minden csomópontnak egyedi neve van: megkülönböztetett név (Distinguished Name – DN).",
+        "A DN a csomóponttól a gyökérig felsorolt relatív megkülönböztetett nevekből (RDN) áll – mint egy útvonal.",
+        "A csomópontok objektumok, tulajdonságaik az attribútumok; különböző objektumoknak különböző attribútumai lehetnek.",
+        "Levél objektum: csak saját attribútumai vannak. Konténer (tároló) objektum: más objektumokat is tartalmazhat.",
+        "Szervezeti felépítést leképező konténerek: ország (C), szervezet (O), szervezeti egység (OU), tartomány komponens (DC)."
+      ]
+    }
+  ],
+  "cards": [
+    {
+      "t": "mc",
+      "l": "def",
+      "q": "Mi a címtár (Directory)?",
+      "a": "Erőforrásokról információt tároló adatbázis, amely hozzáférést is ad ezekhez",
+      "x": [
+        "Egy fájlrendszer mappája",
+        "Egy hálózati protokoll a címek kiosztására",
+        "A DNS névkiszolgáló gyorsítótára"
+      ]
+    },
+    {
+      "t": "mc",
+      "l": "def",
+      "q": "Melyik szabványon alapulnak a címtárak (ITU és ISO, 1980-as évek)?",
+      "a": "X.500",
+      "x": [
+        "IEEE 802.1Q",
+        "X.25",
+        "ISO 9001"
+      ]
+    },
+    {
+      "t": "type",
+      "l": "def",
+      "q": "Mi az LDAP rövidítés feloldása?",
+      "a": "Lightweight Directory Access Protocol",
+      "alt": [
+        "lightweight directory access protocol",
+        "könnyűsúlyú címtár hozzáférési protokoll"
+      ],
+      "w": "Az X.500 az OSI-ra készült, az LDAP a TCP/IP protokollveremre."
+    },
+    {
+      "t": "tf",
+      "l": "def",
+      "q": "Az LDAP a TCP/IP protokollveremre készült címtár-hozzáférési protokoll.",
+      "ok": true
+    },
+    {
+      "t": "mc",
+      "l": "fa",
+      "q": "Mi a címtár fa struktúrájának kitüntetett pontja?",
+      "a": "A gyökér (Root)",
+      "x": [
+        "A levél",
+        "Az attribútum",
+        "A replika"
+      ]
+    },
+    {
+      "t": "mc",
+      "l": "fa",
+      "q": "Hogyan kapjuk meg egy csomópont megkülönböztetett nevét (DN)?",
+      "a": "A csomóponttól a gyökérig az összes RDN felsorolásával",
+      "x": [
+        "A csomópont IP-címéből",
+        "A gyökértől az első levélig",
+        "Csak a csomópont saját nevéből"
+      ]
+    },
+    {
+      "t": "match",
+      "l": "fa",
+      "q": "Párosítsd a rövidítést a jelentésével!",
+      "pairs": [
+        [
+          "DN",
+          "megkülönböztetett név"
+        ],
+        [
+          "RDN",
+          "relatív megkülönböztetett név"
+        ],
+        [
+          "OU",
+          "szervezeti egység"
+        ],
+        [
+          "DC",
+          "tartomány komponens"
+        ],
+        [
+          "O",
+          "szervezet"
+        ]
+      ]
+    },
+    {
+      "t": "sort",
+      "l": "fa",
+      "q": "Levél vagy konténer (tároló) objektum?",
+      "cats": [
+        "Levél",
+        "Konténer"
+      ],
+      "ca": [
+        "felhasználó",
+        "nyomtató"
+      ],
+      "cb": [
+        "szervezeti egység (OU)",
+        "tartomány",
+        "ország (C)"
+      ],
+      "w": "A konténer más objektumokat is tartalmazhat, a levél csak a saját attribútumait."
+    },
+    {
+      "t": "tf",
+      "l": "fa",
+      "q": "A levél objektum más objektumokat is tartalmazhat.",
+      "ok": false,
+      "w": "Csak saját attribútumai vannak; más objektumot a konténer (tároló) tartalmaz."
+    },
+    {
+      "t": "cloze",
+      "l": "fa",
+      "s": "A csomópontok [objektumokat] reprezentálnak, tulajdonságaikat az [attribútumok] írják le.",
+      "x": [
+        "replikák",
+        "partíciók"
+      ]
+    },
+    {
+      "t": "flash",
+      "l": "fa",
+      "q": "Olvasd ki: CN=admin,DC=vall,DC=ceg,DC=tld",
+      "a": "Az admin nevű felhasználó DN-je a vall.ceg.tld tartományban (CN = név, DC = tartomány komponensek)."
+    }
+  ]
+}

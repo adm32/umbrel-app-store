@@ -247,8 +247,8 @@ func TestProfiles(t *testing.T) {
 	if a.XP == 0 || h.XP != 0 {
 		t.Fatalf("profiles not separate: adam %d xp, hanna %d xp", a.XP, h.XP)
 	}
-	// Hanna studies other things: the Ady material is Ádám's only
-	if len(a.Subjects) != 1 || len(h.Subjects) != 0 || len(h.Topics) != 0 {
+	// Hanna studies other things: Ady and the Windows material are Ádám's only
+	if len(a.Subjects) != 2 || len(h.Subjects) != 0 || len(h.Topics) != 0 {
 		t.Fatalf("subjects: adam %d, hanna %d", len(a.Subjects), len(h.Subjects))
 	}
 	var hs Session
@@ -262,7 +262,7 @@ func TestProfiles(t *testing.T) {
 	do(t, mux, "GET", "/api/library?p=hanna", "", &hl)
 	var al struct{ Subjects []Subject }
 	do(t, mux, "GET", "/api/library", "", &al)
-	if len(hl.Subjects) != 0 || len(al.Subjects) != 1 {
+	if len(hl.Subjects) != 0 || len(al.Subjects) != 2 {
 		t.Fatalf("library: hanna %d, adam %d subjects", len(hl.Subjects), len(al.Subjects))
 	}
 	if a.Exam.At == "" || h.Exam.At != "" || h.Exam.Name != "Érettségi" {

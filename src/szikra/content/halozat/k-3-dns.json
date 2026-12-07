@@ -1,0 +1,102 @@
+{
+  "unit": "win-konyv",
+  "id": "k-dns",
+  "order": 3,
+  "name": "DNS és az AD telepítése",
+  "icon": "🔎",
+  "color": "#3ecf8e",
+  "sum": "Miért kell DNS, SRV rekord, dcpromo",
+  "learn": [
+    {
+      "id": "dns",
+      "title": "AD és DNS",
+      "b": [
+        "Az AD nem létezik DNS nélkül: a tartomány-hierarchiát a DNS névtérben tárolja; a nevet IP-címre kell fordítani (névfeloldás).",
+        "Egyetlen kötelező feltétel: a DNS támogassa az SRV rekordot (Service Locator Record).",
+        "Ajánlott még: dinamikus DNS frissítés (a telepítő így jegyzi be automatikusan a DC SRV rekordjait).",
+        "SRV rekord tartalma: szolgáltatás neve (pl. _ldap, _kerberos), protokoll (_tcp/_udp), tartomány, prioritás, súly, port, kiszolgáló neve. Pl.: _ldap._tcp.vall.ceg.tld 600 IN SRV 0 100 389 dc1.vall.ceg.tld",
+        "A kliens az SRV rekordból tudja meg, melyik DC-hez forduljon (pl. bejelentkezéskor).",
+        "Megfelelő: legalább Windows 2000 Server DNS vagy BIND 8.1.2; ajánlott a Windows saját, címtárba integrált DNS-e."
+      ]
+    },
+    {
+      "id": "gyoker",
+      "title": "Gyökértartomány neve és telepítés",
+      "b": [
+        "A belső és a külső (internetes) névkiszolgáló és zóna legyen különböző, ne legyen átfedés.",
+        "Internet nélkül régen a .local vagy .intra volt az ajánlás (ceg.local).",
+        "Telepítés: tartományvezérlő szerepkör, Active Directory Domain Services Installation Wizard (dcpromo.exe).",
+        "A második DC ugyanígy, meglévő tartományhoz csatlakoztatva; a DC-k multimaster replikációval szinkronizálnak."
+      ]
+    }
+  ],
+  "cards": [
+    {
+      "t": "mc",
+      "l": "dns",
+      "q": "Mi az egyetlen kötelező feltétel a DNS-sel szemben az AD-hoz?",
+      "a": "Támogassa az SRV rekordot",
+      "x": [
+        "Legyen ingyenes",
+        "Linuxon fusson",
+        "Támogassa a DHCP-t"
+      ]
+    },
+    {
+      "t": "mc",
+      "l": "dns",
+      "q": "Mire jó az SRV rekord?",
+      "a": "Megmutatja, melyik kiszolgáló nyújt egy szolgáltatást (pl. melyik DC léptet be)",
+      "x": [
+        "IP-címet ad a kliensnek",
+        "Titkosítja a forgalmat",
+        "A gép MAC-címét tárolja"
+      ]
+    },
+    {
+      "t": "cloze",
+      "l": "dns",
+      "s": "Az AD telepítője a [dinamikus] DNS frissítéssel jegyzi be automatikusan az [SRV] rekordokat.",
+      "x": [
+        "statikus",
+        "MX",
+        "A"
+      ]
+    },
+    {
+      "t": "mc",
+      "l": "dns",
+      "q": "Milyen portot mutat a példa SRV rekord (_ldap._tcp…)?",
+      "a": "389",
+      "x": [
+        "53",
+        "80",
+        "443"
+      ]
+    },
+    {
+      "t": "tf",
+      "l": "dns",
+      "q": "Az AD működhet DNS nélkül is.",
+      "ok": false,
+      "w": "A tartomány-hierarchia a DNS névtérre épül, DNS nélkül nem megy."
+    },
+    {
+      "t": "type",
+      "l": "gyoker",
+      "q": "Melyik paranccsal/varázslóval telepíthető a tartományvezérlő (Server 2008 R2)?",
+      "a": "dcpromo",
+      "alt": [
+        "dcpromo.exe",
+        "dcpromo exe"
+      ]
+    },
+    {
+      "t": "tf",
+      "l": "gyoker",
+      "q": "A belső és a külső DNS zóna lehet ugyanaz a kiszolgálón.",
+      "ok": false,
+      "w": "Különbözzenek, és ne legyen átfedés köztük."
+    }
+  ]
+}

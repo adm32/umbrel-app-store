@@ -121,6 +121,15 @@ func (n *Node) healthLoop() {
 
 		switch mode {
 		case "forward":
+			if err == nil {
+				n.mu.Lock()
+				paused := len(n.st.TunnelPaused) > 0
+				n.mainSeenOnline = false
+				n.mu.Unlock()
+				if paused {
+					n.resumeTunnel("A fő szerver újra elérhető a Tailscale-en.")
+				}
+			}
 			if fails < failAfter || !auto {
 				continue
 			}
@@ -135,8 +144,14 @@ func (n *Node) healthLoop() {
 			if !internetOK() {
 				continue // our own internet is down: nothing to take over
 			}
+			if !n.mayTakeOver() {
+				continue // the main still serves the sites from the internet
+			}
 			n.failover(fmt.Sprintf("A fő szerver %d másodperce nem válaszol.", int(float64(fails)*healthEvery.Seconds())), false)
 		case "active":
+			if err != nil {
+				n.splitCheck()
+			}
 			n.mu.Lock()
 			manual := n.st.Manual
 			n.mu.Unlock()
@@ -230,6 +245,7 @@ func (n *Node) failover(reason string, manual bool) {
 		n.refreshEndpoints() // the started containers have new addresses
 		waitUp(n.localAddr(p), 45*time.Second)
 	}
+	n.resumeTunnel("Átvettem az oldalakat.")
 	n.mu.Lock()
 	n.st.Mode = "active"
 	n.mu.Unlock()
@@ -260,10 +276,12 @@ type FailbackReq struct {
 }
 
 type FailbackReport struct {
-	Applied   int        `json:"applied"`
-	Same      int        `json:"same"`
-	Conflicts []Conflict `json:"conflicts"`
-	Backup    string     `json:"backup"`
+	Applied       int        `json:"applied"`
+	Merged        int        `json:"merged"`         // files changed on both machines, merged record by record
+	MergedRecords int        `json:"merged_records"` // records that only the standby had
+	Same          int        `json:"same"`
+	Conflicts     []Conflict `json:"conflicts"`
+	Backup        string     `json:"backup"`
 }
 
 // failback: stop our copies, hand the changed files to the main server, go back to forwarding.
@@ -436,6 +454,26 @@ func (n *Node) applyFailback(req FailbackReq) (FailbackReport, error) {
 			if f.Deleted {
 				theirs = ""
 			}
+			if cur != theirs && cur != f.Base && cur != "" && !f.Deleted {
+				// Changed on both machines. Lists of records (orders, bookings, messages) are
+				// merged, so nothing a guest sent to either machine is lost.
+				if ourB, err := os.ReadFile(p); err == nil {
+					if mb, added, ok := mergeRecords(ourB, f.Data); ok {
+						saved := filepath.Join("conflicts", ts, app, filepath.FromSlash(f.Path))
+						dst := filepath.Join(dataDir, saved)
+						os.MkdirAll(filepath.Dir(dst), 0o700)
+						os.WriteFile(dst, f.Data, 0o600)
+						if err := putFile(p, mb, f.Mode); err != nil {
+							n.event("bad", fmt.Sprintf("Nem tudtam visszaírni: %s/%s: %v", app, f.Path, err))
+							continue
+						}
+						rep.Merged++
+						rep.MergedRecords += added
+						rep.Conflicts = append(rep.Conflicts, Conflict{time.Now(), app, f.Path, "összefésülve", saved})
+						continue
+					}
+				}
+			}
 			switch {
 			case cur == theirs:
 				rep.Same++
@@ -496,13 +534,18 @@ func conflictLevel(cs []Conflict) string {
 func summary(rep FailbackReport) string {
 	real, soft := 0, 0
 	for _, c := range rep.Conflicts {
-		if c.Kept == "tartalék" {
+		switch c.Kept {
+		case "tartalék":
 			soft++
-		} else {
+		case "összefésülve":
+		default:
 			real++
 		}
 	}
 	s := fmt.Sprintf("%d megváltozott fájl került vissza a fő szerverre.", rep.Applied)
+	if rep.Merged > 0 {
+		s += fmt.Sprintf(" %d fájlt (pl. rendelések) mindkét gép módosította: összefésültem őket, %d új tétel került át a tartalékról.", rep.Merged, rep.MergedRecords)
+	}
 	if soft > 0 {
 		s += fmt.Sprintf(" %d fájlt a fő szerver is módosított közben látogató nélkül (pl. statisztika vagy az utolsó másodpercek a kiesés előtt); a tartalék változata maradt, a régi a mentésben van.", soft)
 	}
@@ -580,6 +623,14 @@ func (n *Node) pull() error {
 	}
 	n.peerApps = m.Apps
 	n.peerVersion = m.Version
+	for _, h := range m.Hosts {
+		if n.st.Hosts == nil {
+			n.st.Hosts = map[string]time.Time{}
+		}
+		if time.Since(n.st.Hosts[h]) > time.Hour {
+			n.st.Hosts[h] = time.Now()
+		}
+	}
 	n.mu.Unlock()
 	if first {
 		n.refreshRoutes()

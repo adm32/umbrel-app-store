@@ -227,6 +227,10 @@ func isWrite(m string) bool {
 
 func (n *Node) proxyHandler(port int) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		n.noteHost(r.Host)
+		if n.serveWho(w, r) {
+			return
+		}
 		hop := r.Header.Get("X-Tukor-Hop") != ""
 		target, why, isLocal := n.targetEx(port, hop)
 		n.mu.Lock()
@@ -351,6 +355,7 @@ type Manifest struct {
 	Time    time.Time     `json:"time"`
 	Apps    []AppManifest `json:"apps"`
 	Routes  []Route       `json:"routes"`
+	Hosts   []string      `json:"hosts,omitempty"`
 }
 
 func (n *Node) apiManifest(w http.ResponseWriter, r *http.Request) {
@@ -364,9 +369,10 @@ func (n *Node) apiManifest(w http.ResponseWriter, r *http.Request) {
 		modes[k] = v
 	}
 	routes := append([]Route(nil), n.st.Routes...)
+	hosts := n.hostListLocked()
 	n.st.LastPull = time.Now()
 	n.mu.Unlock()
-	m := Manifest{Version: version, Offset: portShift, Time: time.Now(), Routes: routes}
+	m := Manifest{Version: version, Offset: portShift, Time: time.Now(), Routes: routes, Hosts: hosts}
 	var ids []string
 	for id := range apps {
 		ids = append(ids, id)

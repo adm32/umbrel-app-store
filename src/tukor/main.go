@@ -106,25 +106,27 @@ type Conflict struct {
 }
 
 type State struct {
-	Mode          string            `json:"mode"` // standby: "forward" | "active" | "returning"
-	FailoverAt    time.Time         `json:"failover_at"`
-	Manual        bool              `json:"manual"`
-	Base          map[string]string `json:"base"` // "app/path" -> hash when the standby took over
-	Routes        []Route           `json:"routes"`
-	PeerOffset    int               `json:"peer_offset"`
-	LastSync      time.Time         `json:"last_sync"`
-	LastSyncErr   string            `json:"last_sync_err"`
-	SyncFiles     int               `json:"sync_files"`
-	SyncBytes     int64             `json:"sync_bytes"`
-	LastBackup    string            `json:"last_backup"`
-	Conflicts     []Conflict        `json:"conflicts"`
-	Writes        map[int64]int     `json:"writes"` // main server: unix minute -> public write requests
-	StandbySeen   time.Time         `json:"standby_seen"`
-	StandbyMode   string            `json:"standby_mode"`
-	StandbyIP     string            `json:"standby_ip"`
-	StandbyOffset int               `json:"standby_offset"`
-	StandbyVer    string            `json:"standby_version"`
-	LastPull      time.Time         `json:"last_pull"` // main server: last manifest fetched by the standby
+	Mode          string               `json:"mode"` // standby: "forward" | "active" | "returning"
+	FailoverAt    time.Time            `json:"failover_at"`
+	Manual        bool                 `json:"manual"`
+	Base          map[string]string    `json:"base"` // "app/path" -> hash when the standby took over
+	Routes        []Route              `json:"routes"`
+	PeerOffset    int                  `json:"peer_offset"`
+	LastSync      time.Time            `json:"last_sync"`
+	LastSyncErr   string               `json:"last_sync_err"`
+	SyncFiles     int                  `json:"sync_files"`
+	SyncBytes     int64                `json:"sync_bytes"`
+	LastBackup    string               `json:"last_backup"`
+	Conflicts     []Conflict           `json:"conflicts"`
+	Writes        map[int64]int        `json:"writes"` // main server: unix minute -> public write requests
+	StandbySeen   time.Time            `json:"standby_seen"`
+	StandbyMode   string               `json:"standby_mode"`
+	StandbyIP     string               `json:"standby_ip"`
+	StandbyOffset int                  `json:"standby_offset"`
+	StandbyVer    string               `json:"standby_version"`
+	LastPull      time.Time            `json:"last_pull"`               // main server: last manifest fetched by the standby
+	Hosts         map[string]time.Time `json:"hosts,omitempty"`         // public host names seen (for the split check)
+	TunnelPaused  []string             `json:"tunnel_paused,omitempty"` // standby: tunnel apps we stopped
 }
 
 type Event struct {
@@ -155,6 +157,9 @@ type Node struct {
 	syncNow     chan struct{}
 	sessions    map[string]time.Time
 	loginFails  int
+	// split check (standby)
+	lastPublic     time.Time
+	mainSeenOnline bool
 }
 
 var n *Node

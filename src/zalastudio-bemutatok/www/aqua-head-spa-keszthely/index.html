@@ -11,31 +11,35 @@
 <link rel="icon" href="assets/ikon.svg" type="image/svg+xml">
 <link rel="preload" href="assets/fonts/hina-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/hanken-400.woff2" as="font" type="font/woff2" crossorigin>
+<meta property="og:title" content="Aqua Head Spa Keszthely">
+<meta property="og:description" content="Japán head spa Keszthelyen, 15 990 Ft-tól.">
 <link rel="stylesheet" href="assets/css/site.css">
 <script src="assets/js/nyelv.js"></script>
 </head>
 <body>
-<p class="demo" data-i="demo">Bemutató Katának, a Zala Studiótól. Ez még nem a szalon hivatalos oldala.</p>
-
-<header class="top wrap">
-  <a class="brand" href="#top">Aqua Head Spa <span>Keszthely</span></a>
-  <nav aria-label="Fő menü" data-i-aria="a.nav">
-    <a href="#kezelesek" data-i="nav.t">Kezelések</a>
-    <a href="#utalvany" data-i="nav.v">Ajándékutalvány</a>
-    <a href="#kata">Kata</a>
-    <a href="#kapcsolat" data-i="nav.c">Kapcsolat</a>
-  </nav>
-  <div class="langs" role="group" aria-label="Nyelv, Sprache, Language">
-    <button type="button" data-lang="hu" aria-pressed="true">HU</button><button type="button" data-lang="de" aria-pressed="false">DE</button><button type="button" data-lang="en" aria-pressed="false">EN</button>
-  </div>
-</header>
-
 <main id="top">
-  <section class="hero" aria-labelledby="h1">
-    <canvas id="hair" aria-hidden="true"></canvas>
-    <p class="comb" id="comb" aria-hidden="true" data-i="hero.comb">Fésüld át az ujjaddal</p>
-    <div class="wrap hero__in">
-      <div class="hero__txt">
+  <section class="hero" id="hero" aria-labelledby="h1">
+    <div class="stage" id="stage">
+      <div class="head" id="head">
+        <p class="demo" data-i="demo">Bemutató, még nem a szalon hivatalos oldala</p>
+
+        <header class="top wrap">
+          <a class="brand" href="#top">Aqua Head Spa <span>Keszthely</span></a>
+          <nav aria-label="Fő menü" data-i-aria="a.nav">
+            <a href="#kezelesek" data-i="nav.t">Kezelések</a>
+            <a href="#utalvany" data-i="nav.v">Ajándékutalvány</a>
+            <a href="#kata">Kata</a>
+            <a href="#kapcsolat" data-i="nav.c">Kapcsolat</a>
+          </nav>
+          <div class="langs" role="group" aria-label="Nyelv, Sprache, Language">
+            <button type="button" data-lang="hu" aria-pressed="true">HU</button><button type="button" data-lang="de" aria-pressed="false">DE</button><button type="button" data-lang="en" aria-pressed="false">EN</button>
+          </div>
+        </header>
+      </div>
+      <canvas id="hair" aria-hidden="true"></canvas>
+      <p class="comb" id="comb" aria-hidden="true" data-i="hero.comb">Fésüld át az ujjaddal</p>
+      <div class="wrap hero__in" id="heroIn">
+        <div class="hero__txt">
         <h1 id="h1" data-i="hero.h">Engedd el a fejed</h1>
         <p class="lead" data-i="hero.p">Japán head spa Keszthelyen. Kitisztul a fejbőröd, megújul a hajad, és közben a masszázságy az egész testedet ellazítja.</p>
         <div class="cta">
@@ -43,6 +47,11 @@
           <a class="tel" href="tel:+36302671575">+36 30 267 1575</a>
         </div>
       </div>
+      </div>
+      <figure class="room" id="room">
+        <img src="assets/img/terem-s.webp" srcset="assets/img/terem-s.webp 1000w, assets/img/terem-l.webp 1880w" sizes="max(100vw, 150vh)" width="1880" height="1252" alt="A szalon: fehér szoba, középen a masszázságy, mögötte türkiz-arany kép" data-i-alt="g.1">
+        <figcaption id="roomT" data-i="room">Egy szoba, egy ágy, és csak te</figcaption>
+      </figure>
     </div>
   </section>
 
@@ -58,7 +67,10 @@
       </ol>
     </div>
     <svg class="gold" id="gold" viewBox="0 0 40 1000" preserveAspectRatio="none" aria-hidden="true"><path d="M20 0C20 70 31 120 30 200S9 330 10 430s21 110 20 220S8 860 20 1000" vector-effect="non-scaling-stroke"/></svg>
-    <p class="bed" data-i="st.bed">Végig egy masszázságyon fekszel, ami az egész testedet átmozgatja.</p>
+    <figure class="bed">
+      <figcaption data-i="st.bed">Végig egy masszázságyon fekszel, ami az egész testedet átmozgatja.</figcaption>
+      <img src="assets/img/agy-s.webp" srcset="assets/img/agy-s.webp 760w, assets/img/agy-l.webp 1330w" sizes="(max-width: 860px) 100vw, 560px" width="1330" height="886" alt="A letakart masszázságy, a fejrésznél átlátszó búrával" data-i-alt="g.2" loading="lazy" decoding="async">
+    </figure>
   </section>
 
   <section class="menu" id="kezelesek" aria-labelledby="menu-h">
@@ -74,6 +86,15 @@
           <div><dt data-i="fm.3h">Arclifting köpöllyel</dt><dd data-i="fm.3">Kis köpölyökkel, amelyek finoman megemelik a bőrt.</dd></div>
         </dl>
       </details>
+    </div>
+  </section>
+
+  <section class="look wrap" id="szalon" aria-labelledby="look-h">
+    <h2 id="look-h" data-i="gal.h">Nézz körül nálam</h2>
+    <div class="look__row" id="look">
+      <button type="button" data-big="assets/img/tukor-l.webp"><img src="assets/img/tukor-s.webp" srcset="assets/img/tukor-s.webp 760w, assets/img/tukor-l.webp 1330w" sizes="(max-width: 860px) 86vw, 760px" width="1330" height="886" alt="Fésülködőasztal tükörrel, mellette kék bársonykanapé" data-i-alt="g.3" loading="lazy" decoding="async"></button>
+      <button type="button" data-big="assets/img/szalon-l.webp"><img src="assets/img/szalon-s.webp" srcset="assets/img/szalon-s.webp 760w, assets/img/szalon-l.webp 1330w" sizes="(max-width: 860px) 86vw, 390px" width="1330" height="886" alt="A szalon a bejárat felől, masszázságy és komód" data-i-alt="g.4" loading="lazy" decoding="async"></button>
+      <button type="button" data-big="assets/img/kanape-l.webp"><img src="assets/img/kanape-s.webp" srcset="assets/img/kanape-s.webp 760w, assets/img/kanape-l.webp 1330w" sizes="(max-width: 860px) 86vw, 390px" width="1330" height="886" alt="Kanapé, vízadagoló és a masszázságy" data-i-alt="g.5" loading="lazy" decoding="async"></button>
     </div>
   </section>
 
@@ -98,7 +119,7 @@
 
   <section class="kata" id="kata" aria-labelledby="kata-h">
     <div class="wrap kata__in">
-      <figure class="slot"><span data-i="ka.slot">Ide a te fotód kerül, Kata</span></figure>
+      <figure><img src="assets/img/komod-s.webp" srcset="assets/img/komod-s.webp 760w, assets/img/komod-l.webp 1330w" sizes="(max-width: 860px) 100vw, 600px" width="1330" height="886" alt="Komód bekeretezett oklevelekkel és levendulával, mellette kék függöny" data-i-alt="g.6" loading="lazy" decoding="async"></figure>
       <div>
         <h2 id="kata-h" data-i="ka.h">Szabó Kata vagyok</h2>
         <p data-i="ka.p1">Lassan húsz éve dolgozom a szépségiparban. Amikor először kipróbáltam a head spát, azonnal tudtam, hogy ezt másoknak is meg szeretném mutatni.</p>
@@ -123,7 +144,7 @@
       <details><summary data-i="kn.3h">Hogyan fizethetek?</summary>
         <p data-i="kn.3a">Készpénzzel, átutalással vagy Revoluttal. Bankkártyát nem tudunk elfogadni.</p></details>
       <details><summary data-i="kn.4h">Hol tudok parkolni?</summary>
-        <p data-i="kn.4a">Közvetlenül a szalon előtt, ingyen.</p></details>
+        <p data-i="kn.4a">Közvetlenül a szalon előtt, ingyen. A vendégek parkolóhelyét tábla jelzi.</p></details>
     </div>
   </section>
 
@@ -132,6 +153,7 @@
       <div>
         <h2 id="where-h">Unterberger utca 18/B</h2>
         <p class="lead">8360 Keszthely</p>
+        <p class="hours" data-i="wh.hours">Időpontra várlak, hétfőtől szombatig 10 és 18 óra között. Vasárnap zárva.</p>
         <div class="cta">
           <a class="btn btn--light" href="https://www.google.com/maps/dir/?api=1&amp;destination=46.7676472,17.2479943" target="_blank" rel="noopener" data-i="wh.way">Útvonalat kérek</a>
           <a class="btn btn--line" href="https://www.notino.hu/szalonok/aqua-head-spa-keszthely/" target="_blank" rel="noopener" data-i="cta.book">Időpontot foglalok</a>
@@ -143,17 +165,19 @@
           <li><a href="https://www.instagram.com/aquaheadspa_keszthely/" target="_blank" rel="noopener">Instagram</a></li>
         </ul>
       </div>
-      <figure class="slot slot--wide"><span data-i="wh.slot">Ide a szalonod fotója kerül</span></figure>
+      <figure><img src="assets/img/bejarat-s.webp" srcset="assets/img/bejarat-s.webp 760w, assets/img/bejarat-l.webp 1330w" sizes="(max-width: 860px) 100vw, 560px" width="1330" height="886" alt="A szalon bejárata az utcáról: üvegajtó arany emblémával, előtte virágcserép" data-i-alt="g.7" loading="lazy" decoding="async">
+        <figcaption data-i="wh.door">Ezt az ajtót keresd. A tábla előtti parkolóhely a szalon vendégeié.</figcaption></figure>
     </div>
   </section>
 </main>
 
-<footer class="foot wrap"><p><span data-i="ft">Bemutató oldal, készítette a</span> <a href="https://zalastudio.hu" target="_blank" rel="noopener">Zala Studio</a></p></footer>
+<footer class="foot wrap"><p data-i="ft.pic">A szalon képei Kata Notino oldaláról valók.</p><p><span data-i="ft">Bemutató oldal, készítette a</span> <a href="https://zalastudio.hu" target="_blank" rel="noopener">Zala Studio</a></p></footer>
 
 <nav class="dock" id="dock" aria-label="Gyors gombok" data-i-aria="a.dock">
   <a href="tel:+36302671575" class="btn btn--line" data-i="cta.call">Hívás</a>
   <a class="btn" href="https://www.notino.hu/szalonok/aqua-head-spa-keszthely/" target="_blank" rel="noopener" data-i="cta.book">Időpontot foglalok</a>
 </nav>
+<dialog class="big" id="big" aria-label="Galéria" data-i-aria="a.big"><img id="bigImg" src="data:," alt=""><button type="button" class="big__x" data-i="big.x">Bezárás</button></dialog>
 <script src="assets/js/app.js"></script>
 </body>
 </html>

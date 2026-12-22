@@ -122,7 +122,7 @@ address leads to zalastudio.hu and nothing lists the demos. `go test` checks tha
 | File | What it does |
 |---|---|
 | `main.go` | Serves `www/`: gzip, ETag, `?v=<hash>` on every .css/.js, noindex header, 404 page |
-| `www/aqua-head-spa-keszthely/` | Head spa salon in Keszthely (tegezés, HU/DE/EN). `index.html` holds the Hungarian text (`data-i` keys), `assets/js/nyelv.js` German and English, `assets/js/app.js` the prices (`T`), the voucher and the hair canvas in the hero. Facts and prices are from the salon's own pages (aquaheadspa.hu/keszthely, Notino) on 22 December 2026. Two photo places (`.slot`) wait for the owner's own pictures; the ones on Notino carry its watermark. |
+| `www/aqua-head-spa-keszthely/` | Head spa salon in Keszthely (tegezés, HU/DE/EN). `index.html` holds the Hungarian text (`data-i` keys), `assets/js/nyelv.js` German and English, `assets/js/app.js` the prices (`T`), the voucher and the hair canvas in the hero. Facts and prices are from the salon's own pages (aquaheadspa.hu/keszthely, Notino) on 22 December 2026. The hero is pinned while you scroll: the hair parts along a line and the salon's picture shows in the gap (`curtain()`); with reduced motion it is a plain picture. The pictures in `assets/img/` (`-l` large, `-s` small) are from the salon's Notino gallery and carry Notino's mark on purpose: before the site goes live, swap them for the owner's originals or get permission. |
 
 When somebody orders, move the folder to its own app (like `csaszko-weboldal`), and remove the demo bar and the `noindex`.
 

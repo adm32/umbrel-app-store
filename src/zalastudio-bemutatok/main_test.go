@@ -87,17 +87,21 @@ func TestDemos(t *testing.T) {
 			t.Errorf("%s: must be noindex and must say that it is a demo", d)
 		}
 		for _, tag := range regexp.MustCompile(`<(?:script|link|img|iframe|source)[^>]*>`).FindAllString(page, -1) {
+			if strings.HasPrefix(tag, "<img") && !strings.Contains(tag, "alt=") {
+				t.Errorf("%s: picture without a description: %s", d, tag)
+			}
 			if strings.Contains(tag, "//") {
 				t.Errorf("%s: loads from outside: %s", d, tag)
 			}
 		}
 		for _, m := range src.FindAllStringSubmatch(page, -1) {
-			p := strings.Fields(m[1])[0]
-			if strings.Contains(p, ":") {
-				continue // tel:, mailto:, https:
+			if strings.Contains(m[1], ":") {
+				continue // tel:, mailto:, https:, data:
 			}
-			if files[path.Join("/", d, p)] == nil {
-				t.Errorf("%s: missing file %s", d, p)
+			for _, one := range strings.Split(m[1], ",") { // srcset names several files
+				if p := strings.Fields(one)[0]; files[path.Join("/", d, p)] == nil {
+					t.Errorf("%s: missing file %s", d, p)
+				}
 			}
 		}
 		for name, f := range files {
@@ -124,7 +128,7 @@ func TestAquaTexts(t *testing.T) {
 	if !ok {
 		t.Fatal("de and en blocks not found")
 	}
-	for _, m := range regexp.MustCompile(`data-i(?:-aria)?="([^"]+)"`).FindAllStringSubmatch(string(page), -1) {
+	for _, m := range regexp.MustCompile(`data-i(?:-aria|-alt)?="([^"]+)"`).FindAllStringSubmatch(string(page), -1) {
 		for l, s := range map[string]string{"de": de, "en": en} {
 			if !strings.Contains(s, `"`+m[1]+`": "`) {
 				t.Errorf("%s: %s is missing", l, m[1])

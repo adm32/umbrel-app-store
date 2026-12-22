@@ -106,7 +106,8 @@ func checkConflicts() {
 			c.A.Name, c.A.Time, c.A.Phone, c.B.Name, c.B.Time, c.B.Phone)
 		log.Printf("[clash] %s: %s + %s", when, c.A.ID, c.B.ID)
 		if s.NtfyURL != "" {
-			ntfyPrio(s.NtfyURL, "Dupla foglalás! "+when, msg, s.AdminURL, "urgent", "warning")
+			// no names or phone numbers here, see notifyAdmin
+			ntfyPrio(s.NtfyURL, "Dupla foglalás! "+when, "Két vendég került ugyanarra az időre. Nyisd meg a Foglalásokat, és telefonálj az egyiküknek, hogy áttegyétek.", s.AdminURL, "urgent", "warning")
 		}
 		if s.SMTP.Host != "" && s.SMTP.User != "" && s.SMTP.Pass != "" && s.NotifyEmail != "" {
 			m := &Mail{From: s.SMTP.User, FromName: "Csaszko · Foglalás", To: s.NotifyEmail,

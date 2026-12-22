@@ -62,6 +62,8 @@ func ntfyPrio(topicURL, title, message, click, prio, tags string) bool {
 }
 
 // notifyAdmin tells Bence about a new web booking. Runs in its own goroutine; b is a copy.
+// The push goes through an outside service (ntfy.sh), where whoever knows the topic can read it, so
+// it never holds the guest's name, phone or e-mail. The e-mail to Bence's own mailbox does.
 func notifyAdmin(b Booking) {
 	mu.Lock()
 	s := *settings
@@ -72,7 +74,7 @@ func notifyAdmin(b Booking) {
 		if b.Status == "confirmed" {
 			title = "Új foglalás: "
 		}
-		ntfy(s.NtfyURL, title+when, b.Name+" · "+b.Service.Hu+" · "+b.Phone, s.AdminURL)
+		ntfy(s.NtfyURL, title+when, b.Service.Hu+". A nevet és a telefonszámot a Foglalásokban látod.", s.AdminURL)
 	}
 	if s.SMTP.Host == "" || s.SMTP.User == "" || s.SMTP.Pass == "" || s.NotifyEmail == "" {
 		return

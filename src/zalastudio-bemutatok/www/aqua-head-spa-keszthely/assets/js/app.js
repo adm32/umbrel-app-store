@@ -78,99 +78,104 @@
   });
   big.addEventListener("click", function () { big.close(); });
 
-  /* ---------- scrolling: the hair opens like a curtain, the gold strand is drawn, the dock comes and goes ---------- */
-  var gold = $("#gold"), dock = $("#dock"), hero = $("#hero"), stage = $("#stage"), head = $("#head"), heroIn = $("#heroIn"), room = $("#room"), roomT = $("#roomT"), roomI = room.querySelector("img");
-  var where = $(".where"), gift = $(".gift"), tick = false, prog = 0, open = 0, over = 0, moved = true;
+  /* ---------- scrolling: the hair opens like a curtain, the gold strand is drawn, the dock comes and goes ----------
+     While you scroll nothing is painted: the two halves of the hair are finished pictures and only slide apart. */
+  var gold = $("#gold"), dock = $("#dock"), hero = $("#hero"), stage = $("#stage"), head = $("#head"), heroIn = $("#heroIn"), roomT = $("#roomT"), roomI = $("#room img");
+  var where = $(".where"), gift = $(".gift"), tick = false, prog = 0, over = 0, goldP = -1, shut = null, sheet = $("#sheet");
   if (!calm) document.documentElement.classList.add("mo");
   var part = function (v, a, b) { return Math.max(0, Math.min(1, (v - a) / (b - a))); }, soft = function (v) { return v * v * (3 - 2 * v); };
+  function slide(h, x, y, skew) { h.el.style.transform = "translate3d(" + x.toFixed(1) + "px," + y.toFixed(1) + "px,0) " + (wide ? "skewX(" : "skewY(") + skew.toFixed(2) + "deg)"; }
   function scrolled() {
     tick = false;
     var vh = innerHeight, h = hero.getBoundingClientRect();
     if (!calm) {
-      prog = part(-h.top, over, h.height - stage.offsetHeight + over); open = soft(part(prog, .06, .72)); moved = true;
-      head.style.transform = "translateY(" + -102 * soft(part(prog, .03, .2)) + "%)";
-      var t = part(prog, .02, .2);
-      heroIn.style.opacity = 1 - t; heroIn.style.transform = "translateY(" + -90 * t + "px)"; heroIn.style.visibility = t === 1 ? "hidden" : "";
-      if (prog > .02) $("#comb").classList.add("off");
-      roomT.style.opacity = part(prog, .5, .68); roomT.style.transform = "translateY(" + 24 * (1 - soft(part(prog, .5, .72))) + "px)";
-      roomI.style.transform = "scale(" + (1.1 - .1 * open) + ")";
+      var p0 = prog; prog = part(-h.top, over, h.height - stage.offsetHeight + over);
+      if (prog !== p0 || prog === 0) {
+        var open = soft(part(prog, .05, .74)), t = part(prog, .02, .2);
+        head.style.transform = "translate3d(0," + -102 * soft(part(prog, .03, .2)) + "%,0)";
+        heroIn.style.opacity = 1 - t; heroIn.style.transform = "translate3d(0," + -90 * t + "px,0)"; heroIn.style.visibility = t === 1 ? "hidden" : "";
+        slide(HA, wide ? -open * W * .94 : 0, wide ? 0 : -open * HA.go, wide ? 13 * open : -9 * open);
+        slide(HB, wide ? open * W * .62 : 0, wide ? 0 : open * HB.go, wide ? -13 * open : 9 * open);
+        HA.el.style.visibility = HB.el.style.visibility = open === 1 ? "hidden" : "";
+        roomT.style.opacity = part(prog, .56, .72); roomT.style.transform = "translate3d(0," + 24 * (1 - soft(part(prog, .56, .76))) + "px,0)";
+        roomI.style.transform = "scale(" + (1.1 - .1 * open) + ")";
+        if (prog > .02) hint.classList.add("off");
+      }
+      if (shut !== (prog === 0)) { // at rest a white sheet hides the picture; when you leave the top, the halves get their white backs once
+        shut = prog === 0; sheet.style.visibility = shut ? "" : "hidden"; draw(HA); draw(HB);
+      }
+      if (shut) kick();
     }
+    if (h.bottom > vh * 1.1 && goldP === 0) return; // still in the opening: nothing below has to move
     var r = gold.getBoundingClientRect(), p = calm ? 1 : part(vh * .72 - r.top, 0, r.height);
-    gold.style.clipPath = "inset(0 -10px " + (100 - p * 100) + "% -10px)";
+    if (p !== goldP) { goldP = p; gold.style.clipPath = "inset(0 -10px " + (100 - p * 100) + "% -10px)"; }
     var f = gift.getBoundingClientRect(); // not over the voucher form: one button at a time
     dock.classList.toggle("on", h.bottom < vh * .35 && where.getBoundingClientRect().top > vh * .8 && !(f.top < vh * .6 && f.bottom > vh * .7));
   }
   addEventListener("scroll", function () { if (!tick) { tick = true; requestAnimationFrame(scrolled); } }, { passive: true });
 
   /* ---------- the hair: strands that float, and part around your finger ---------- */
-  var cv = $("#hair"), g = cv.getContext("2d"), S = [], N = 24, W = 0, H = 0, on = true, raf = 0, wide = true, share = 1;
-  var ptr = { x: -999, y: -999, vx: 0, vy: 0, live: 0 }, slow = 0, even = false;
+  function half(id) { var e = $(id), c = e.querySelector("canvas"); return { el: e, cv: c, g: c.getContext("2d"), fill: e.querySelector("i"), S: [], edge: [] }; }
+  var HA = half("#ha"), HB = half("#hb"), hint = $("#comb"), N = 24, W = 0, H = 0, on = true, raf = 0, wide = true;
+  var ptr = { x: -999, y: -999, vx: 0, vy: 0, live: 0 }, even = false, last = 0, time = 0, beat = 16, beats = 0, still = false;
   var TONES = ["#08303A", "#0D4651", "#0D4651", "#15606C", "#2F7C86", "#7DB2B5"], WID = [.6, .9, 1.3, 1.9];
   function rnd(i) { var x = Math.sin(i * 127.1 + 11.7) * 43758.5453; return x - Math.floor(x); }
   function bez(a, b, c, d, t) { var m = 1 - t; return m * m * m * a + 3 * m * m * t * b + 3 * m * t * t * c + t * t * t * d; }
-  var CX = [], CY = [], NX = [], NY = [], SPLIT = .4, Y0 = 0; // the line where the hair parts, and its normals
   function strand(P, i, o) {
     var s = { P: P, a: rnd(i + 500) * 6.283, f: .5 + rnd(i + 77) * .6, x: new Float32Array(N), y: new Float32Array(N), ox: new Float32Array(N), oy: new Float32Array(N), vx: new Float32Array(N), vy: new Float32Array(N) };
     for (var k in o) s[k] = o[k];
     return s;
   }
+  function place(e, x, y, w, h) { e.style.left = x + "px"; e.style.top = y + "px"; e.style.width = Math.max(0, w) + "px"; e.style.height = Math.max(0, h) + "px"; }
   function build() {
-    wide = innerWidth > 860; N = wide ? 22 : 16;
-    var r = stage.getBoundingClientRect(), hr = heroIn.getBoundingClientRect(), gr = gold.getBoundingClientRect(), gx = gr.left + gr.width / 2 - r.left, sh = heroIn.style.transform;
-    heroIn.style.transform = "none"; hr = heroIn.getBoundingClientRect(); var h1 = $("#h1").getBoundingClientRect().top - r.top; heroIn.style.transform = sh;
+    wide = innerWidth > 860; N = wide ? 22 : 18;
+    var sh = heroIn.style.transform; heroIn.style.transform = "none";
+    var r = stage.getBoundingClientRect(), hr = heroIn.getBoundingClientRect(), gr = gold.getBoundingClientRect(), gx = gr.left + gr.width / 2 - r.left, h1 = $("#h1").getBoundingClientRect().top - r.top;
+    heroIn.style.transform = sh;
     over = calm ? 0 : Math.max(0, -parseFloat(getComputedStyle(stage).top) || 0); // a very low screen scrolls down to the end of the stage first
-    $("#comb").style.top = wide ? "" : h1 - 50 + "px"; $("#comb").hidden = calm || (!wide && h1 - head.offsetHeight < 150); // no room for the hint on the smallest phones
-    Y0 = head.offsetHeight; W = r.width; H = calm ? hr.bottom - r.top : r.height; cv.style.height = H + "px";
-    var dpr = Math.min(devicePixelRatio || 1, wide ? 1.75 : 2);
-    cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); g.setTransform(dpr, 0, 0, dpr, 0, 0);
-    var A = (h1 - Y0) / .46, n = Math.round((wide ? 270 : 150) * share), base = function (u, j, k) {
+    var Y0 = head.offsetHeight, up = 0; W = r.width; H = Math.ceil(calm ? hr.bottom - r.top : r.height);
+    hint.style.top = wide ? "" : h1 - 50 + "px"; hint.hidden = calm || (!wide && h1 - Y0 < 150); // no room for the hint on the smallest phones
+    // on a phone the lower half slides down, so its strands begin well above the screen
+    var A = (h1 - Y0) / .46, M = wide ? 40 : Math.round(W * .45), n = wide ? 250 : 150, base = function (u, j, k) {
       return wide ? [W * (.60 + u * .50), -30, W * (.63 + u * .30 + j * .03), H * .36, W * (.60 + u * .15 + j * .05), H * .68, W * (.34 + u * .58 + j * .12), H * (1.12 - .10 * Math.abs(u - .5))]
-        : [W * (.30 + u), -30, W * (.52 + u * .62 + j * .05), Y0 + A * (.13 + u * .05), W * (.16 + u * .50 + j * .06), Y0 + A * (.23 + u * .07), -W * (.10 + k * .16), Y0 + A * (.26 + u * .15 + j * .03)];
+        : [W * (.62 + u * 1.15), -M, W * (.30 + u * .85 + j * .05), Y0 * .55, W * (.16 + u * .50 + j * .06), Y0 + A * (.23 + u * .07), -W * (.10 + k * .16), Y0 + A * (.26 + u * .15 + j * .03)];
     };
-    S = [];
+    HA.S = []; HB.S = [];
     for (var i = 0; i < n; i++) {
-      var u = (i + rnd(i)) / n;
-      S.push(strand(base(u, rnd(i + 900) - .5, rnd(i + 500)), i, { side: u < SPLIT ? -1 : 1, far: 1 + Math.abs(u - SPLIT) * .5, b: Math.floor(Math.pow(rnd(i + 33), 1.6) * WID.length) * TONES.length + Math.floor(rnd(i + 250) * TONES.length) }));
+      var u = (i + rnd(i)) / n, o = { b: Math.floor(Math.pow(rnd(i + 33), 1.6) * WID.length) * TONES.length + Math.floor(rnd(i + 250) * TONES.length) }, P = base(u, rnd(i + 900) - .5, rnd(i + 500));
+      if (u < .5) HA.S.push(strand(P, i, o)); // a few strands belong to both, so the edge of each half is hair; at rest they lie exactly on each other
+      if (u >= .4) HB.S.push(strand(P, i, o));
     }
-    S.sort(function (a, b) { return a.b - b.b; }); // same colour and width next to each other: drawn in one go
+    [HA, HB].forEach(function (h) { h.S.sort(function (a, b) { return a.b - b.b; }); }); // same colour and width next to each other: drawn in one go
     // one gold strand leaves the lock and runs on into the next section; on a phone it turns down along the edge
-    S.push(strand(wide ? [W * .74, -30, W * .78, H * .42, gx, H * .64, gx, H + 6] : [W * .84, -30, W * .80, Y0 + A * .24, W * .02, Y0 + A * .27, gx, Y0 + A * .43], 1, { a: 1, f: .5, b: -1, gold: 1, side: -1, far: 1, knee: wide ? 1 : .56 }));
-    // the parting: points along the middle line and the direction in which each half moves away
-    var P = base(SPLIT, 0, .5); CX = []; CY = []; NX = []; NY = [];
-    for (var k = 0; k < N; k++) { var q = k / (N - 1); CX.push(bez(P[0], P[2], P[4], P[6], q)); CY.push(bez(P[1], P[3], P[5], P[7], q)); }
-    for (k = 0; k < N; k++) { var a = Math.max(0, k - 1), b = Math.min(N - 1, k + 1), dx = CX[b] - CX[a], dy = CY[b] - CY[a], d = Math.hypot(dx, dy) || 1; NX.push(dy / d); NY.push(-dx / d); }
-    // mostly one common direction, so the two halves don't fold where the lock bends
-    var mx = 0, my = 0; for (k = 0; k < N; k++) { mx += NX[k] / N; my += NY[k] / N; } d = Math.hypot(mx, my) || 1; mx /= d; my /= d;
-    for (k = 0; k < N; k++) { dx = NX[k] * .3 + mx * .7; dy = NY[k] * .3 + my * .7; d = Math.hypot(dx, dy) || 1; NX[k] = dx / d; NY[k] = dy / d; }
+    (wide ? HA : HB).S.push(strand(wide ? [W * .74, -30, W * .78, H * .42, gx, H * .64, gx, H + 6] : [W * 1.24, -M, W * .72, Y0 * .5, W * .02, Y0 + A * .27, gx, Y0 + A * .43], 1, { a: 1, f: .5, b: -1 }));
+    var line = function (u) { var Q = base(u, 0, .5), L = []; for (var k = 0; k <= 24; k++) L.push([bez(Q[0], Q[2], Q[4], Q[6], k / 24), bez(Q[1], Q[3], Q[5], Q[7], k / 24)]); return L; };
+    // each half is white up to its own edge; the canvas is only as big as the hair, the rest is a plain white block
+    var a = line(.46), b = line(.43), y1 = Math.min(H, Math.ceil(Y0 + A * .38 + 24)), y2 = Math.min(H, Math.ceil(Y0 + A * .47 + 24)), x1 = Math.floor(Math.min(gx, W * .27) - 20), x2 = Math.floor(W * .47);
+    HA.edge = a.concat(wide ? [[-50, H * 1.2], [-50, -60]] : [[-400, a[24][1]], [-400, -M - 60]]);
+    HB.edge = b.concat(wide ? [[W + 60, H * 1.2], [W + 60, -60]] : [[-400, b[24][1]], [-400, y2 + 60], [W + 400, y2 + 60], [W + 400, -M - 60]]);
+    var e = calm ? 0 : 4; // a little over the edge of the screen, so no line of the picture shows there while the halves tilt
+    HA.box = wide ? [x1, -e, Math.ceil(W * .93) - x1, H + 2 * e] : [-e, -e, W + 2 * e, y1 + e]; HB.box = wide ? [x2, -e, W - x2 + e, H + 2 * e] : [-e, -M, W + 2 * e, y2 + M];
+    HA.go = y1 + W * .02 + 20; HB.go = H + M;
+    if (wide) { place(HA.fill, -e, -e, x1 + e + 1, H + 2 * e); place(HB.fill, 0, 0, 0, 0); } else { place(HA.fill, 0, 0, 0, 0); place(HB.fill, -e, y2 - 1, W + 2 * e, H - y2 + 1 + e); }
+    var gl = $("#hb b"); gl.style.left = gx - 1.1 + "px"; gl.style.top = Y0 + A * .43 - 1 + "px"; gl.style.height = wide ? 0 : Math.max(0, H - Y0 - A * .43 + 1) + "px";
+    var dpr = Math.min(devicePixelRatio || 1, wide ? 1.5 : 2);
+    [HA, HB].forEach(function (h) {
+      var q = h.box; h.el.style.height = H + "px"; place(h.cv, q[0], q[1], q[2], q[3]);
+      h.cv.width = Math.round(q[2] * dpr); h.cv.height = Math.round(q[3] * dpr); h.g.setTransform(dpr, 0, 0, dpr, -q[0] * dpr, -q[1] * dpr);
+      move(h, 0); if (calm) draw(h);
+    });
+    shut = null;
   }
-  function gap(q) { return Math.pow(open, 1 + 6 * (q - .5) * (q - .5)) * Math.hypot(W, H) * .74; } // opens in the middle first
-  function curtain() { // the picture shows exactly where the hair has moved apart
-    if (calm) return;
-    if (open <= 0) { room.style.visibility = "hidden"; return; }
-    room.style.visibility = "visible";
-    if (open >= 1) { room.style.clipPath = "none"; return; }
-    var L = [], R = [], k, px = function (x, y) { return x.toFixed(1) + "px " + y.toFixed(1) + "px"; };
-    var add = function (x, y, k, w) {
-      var e2 = w * (k / (N - 1) - .5) * 1.6; x -= NY[k] * e2; y += NX[k] * e2; w = w && w + Math.min(12, w * .3); L.push(px(x - NX[k] * w, y - NY[k] * w)); R.unshift(px(x + NX[k] * w, y + NY[k] * w)); };
-    add(CX[0] + (CX[0] - CX[1]) * 20, CY[0] + (CY[0] - CY[1]) * 20, 0, gap(0));
-    for (k = 0; k < N; k++) add(CX[k], CY[k], k, gap(k / (N - 1)));
-    k = N - 1; add(CX[k] + (CX[k] - CX[k - 1]) * 20, CY[k] + (CY[k] - CY[k - 1]) * 20, k, gap(1));
-    room.style.clipPath = "polygon(" + L.concat(R).join(",") + ")";
-  }
-  function move(t) {
-    var R = wide ? 130 : 88, amp = wide ? 15 : 9, live = ptr.live > .02, G = [];
-    if (open > 0) for (var g0 = 0; g0 < N; g0++) G.push(gap(g0 / (N - 1)));
-    for (var i = 0; i < S.length; i++) {
-      var s = S[i], P = s.P, K = s.knee || 1, k;
+  function move(h, dt) {
+    var R = wide ? 130 : 88, amp = wide ? 15 : 9, live = ptr.live > .02, t = time;
+    for (var i = 0; i < h.S.length; i++) {
+      var s = h.S[i], P = s.P, k;
       for (k = 0; k < N; k++) {
-        var q = k / (N - 1), z = q >= K ? 1 : q / K, e = s.gold ? z * (1 - z) * 3 : q;
-        var bx = bez(P[0], P[2], P[4], P[6], z), by = z === 1 && K < 1 ? P[7] + (H + 6 - P[7]) * (q - K) / (1 - K) : bez(P[1], P[3], P[5], P[7], z);
-        bx += (Math.sin(q * 4.2 + t * s.f * .55 + s.a) + Math.sin(q * 9 - t * .35 + s.a * 2) * .28) * amp * e;
-        by += Math.cos(q * 3.4 + t * s.f * .4 + s.a) * amp * .35 * e;
-        if (open > 0) { // aside, and longer at both ends, so no cut end comes into view
-          var w = G[k] * s.side * s.far, e2 = G[k] * (q - .5) * 1.6; bx += NX[k] * w - NY[k] * e2; by += NY[k] * w + NX[k] * e2;
-        }
-        if (k < 2) { s.x[k] = bx; s.y[k] = by; continue; }
+        var q = k / (N - 1), e = s.b < 0 ? q * (1 - q) * 3 : q;
+        var bx = bez(P[0], P[2], P[4], P[6], q) + (Math.sin(q * 4.2 + t * s.f * .55 + s.a) + Math.sin(q * 9 - t * .35 + s.a * 2) * .28) * amp * e;
+        var by = bez(P[1], P[3], P[5], P[7], q) + Math.cos(q * 3.4 + t * s.f * .4 + s.a) * amp * .35 * e;
+        if (k < 2 || !dt) { s.x[k] = bx + s.ox[k]; s.y[k] = by + s.oy[k]; continue; }
         if (live) {
           var dx = bx + s.ox[k] - ptr.x, dy = by + s.oy[k] - ptr.y, d = Math.sqrt(dx * dx + dy * dy) || 1;
           if (d < R) { var m = 1 - d / R; m *= m * ptr.live; s.vx[k] += dx / d * m * 11 + ptr.vx * m * .3; s.vy[k] += dy / d * m * 4 + ptr.vy * m * .3; }
@@ -179,51 +184,52 @@
         s.ox[k] += s.vx[k]; s.oy[k] += s.vy[k];
         s.x[k] = bx + s.ox[k]; s.y[k] = by + s.oy[k];
       }
-      for (k = 1; k < N - 1; k++) { // neighbours pull each other, so a strand bends and never breaks
+      if (dt) for (k = 1; k < N - 1; k++) { // neighbours pull each other, so a strand bends and never breaks
         s.ox[k] += ((s.ox[k - 1] + s.ox[k + 1]) / 2 - s.ox[k]) * .3; s.oy[k] += ((s.oy[k - 1] + s.oy[k + 1]) / 2 - s.oy[k]) * .3;
       }
     }
   }
-  function draw() {
-    g.clearRect(0, 0, W, H); if (open >= 1) return;
+  function draw(h) {
+    var g = h.g, S = h.S, q = h.box, i, k;
+    g.clearRect(q[0], q[1], q[2], q[3]);
+    if (shut === false) { g.beginPath(); for (i = 0; i < h.edge.length; i++) g.lineTo(h.edge[i][0], h.edge[i][1]); g.fillStyle = "#fff"; g.fill(); }
     g.lineCap = "round"; g.lineJoin = "round";
-    for (var i = 0; i < S.length;) {
+    for (i = 0; i < S.length;) {
       var b = S[i].b; g.beginPath();
       for (; i < S.length && S[i].b === b; i++) {
         var x = S[i].x, y = S[i].y; g.moveTo(x[0], y[0]);
-        for (var k = 1; k < N - 1; k++) g.quadraticCurveTo(x[k], y[k], (x[k] + x[k + 1]) / 2, (y[k] + y[k + 1]) / 2);
+        for (k = 1; k < N - 1; k++) g.quadraticCurveTo(x[k], y[k], (x[k] + x[k + 1]) / 2, (y[k] + y[k + 1]) / 2);
         g.lineTo(x[N - 1], y[N - 1]);
       }
-      g.globalAlpha = b < 0 ? Math.max(0, 1 - open * 2.5) : 1; g.strokeStyle = b < 0 ? "#C08F35" : TONES[b % TONES.length]; g.lineWidth = b < 0 ? 2.2 : WID[Math.floor(b / TONES.length)]; g.stroke();
+      g.strokeStyle = b < 0 ? "#C08F35" : TONES[b % TONES.length]; g.lineWidth = b < 0 ? 2.2 : WID[Math.floor(b / TONES.length)]; g.stroke();
     }
   }
   function frame(now) {
     raf = 0;
-    if (on && !calm) raf = requestAnimationFrame(frame);
-    even = !even;
-    if (even && !moved && ptr.live < .05 && !calm) return; // floating by itself needs only every second frame
-    moved = false;
-    var a = performance.now();
+    if (!on || calm || prog > 0 || (still && ptr.live < .02)) { last = 0; return; } // the hair floats only at the very top; scrolling stops the painting
+    raf = requestAnimationFrame(frame);
+    var dt = last ? now - last : 16; last = now;
+    if (dt < 200) { beat = beat * .95 + dt * .05; if (++beats > 90 && beat > 27) still = true; time += Math.min(dt, 50) / 1000; } // a slow device: the hair rests until you touch it
+    even = !even; if (even && ptr.live < .05) return; // floating by itself needs only every second frame
     ptr.live *= .94; ptr.vx *= .86; ptr.vy *= .86;
-    move(calm ? 0 : now / 1000); draw(); curtain();
-    slow = slow * .9 + (performance.now() - a) * .1;
-    if (slow > 13 && share > .4) { share *= .7; slow = 0; build(); } // an older phone gets fewer strands
+    move(HA, 1); draw(HA); move(HB, 1); draw(HB);
   }
   function kick() { if (!raf) raf = requestAnimationFrame(frame); }
   function comb(e) {
-    var r = cv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
+    if (prog > 0) return;
+    var r = stage.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
     if (ptr.x > -900) { ptr.vx = Math.max(-30, Math.min(30, x - ptr.x)); ptr.vy = Math.max(-30, Math.min(30, y - ptr.y)); }
     ptr.x = x; ptr.y = y; ptr.live = 1; kick();
-    if (Math.abs(ptr.vx) + Math.abs(ptr.vy) > 6) $("#comb").classList.add("off");
+    if (Math.abs(ptr.vx) + Math.abs(ptr.vy) > 6) hint.classList.add("off");
   }
   hero.addEventListener("pointermove", comb, { passive: true });
   hero.addEventListener("pointerdown", function (e) { ptr.x = -999; comb(e); }, { passive: true });
   hero.addEventListener("pointerleave", function () { ptr.x = -999; });
   if ("IntersectionObserver" in window) new IntersectionObserver(function (es) { on = es[0].isIntersecting; if (on) kick(); }).observe(hero);
-  document.addEventListener("visibilitychange", function () { if (!document.hidden && on) kick(); });
+  document.addEventListener("visibilitychange", function () { last = 0; if (!document.hidden && on) kick(); });
 
   var lastW = 0, lastH = 0, rT;
-  function size() { if (innerWidth === lastW && Math.abs(stage.offsetHeight - lastH) < 2) return; lastW = innerWidth; lastH = stage.offsetHeight; build(); scrolled(); kick(); } // a phone's address bar changes only the height
+  function size() { if (innerWidth === lastW && Math.abs(stage.offsetHeight - lastH) < 2) return; lastW = innerWidth; lastH = stage.offsetHeight; build(); prog = -1; scrolled(); kick(); } // a phone's address bar changes only the height
   addEventListener("resize", function () { clearTimeout(rT); rT = setTimeout(size, 120); });
 
   var want; try { want = localStorage.getItem("nyelv"); } catch (e) { /* private mode */ }

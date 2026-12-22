@@ -40,7 +40,10 @@ button,input,select{font:inherit;color:inherit}
 
 .stage{position:relative;overflow:hidden;background:var(--wall);display:flex;flex-direction:column;min-height:100svh;touch-action:pan-y}
 .head{position:relative;z-index:4;background:var(--wall)}
-.hero canvas{position:absolute;z-index:2;inset:0;width:100%;height:100%;pointer-events:none}
+.half{position:absolute;z-index:2;left:0;top:0;width:100%;pointer-events:none}
+.sheet{display:none}.mo .sheet{display:block;position:absolute;z-index:1;inset:0;background:var(--wall)}
+.half canvas,.half i,.half b{position:absolute;display:block}
+.half i{background:var(--wall)}.half b{width:2.2px;background:var(--gold)}
 .hero__in{position:relative;z-index:3;flex:1;display:flex;align-items:flex-end;padding:48px 0 clamp(48px,8vh,96px);pointer-events:none}
 .hero__txt{max-width:540px}.hero__txt a{pointer-events:auto}
 h1{font-size:clamp(56px,min(8.6vw,16vh),124px);line-height:.96;margin-left:-.04em;max-width:5.4em}
@@ -53,8 +56,9 @@ h1{font-size:clamp(56px,min(8.6vw,16vh),124px);line-height:.96;margin-left:-.04e
 .mo .hero{height:250svh}
 .mo .stage{--over:max(0px,540px - 100vh);--bar:0px;position:sticky;top:calc(-1*var(--over));height:max(100vh,540px)}
 @supports (height:100lvh){.mo .stage{--over:max(0px,540px - 100lvh);--bar:calc(100lvh - 100svh);height:max(100lvh,540px)}}
-.mo .head,.mo .hero__in,.mo .room img{will-change:transform}
-.mo .room{position:absolute;inset:0;z-index:1;visibility:hidden}
+.mo .head,.mo .half,.mo .room img{will-change:transform}.mo .hero__in,.mo .room figcaption{will-change:transform,opacity}
+.mo #ha{transform-origin:0 100%}.mo #hb{transform-origin:0 100%}
+.mo .room{position:absolute;inset:0;z-index:0}
 .mo .room figcaption{position:absolute;left:0;right:0;top:calc(var(--over) + 4.2vh);padding-top:0}
 .mo .room img{height:100%;object-fit:cover;object-position:50% 100%}
 img{background:var(--mist)}

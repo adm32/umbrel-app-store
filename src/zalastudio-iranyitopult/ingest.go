@@ -21,7 +21,7 @@ import (
 
 type leadIn struct {
 	ID, Created, Source, Entry, Type, Business, City, Style, Situation, Link, Timing, Plan, Recommended, Billing string
-	Name, Phone, Email, CallTime, Message, Device, Note, Client, Visitor                                         string
+	Name, Phone, Email, CallTime, Message, Device, Note, Client, Visitor, Status                                 string
 	Features                                                                                                     []any
 	Journey                                                                                                      *Journey
 }
@@ -57,6 +57,9 @@ func sanitize(d leadIn, manual bool) *Lead {
 	}
 	if manual {
 		l.Note = noteText(d.Note)
+		if d.Status == "terv" {
+			l.Status, l.History = "terv", []Hist{{At: now, Status: "terv"}}
+		}
 	} else {
 		l.Journey = cleanJourney(d.Journey)
 		l.Client, l.Visitor = guestHash(d.Client), guestHash(d.Visitor)
@@ -69,6 +72,7 @@ func sanitize(d leadIn, manual bool) *Lead {
 			l.Features = append(l.Features, s)
 		}
 	}
+	l.setNext(time.Now())
 	return l
 }
 
@@ -151,9 +155,12 @@ func main() {
 		leads = []*Lead{}
 	}
 	readJSON("settings.json", &settings)
+	readJSON("emlekezteto.json", &reminded)
+	planOld()
 	readJSON("jelszo.json", &auth)
 	loadTax()
 	go taxLoop()
+	go remindLoop()
 	if auth.Hash != "" && auth.Algo != "pbkdf2" {
 		log.Print("Régi jelszóformátum: az Irányítópult kéri a jelszó újbóli beállítását (otthonról).")
 	}

@@ -23,13 +23,13 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="site.webmanifest">
 <link rel="preload" href="assets/fonts/schibsted-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/css/site.css?v=46">
-<link rel="stylesheet" href="assets/css/home.css?v=46">
-<script src="assets/js/boot.js?v=46"></script>
-<script src="assets/js/preview.js?v=46" defer></script>
-<script src="assets/js/site.js?v=46" defer></script>
-<script src="/assets/js/consent.js?v=46" defer></script>
-<script src="assets/js/fx.js?v=46" defer></script>
+<link rel="stylesheet" href="assets/css/site.css?v=47">
+<link rel="stylesheet" href="assets/css/home.css?v=47">
+<script src="assets/js/boot.js?v=47"></script>
+<script src="assets/js/preview.js?v=47" defer></script>
+<script src="assets/js/site.js?v=47" defer></script>
+<script src="/assets/js/consent.js?v=47" defer></script>
+<script src="assets/js/fx.js?v=47" defer></script>
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -370,7 +370,7 @@
             <span class="plan__chev" aria-hidden="true"><svg><use href="#i-down"/></svg></span>
           </button>
           <div class="plan__body" id="pb-1"><div class="plan__inner"><div>
-            <p class="setup">Bevezető beállítási díj: <strong>9 950 Ft</strong></p>
+            <p class="setup">Bevezető beállítási díj: <strong>9 950 Ft</strong> <span>Évente fizetve 0 Ft.</span></p>
             <ul class="ticks">
               <li><svg><use href="#i-check"/></svg>Nyitvatartás, térkép, hívás gomb</li>
               <li><svg><use href="#i-check"/></svg>Árlista és ajánlatkérő űrlap</li>
@@ -389,7 +389,7 @@
             <span class="plan__chev" aria-hidden="true"><svg><use href="#i-down"/></svg></span>
           </button>
           <div class="plan__body" id="pb-2"><div class="plan__inner"><div>
-            <p class="setup">Bevezető beállítási díj: <strong>19 950 Ft</strong></p>
+            <p class="setup">Bevezető beállítási díj: <strong>19 950 Ft</strong> <span>Évente fizetve 0 Ft.</span></p>
             <ul class="ticks">
               <li><svg><use href="#i-check"/></svg>Akár 6 aloldal, 2 nyelven</li>
               <li><svg><use href="#i-check"/></svg>Galéria, árlista vagy étlap</li>
@@ -408,7 +408,7 @@
             <span class="plan__chev" aria-hidden="true"><svg><use href="#i-down"/></svg></span>
           </button>
           <div class="plan__body" id="pb-3"><div class="plan__inner"><div>
-            <p class="setup">Bevezető beállítási díj: <strong>39 500 Ft-tól</strong></p>
+            <p class="setup">Bevezető beállítási díj: <strong>39 500 Ft-tól</strong> <span>Évente fizetve 0 Ft.</span></p>
             <ul class="ticks">
               <li><svg><use href="#i-check"/></svg>Minden, ami a Vállalkozásban, 3 nyelven</li>
               <li><svg><use href="#i-check"/></svg>Online rendelés étlapról vagy kisebb kínálatból</li>
@@ -442,7 +442,7 @@
       </div>
 
       <div class="price-foot rv">
-        <p class="promo"><b>Bevezető akció:</b> a következő <span data-spots-n>5</span> új ügyfélnek kedvezményes a beállítási díj.</p>
+        <p class="promo"><b>Bevezető akció:</b> a következő <span data-spots-n>5</span> új ügyfélnek 0 Ft a beállítás, ha évente fizet, és féláron van, ha havonta. A Prémium csomagnál mindkét esetben féláron van.</p>
         <details class="more">
           <summary>További szolgáltatások és feltételek<svg><use href="#i-plus"/></svg></summary>
           <div class="more__in">
@@ -472,17 +472,21 @@
               <a class="btn btn--primary btn--lg" href="#tervezes" data-planner data-src="also"><span>Tervezés indítása</span><svg><use href="#i-arrow"/></svg></a>
             </div>
 
-            <!-- Shown only when JavaScript is off -->
-            <form class="fb" action="/api/ajanlatkeres" method="post">
-              <label>A neved<input name="nev" autocomplete="name" required maxlength="80"></label>
-              <label>Vállalkozás neve<input name="vallalkozas" autocomplete="organization" required maxlength="120"></label>
-              <label>Telefonszám<input name="telefon" type="tel" autocomplete="tel" maxlength="40"></label>
-              <label>E-mail (nem kötelező)<input name="email" type="email" autocomplete="email" maxlength="120"></label>
-              <label>Üzenet (nem kötelező)<textarea name="uzenet" maxlength="2000"></textarea></label>
-              <input type="hidden" name="forras" value="urlap">
-              <label class="chk"><input type="checkbox" name="adatkezeles" value="igen" required><span>Elolvastam az <a href="adatvedelem.html#adatkezeles">adatkezelési tájékoztatót</a>, és kérem, hogy keressetek meg.</span></label>
-              <button class="btn btn--primary btn--block" type="submit">Bemutatót kérek</button>
-            </form>
+            <!-- Open in the HTML so it also works without JavaScript; site.js closes it -->
+            <details class="quick" id="rovid" open>
+              <summary><span>Rövid űrlap: név és elérhetőség</span><svg><use href="#i-down"/></svg></summary>
+              <form class="fb" id="quickForm" action="/api/ajanlatkeres" method="post">
+                <label>A neved<input name="nev" autocomplete="name" enterkeyhint="next" required maxlength="80"></label>
+                <label>Telefonszám vagy e-mail-cím<input name="elerhetoseg" autocomplete="email" autocapitalize="none" enterkeyhint="next" required maxlength="120"></label>
+                <label>A vállalkozás neve vagy Facebook-linkje<input name="vallalkozas" autocomplete="organization" enterkeyhint="done" required maxlength="200"></label>
+                <input type="hidden" name="forras" value="urlap"><input type="hidden" name="src" value="rovid">
+                <div class="hp" aria-hidden="true"><label>Weboldal<input name="weboldal" tabindex="-1" autocomplete="off"></label></div>
+                <label class="chk"><input type="checkbox" name="adatkezeles" value="igen" required><span>Elolvastam az <a href="adatvedelem.html#adatkezeles" target="_blank" rel="noopener">adatkezelési tájékoztatót</a>, és kérem, hogy keressetek meg.</span></label>
+                <p class="err" role="alert"></p>
+                <button class="btn btn--primary btn--block" type="submit"><span>Kérem az ingyenes bemutatót</span><span class="spinner" aria-hidden="true"></span></button>
+              </form>
+              <div class="quick__ok" tabindex="-1" hidden></div>
+            </details>
           </div>
           <div class="direct">
             <p class="direct__who"><span class="direct__avs" aria-hidden="true"><img class="direct__av direct__av--logo" src="assets/logo/zala-mark.svg" alt="" width="48" height="48"></span><span>Nem ügyfélszolgálat:<b>az oldalad készítőjével beszélsz</b></span></p>
@@ -609,6 +613,7 @@
           <h2 id="plTitle">Milyen vállalkozásod van?</h2>
           <p class="pl__hint">Válaszd a legközelebbit, a többit később pontosítjuk.</p>
           <div class="opts opts--types" id="optTypes" role="radiogroup" aria-label="A vállalkozás típusa"></div>
+          <button class="pl__short" type="button" id="plShort">Nincs időd rá? Elég a neved és az elérhetőséged.</button>
         </section>
 
         <section class="pl__step" data-step="name">

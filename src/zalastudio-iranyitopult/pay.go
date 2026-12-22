@@ -29,8 +29,9 @@ import (
 
 var stripeAPI = strings.TrimRight(env("STRIPE_API", "https://api.stripe.com"), "/")
 
-// One-off setup fees per plan: [full price, launch-discount price]. Must match the website (preview.js PLANS).
-var setupPrices = map[string][2]int{"nevjegy": {19900, 9950}, "vallalkozas": {39900, 19950}, "rendeles": {79000, 39500}, "premium": {349000, 174500}}
+// One-off setup fees per plan: [full price, launch price, launch price when paying a year ahead].
+// Must match the website (preview.js PLANS: setup, now, nowY).
+var setupPrices = map[string][3]int{"nevjegy": {19900, 9950, 0}, "vallalkozas": {39900, 19950, 0}, "rendeles": {79000, 39500, 0}, "premium": {349000, 174500, 174500}}
 
 type PayEvent struct {
 	ID     string `json:"id"`
@@ -357,6 +358,7 @@ func setStatus(l *Lead, s string) {
 	if l.Status != s {
 		l.Status = s
 		l.History = append(l.History, Hist{At: nowISO(), Status: s})
+		l.setNext(time.Now())
 	}
 }
 

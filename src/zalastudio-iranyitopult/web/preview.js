@@ -78,11 +78,12 @@
   var TIMINGS = [{ id: "surgos", label: "Minél előbb" }, { id: "honap", label: "1–2 hónapon belül" }, { id: "erdeklodik", label: "Csak tájékozódom" }];
   var CALLS = [{ id: "delelott", label: "Délelőtt" }, { id: "delutan", label: "Délután" }, { id: "barmikor", label: "Bármikor" }];
 
+  // setup: full price, now: launch price, nowY: launch price when paying a year ahead
   var PLANS = {
-    nevjegy: { name: "Névjegy", short: "Névjegy", m: 3490, y: 34900, setup: 19900, now: 9950, from: false, why: "Egy átlátható, egyoldalas oldal mindent tud, amit kiválasztottál." },
-    vallalkozas: { name: "Vállalkozás", short: "Vállalk.", m: 6990, y: 69900, setup: 39900, now: 19950, from: false, why: "A galériához, a több oldalhoz és a nyelvekhez ez a csomag való." },
-    rendeles: { name: "Rendelés & Foglalás", short: "Rendelés", m: 12990, y: 129900, setup: 79000, now: 39500, from: true, why: "Az online rendeléshez és foglaláshoz kezelőprogram és értesítés is jár." },
-    premium: { name: "Prémium Partner", short: "Prémium", m: 39990, y: 399900, setup: 349000, now: 174500, from: false, why: "Bármit kérsz, egy munkanapon belül átírjuk, és havonta jelentést kapsz." }
+    nevjegy: { name: "Névjegy", short: "Névjegy", m: 3490, y: 34900, setup: 19900, now: 9950, nowY: 0, from: false, why: "Egy átlátható, egyoldalas oldal mindent tud, amit kiválasztottál." },
+    vallalkozas: { name: "Vállalkozás", short: "Vállalk.", m: 6990, y: 69900, setup: 39900, now: 19950, nowY: 0, from: false, why: "A galériához, a több oldalhoz és a nyelvekhez ez a csomag való." },
+    rendeles: { name: "Rendelés & Foglalás", short: "Rendelés", m: 12990, y: 129900, setup: 79000, now: 39500, nowY: 0, from: true, why: "Az online rendeléshez és foglaláshoz kezelőprogram és értesítés is jár." },
+    premium: { name: "Prémium Partner", short: "Prémium", m: 39990, y: 399900, setup: 349000, now: 174500, nowY: 174500, from: false, why: "Bármit kérsz, egy munkanapon belül átírjuk, és havonta jelentést kapsz." }
   };
   var PLAN_ORDER = ["nevjegy", "vallalkozas", "rendeles", "premium"];
 

@@ -52,13 +52,13 @@ reinstalling the apps.
 | `main.go` | Settings from the environment, the two servers (public :8080, internal :9095), routing (`public()`, `internal()`), redirects from old addresses |
 | `files.go` | Serving `www/`, which is compiled in: gzip, cache headers, 404 |
 | `helpers.go` | JSON files in DATA_DIR, client IP, text cleaning, security headers, rate limiter |
-| `leads.go` | Planner and no-JS form requests (`POST /api/ajanlatkeres`), the outbox, handing over to the Irányítópult, ntfy fallback |
+| `leads.go` | Planner and short form requests (`POST /api/ajanlatkeres`; the short form has one field `elerhetoseg` for phone or e-mail, and a link in `vallalkozas` is saved as the link), the outbox, handing over to the Irányítópult, ntfy fallback |
 | `guard.go` | Flood protection like Vadvirág's: per-guest limits (phone, e-mail, browser, IP hash), duplicate requests saved once, hourly total cap, blocked senders (list comes from the Irányítópult in `POST /config`), flood alert. Forwarded IPs only trusted from inside the Umbrel. The `/elallas` form is never blocked. |
 | `stats.go` | Page statistics (`POST /api/e`) and the settings the Irányítópult pushes (`POST /config`) |
 | `cookies.go` | Cookie consent (`POST /api/consent`) and the per-visitor record that is kept only with consent |
 | `pay.go` | Payment pages `/fizetes/{kod}` and `/elofizetes`, consumer withdrawal `/elallas`, and the Stripe webhook relay (the Irányítópult holds the keys) |
-| `www/index.html` | The whole home page: hero, work, perks, process, **packages and prices** (`#arak`), FAQ (`#kerdesek`) and the planner dialog (`#planner`) |
-| `www/assets/js/preview.js` | **Package data** (`PLANS`: prices, setup fees), planner choices (`FEATURES`, `TYPES`, `STYLES`) and the phone preview. If you change a price, change it here **and** in `index.html`. |
+| `www/index.html` | The whole home page: hero, work, perks, process, **packages and prices** (`#arak`), the short request form (`#rovid`, also works without JavaScript), FAQ (`#kerdesek`) and the planner dialog (`#planner`) |
+| `www/assets/js/preview.js` | **Package data** (`PLANS`: prices, setup fees: `setup` full, `now` launch price, `nowY` launch price when paying a year ahead; the same three are `setupPrices` in the Irányítópult's `pay.go`), planner choices (`FEATURES`, `TYPES`, `STYLES`) and the phone preview. If you change a price, change it here **and** in `index.html`. |
 | `www/assets/js/site.js` | Page behaviour: menu, monthly/yearly price switch, launch-discount counter, the planner steps and sending the request |
 | `www/assets/js/fx.js` | Home page motion: one scroll loop (pinned hero with the river canvas, sideways work gallery, word-by-word manifesto, scroll-drawn process line, CTA iris, footer word), the "Kinek készítünk" index (row on the middle line comes forward), header colour over dark sections, tilt, magnetic buttons, intro curtain, confetti. Also `window.__zsMoveThumb` for site.js. |
 | `www/assets/js/consent.js` | Cookie banner |
@@ -67,7 +67,7 @@ reinstalling the apps.
 | `www/assets/css/site.css` | Shared styles for every page: tokens, buttons, header, phone frame + preview (between `@preview-start/end`, copied to the Irányítópult), footer, dock, cookie banner, legal and payment pages, planner |
 | `www/assets/css/home.css` | Home page only: paper (light) sections with graphite `.dk` sections, brand orange used sparingly; hero river, "Kinek készítünk" index (rows open the planner with `data-type`), work gallery, bento with the Vadvirág demo (uses `fonts/lora-latin.woff2` and `img/vadvirag-logo.webp`), process line, pricing cards, CTA, FAQ, footer word, intro. Driven by CSS variables that fx.js sets. |
 | `www/aszf.html`, `www/adatvedelem.html` | Terms (ÁSZF) and privacy notice/impresszum. Legal text: change only when Ádám asks. |
-| `www/koszonom.html`, `www/404.html` | Thank-you page after the no-JS form, and the not-found page |
+| `www/koszonom.html`, `www/404.html` | Thank-you page after the short form without JavaScript, and the not-found page |
 | `brand/` | Logo files that are **not** served (kept for later use) |
 
 ### Zala Studio Irányítópult – `src/zalastudio-iranyitopult` → `adam-core-iranyitopult` (port 4761)
@@ -79,6 +79,7 @@ reinstalling the apps.
 | `ingest.go` | Internal `POST /ingest` (port 9097). The website hands new requests over here, and reports floods on `POST /alert`. |
 | `blocks.go` | „Kéretlen – letiltás”: removes the request and the sender's other new ones, blocks phone / e-mail / IP hash / cookie hash for 30 days (`tiltott.json`), list and unblock in Beállítások, flood alert to ntfy |
 | `storage.go` | `leads.json`, `settings.json`, `jelszo.json` |
+| `followup.go` | The next step of every open request: a new status sets the day (`steps`), the "Teendők" list, the daily ntfy reminder (count only, no names; `emlekezteto.json`), and adding many names at once ("Megkeresném", `POST /api/leads/tobb`) |
 | `labels.go` | Planner codes and their Hungarian labels. They must match `preview.js` on the website. |
 | `auth.go` | The password, and who is asking (address, internet or home) |
 | `gate.go` | Login: password, then a phone code on unknown devices from the internet; signed cookies, limit on wrong tries (known devices and home have their own, so strangers can't lock Ádám out), login alerts, `/api/2fa/...` |

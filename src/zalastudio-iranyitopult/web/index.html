@@ -108,6 +108,9 @@ button.row:active,a.row:active{background:var(--fill2)}
 .row .r small{font-size:12.5px;color:var(--label2)}
 .chip{display:inline-flex;align-items:center;gap:5px;height:24px;padding:0 9px;border-radius:12px;font-size:12.5px;font-weight:650;background:var(--fill);color:var(--label2);white-space:nowrap}
 .chip::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.c-terv{color:color-mix(in srgb,var(--yellow) 72%,var(--label));background:color-mix(in srgb,var(--yellow) 16%,transparent)}
+.c-today{color:var(--tint);background:color-mix(in srgb,var(--tint) 13%,transparent)}
+.c-late{color:var(--red);background:color-mix(in srgb,var(--red) 13%,transparent)}
 .c-uj{color:var(--blue);background:color-mix(in srgb,var(--blue) 12%,transparent)}
 .c-hivtam{color:var(--indigo);background:color-mix(in srgb,var(--indigo) 13%,transparent)}
 .c-bemutato{color:var(--orange);background:color-mix(in srgb,var(--orange) 14%,transparent)}
@@ -204,6 +207,16 @@ textarea.inp{min-height:110px;resize:vertical;line-height:1.45}
 .danger[disabled]{opacity:.45}
 .danger{display:block;width:100%;margin-top:26px;min-height:50px;border-radius:14px;background:var(--card);box-shadow:var(--shadow);color:var(--red);font-weight:600}
 .msg{white-space:pre-wrap;font-size:15px;line-height:1.5;background:var(--card);border-radius:16px;box-shadow:var(--shadow);padding:14px 16px}
+
+/* next step */
+.nextw{box-shadow:none;background:var(--fill2)}
+.nextd{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.nextd button,.nextp{flex:1 1 auto;min-height:44px;padding:0 12px;border-radius:12px;background:var(--fill2);font-size:14.5px;font-weight:600;white-space:nowrap;display:grid;place-items:center;transition:background .2s,color .2s,transform .15s}
+.nextd button:active{transform:scale(.95)}
+.nextd button[aria-pressed=true]{background:var(--tint);color:var(--on-tint)}
+.nextp{position:relative;color:var(--tint);cursor:pointer}
+.nextp input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.nextp input::-webkit-calendar-picker-indicator{position:absolute;inset:0;width:100%;height:100%;cursor:pointer}
 
 /* settings */
 .set{background:var(--card);border-radius:16px;box-shadow:var(--shadow);overflow:hidden}

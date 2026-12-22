@@ -42,6 +42,8 @@ type Lead struct {
 	Device      string   `json:"device"`
 	Status      string   `json:"status"`
 	Note        string   `json:"note"`
+	Next        string   `json:"next,omitempty"`     // day of the next step (2006-01-02), see followup.go
+	NextWhat    string   `json:"nextWhat,omitempty"` // what to do on that day
 	DemoURL     string   `json:"demoUrl"`
 	Seen        bool     `json:"seen"`
 	Updated     string   `json:"updated"`
@@ -100,6 +102,8 @@ type Settings struct {
 	NtfyToken     string `json:"ntfyToken"`
 	NotifyLeads   bool   `json:"notifyLeads"`
 	NotifyDown    bool   `json:"notifyDown"`
+	NotifyNext    bool   `json:"notifyNext"` // daily reminder of the people who are due (followup.go)
+	NextHour      int    `json:"nextHour"`   // sent from this hour
 	SiteURL       string `json:"siteUrl"`
 	DashURL       string `json:"dashUrl"`
 	Spots         int    `json:"spots"`
@@ -121,7 +125,7 @@ type Auth struct {
 var (
 	mu       sync.Mutex
 	leads    []*Lead
-	settings = Settings{NotifyLeads: true, NotifyDown: true, NotifyPay: true, SiteURL: "https://zalastudio.hu", Spots: 5, VatMode: "mentes"}
+	settings = Settings{NotifyLeads: true, NotifyDown: true, NotifyNext: true, NextHour: 16, NotifyPay: true, SiteURL: "https://zalastudio.hu", Spots: 5, VatMode: "mentes"}
 	auth     Auth
 )
 

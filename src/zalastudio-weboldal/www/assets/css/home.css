@@ -496,10 +496,21 @@ html:not(.mo) .hero__veil { display: none; }
 .direct a { display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 0 16px; border-radius: 14px; background: rgba(255, 255, 255, .06); text-decoration: none; color: var(--ink); transition: background-color .2s; }
 .direct a svg { width: 20px; height: 20px; color: var(--accent-text); }
 .direct a:hover { background: rgba(255, 255, 255, .1); }
-.js .fb { display: none; }
-.fb { display: grid; gap: 12px; margin-top: 24px; }
+.quick { margin-top: 18px; max-width: 460px; }
+.quick summary { display: inline-flex; align-items: center; gap: 8px; min-height: 48px; cursor: pointer; list-style: none; color: var(--ink-2); font-size: 16px; text-decoration: underline; text-decoration-color: var(--line-2); text-underline-offset: 5px; transition: color .2s; }
+.quick summary::-webkit-details-marker { display: none; }
+.quick summary:hover { color: var(--ink); }
+.quick summary svg { width: 18px; height: 18px; flex: none; transition: transform .22s var(--ease); }
+.quick[open] summary svg { transform: rotate(180deg); }
+.quick__ok { margin-top: 12px; padding: 18px 20px; border-radius: 18px; background: rgba(255, 255, 255, .06); color: var(--ink); font-size: 17px; line-height: 1.5; outline: none; }
+.js .quick[open] .fb, .quick__ok { animation: quickIn .24s var(--ease); }
+@keyframes quickIn { from { opacity: 0; transform: translateY(-8px); } }
+.fb { display: grid; gap: 14px; margin-top: 12px; }
+.fb .hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+.fb .err { color: #FF9C8F; }
+.fb label.is-bad input { box-shadow: 0 0 0 2.5px #E8695A; animation: shake .26s var(--ease); }
 .fb label { display: grid; gap: 6px; font-weight: 600; font-size: 14px; color: var(--ink); }
-.fb input, .fb textarea { min-height: 48px; padding: 10px 14px; border-radius: 12px; border: 0; background: #fff; color: #14161A; }
+.fb input { min-height: 52px; font-size: 16px; padding: 10px 14px; border-radius: 12px; border: 0; background: #fff; color: #14161A; }
 .fb .chk { display: flex; gap: 10px; align-items: flex-start; font-weight: 400; }
 .fb .chk input { min-height: 0; width: 22px; height: 22px; flex: none; }
 .fb .chk a { color: var(--accent-text); }

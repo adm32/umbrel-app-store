@@ -10,6 +10,7 @@
 //
 //	jelszo.json   salted PBKDF2-SHA256 hash of the password, session secret, phone-code login
 //	leads.json    the requests, with status, notes and history
+//	emlekezteto.json the day of the last reminder (followup.go)
 //	settings.json notifications, the launch-discount counter and the Stripe keys
 //
 // Payments (Stripe) live in pay.go.
@@ -27,7 +28,7 @@ import (
 	"unicode/utf8"
 )
 
-const version = "2.3.0"
+const version = "2.4.0"
 
 //go:embed web
 var webFS embed.FS

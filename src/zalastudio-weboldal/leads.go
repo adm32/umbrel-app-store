@@ -74,11 +74,13 @@ type outItem struct {
 }
 
 var (
-	obMu      sync.Mutex
-	outbox    []*outItem
-	formLimit = newLimiter(15, 10*time.Minute) // all tries from one address, valid or not (the guest limits are in guard.go)
-	emailRe   = regexp.MustCompile(`^[^\s@]+@[^\s@]+\.[^\s@]{2,}$`)
-	flushMu   sync.Mutex
+	obMu       sync.Mutex
+	outbox     []*outItem
+	formLimit  = newLimiter(15, 10*time.Minute) // all tries from one address, valid or not (the guest limits are in guard.go)
+	emailRe    = regexp.MustCompile(`^[^\s@]+@[^\s@]+\.[^\s@]{2,}$`)
+	linkRe     = regexp.MustCompile(`(?i)^(https?://|www\.|(m\.|web\.)?(facebook|fb|instagram)\.(com|me)/)\S+$|^[a-z0-9-]+(\.[a-z0-9-]+)*\.(hu|com|eu|net|org|info)(/\S*)?$`)
+	onlyDigits = regexp.MustCompile(`\D`)
+	flushMu    sync.Mutex
 )
 
 func uuid() string {
@@ -162,6 +164,17 @@ func handleLead(w http.ResponseWriter, r *http.Request) {
 	l.Plan, l.Recommended, l.CallTime = pick("csomag", d["csomag"]), pick("csomag", d["ajanlott"]), pick("hivhato", d["hivhato"])
 	l.Business, l.City, l.Link = clean(d["vallalkozas"], 120), clean(d["telepules"], 60), clean(d["link"], 200)
 	l.Name, l.Phone, l.Email = clean(d["nev"], 80), clean(d["telefon"], 40), clean(d["email"], 120)
+	// The short form has one field for phone or e-mail, and one for the business name or its link.
+	if c := clean(d["elerhetoseg"], 120); c != "" {
+		if strings.Contains(c, "@") {
+			l.Email = strings.ToLower(strings.ReplaceAll(c, " ", ""))
+		} else if n := len(onlyDigits.ReplaceAllString(c, "")); n >= 8 {
+			l.Phone = cut(c, 40)
+		}
+	}
+	if l.Source == "urlap" && l.Link == "" && linkRe.MatchString(clean(d["vallalkozas"], 200)) {
+		l.Link, l.Business = clean(d["vallalkozas"], 200), ""
+	}
 	msg, _ := d["uzenet"].(string)
 	l.Message = cut(strings.TrimSpace(ctrl.ReplaceAllString(strings.ToValidUTF8(strings.ReplaceAll(msg, "\r", ""), ""), "")), 2000)
 	if d["fizetes"] == "y" {
@@ -193,13 +206,13 @@ func handleLead(w http.ResponseWriter, r *http.Request) {
 	case !consent:
 		reply(422, "Fogadd el az adatkezelési tájékoztatót.")
 		return
-	case l.Business == "" && l.Source == "urlap":
+	case l.Business == "" && l.Link == "" && l.Source == "urlap":
 		reply(422, "Add meg a vállalkozás nevét.")
 		return
 	}
 	// protection: same request twice, too many from one guest, blocked sender (guard.go)
 	g := guestOf(r, l.Phone, l.Email)
-	dup, code, why := admit(g, l.Business+"|"+l.Message+"|"+l.Plan+"|"+strings.Join(l.Features, ","))
+	dup, code, why := admit(g, l.Business+l.Link+"|"+l.Message+"|"+l.Plan+"|"+strings.Join(l.Features, ","))
 	if dup {
 		reply(200, "ok")
 		return

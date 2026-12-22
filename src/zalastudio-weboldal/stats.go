@@ -65,7 +65,7 @@ var (
 	androidRe  = regexp.MustCompile(`(?i)Android`)
 	mobiRe     = regexp.MustCompile(`(?i)Mobi`)
 	evLimit    = newLimiter(400, 10*time.Minute)
-	events     = map[string]bool{"pv": true, "cfg_open": true, "cfg_step": true, "cfg_sent": true, "cfg_preview": true, "call": true, "mail": true}
+	events     = map[string]bool{"pv": true, "cfg_open": true, "cfg_step": true, "cfg_sent": true, "cfg_preview": true, "quick_sent": true, "call": true, "mail": true}
 	stepNames  = map[string]bool{"type": true, "name": true, "features": true, "style": true, "situation": true, "contact": true, "done": true}
 )
 

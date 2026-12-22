@@ -140,10 +140,22 @@
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(placeThumbs);
   $$(".seg input").forEach(function (i) { i.addEventListener("change", placeThumbs); });
 
+  // One-time setup fee on the price cards: launch price while places last, free when paying a year ahead.
+  function setupNow(p) { return spots > 0 ? (billing === "y" ? p.nowY : p.now) : p.setup; }
+  function setupFt(p) { var v = setupNow(p); return fmt(v) + " Ft" + (p.from && v ? "-tól" : ""); }
+  var yearHint = function (p) { return spots > 0 && billing !== "y" && !p.nowY ? " <span>Évente fizetve 0 Ft.</span>" : ""; };
+  function paintSetup() {
+    $$(".plan").forEach(function (c) {
+      var p = PLANS[c.getAttribute("data-plan-card")], el = $(".setup", c);
+      if (p && el) el.innerHTML = (spots > 0 && setupNow(p) ? "Bevezető beállítási díj: <strong>" : "Beállítás: <strong>") + setupFt(p) + "</strong>" + yearHint(p);
+    });
+  }
+
   $$('input[name="bill"]').forEach(function (r) {
     r.addEventListener("change", function () {
       if (!r.checked) return;
       billing = r.value; billSwitches++;
+      paintSetup();
       var seg = r.closest && r.closest(".seg");
       if (seg) seg.classList.toggle("is-used", billSwitches >= 3);
       var plansBox = $("#plans");
@@ -165,10 +177,7 @@
     $$("[data-spots-n]").forEach(function (el) { el.textContent = String(n); });
     if (n <= 0) {
       var promo = $(".promo"); if (promo) promo.hidden = true;
-      $$(".plan").forEach(function (p) {
-        var key = p.getAttribute("data-plan-card"), pl = PLANS[key], el = $(".setup", p);
-        if (pl && el) el.innerHTML = "Beállítás: <strong>" + fmt(pl.setup) + " Ft" + (pl.from ? "-tól" : "") + "</strong>";
-      });
+      paintSetup();
     }
   }
   fetch("/api/info", { headers: { Accept: "application/json" } }).then(function (r) { return r.ok ? r.json() : null; })
@@ -331,10 +340,11 @@
   }).join("");
   $("#optTiming").innerHTML = TIMINGS.map(function (x) { return opt("mikorra", "radio", x.id, esc(x.label), "opt--chip"); }).join("");
   $("#optCall").innerHTML = CALLS.map(function (x) { return opt("hivhato", "radio", x.id, esc(x.label), "opt--chip"); }).join("");
-  // One-time setup fee next to each package, so there is no hidden cost (launch price while places last).
-  function setupText(p) { return fmt(spots > 0 ? p.now : p.setup) + " Ft" + (p.from ? "-tól" : "") + " beáll."; }
+  // Price and one-time setup fee next to each package, so there is no hidden cost.
+  function priceText(p) { return billing === "y" ? fmt(p.y) + " Ft/év" : fmt(p.m) + " Ft/hó"; }
+  function setupText(p) { return "+ " + setupFt(p) + " beáll."; }
   $("#optPlans").innerHTML = PLAN_ORDER.map(function (k) {
-    return opt("csomag", "radio", k, esc(PLANS[k].short) + "<small>" + fmt(PLANS[k].m) + " Ft/hó</small><small data-setup=\"" + k + "\">+ " + setupText(PLANS[k]) + "</small>", "");
+    return opt("csomag", "radio", k, esc(PLANS[k].short) + "<small data-price=\"" + k + "\">" + priceText(PLANS[k]) + "</small><small data-setup=\"" + k + "\">" + setupText(PLANS[k]) + "</small>", "");
   }).join("");
   $("#optPlans").classList.add("mini-plans");
 
@@ -381,8 +391,9 @@
     $("#recPrice").textContent = fmt(billing === "y" ? p.y : p.m);
     $("#rec .amt span").textContent = billing === "y" ? "Ft / év" : "Ft / hó";
     $("#recWhy").textContent = k === rec ? p.why : "Bármikor válthatsz másik csomagra.";
-    $("#recSetup").innerHTML = (spots > 0 ? "Bevezető beállítási díj (egyszeri): <strong>" + fmt(p.now) : "Egyszeri beállítási díj: <strong>" + fmt(p.setup)) + " Ft" + (p.from ? "-tól" : "") + "</strong>";
-    $$("#optPlans [data-setup]").forEach(function (el) { el.textContent = "+ " + setupText(PLANS[el.getAttribute("data-setup")]); });
+    $("#recSetup").innerHTML = (spots > 0 && setupNow(p) ? "Bevezető beállítási díj (egyszeri): <strong>" : "Egyszeri beállítási díj: <strong>") + setupFt(p) + "</strong>" + yearHint(p);
+    $$("#optPlans [data-price]").forEach(function (el) { el.textContent = priceText(PLANS[el.getAttribute("data-price")]); });
+    $$("#optPlans [data-setup]").forEach(function (el) { el.textContent = setupText(PLANS[el.getAttribute("data-setup")]); });
     $$('input[name="csomag"]').forEach(function (i) { i.checked = i.value === k; });
     var t = S.type ? TYPES[S.type] : null, st = STYLES[S.style || (t && t.style)];
     var bits = [];
@@ -648,6 +659,47 @@
         clearTimeout(timer); sending = false; el.next.classList.remove("is-loading"); el.next.disabled = false;
         el.errContact.textContent = "Nem sikerült elküldeni. Ellenőrizd az internetkapcsolatot, vagy írj nekünk: info@zalastudio.hu.";
       });
+  }
+
+  /* -- short request: name + phone or e-mail + business, for people who don't want the planner -- */
+  var quick = $("#rovid"), qf = $("#quickForm");
+  if (quick && qf) {
+    var qErr = $(".err", qf), qBtn = $("button", qf), qAt = Date.now(), qBusy = false;
+    quick.open = false; qf.noValidate = true;
+    var qBad = function (f, msg) {
+      var lb = f.closest("label"); lb.classList.remove("is-bad"); void lb.offsetWidth; lb.classList.add("is-bad");
+      qErr.textContent = msg; f.focus(); haptic();
+    };
+    var isMail = function (v) { return v.indexOf("@") > -1; };
+    var cleanContact = function (v) { return isMail(v) ? cleanMail(v) : cleanPhone(v); };
+    qf.addEventListener("input", function (e) { var lb = e.target.closest("label"); if (lb) lb.classList.remove("is-bad"); qErr.textContent = ""; });
+    qf.elerhetoseg.addEventListener("blur", function () { this.value = cleanContact(this.value); });
+    qf.addEventListener("submit", function (e) {
+      e.preventDefault();
+      if (qBusy) return;
+      var nev = cleanText(qf.nev.value), el2 = cleanContact(qf.elerhetoseg.value), biz = cleanText(qf.vallalkozas.value);
+      if (nev.length < 2) return qBad(qf.nev, "Add meg a neved.");
+      if (isMail(el2) ? !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(el2) : el2.replace(/\D/g, "").length < 8) return qBad(qf.elerhetoseg, "Adj meg egy telefonszámot vagy e-mail-címet, ahol elérünk.");
+      if (biz.length < 2) return qBad(qf.vallalkozas, "Írd be a vállalkozás nevét vagy a Facebook-oldala linkjét.");
+      if (!qf.adatkezeles.checked) return qBad(qf.adatkezeles, "Fogadd el az adatkezelési tájékoztatót.");
+      qBusy = true; qBtn.disabled = true; qBtn.classList.add("is-loading");
+      var done = function (msg) { qBusy = false; qBtn.disabled = false; qBtn.classList.remove("is-loading"); qErr.textContent = msg || ""; };
+      fetch("/api/ajanlatkeres", { method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json" }, body: JSON.stringify({ forras: "urlap", src: "rovid", nev: nev, elerhetoseg: el2, vallalkozas: biz, adatkezeles: "igen", weboldal: qf.weboldal.value, t: qAt }) })
+        .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { return { ok: r.ok && j.ok, msg: j.message }; }); })
+        .then(function (res) {
+          if (!res.ok) return done((res.msg || "Most nem sikerült elküldeni.") + " Írj nekünk: info@zalastudio.hu.");
+          done(); track("quick_sent"); haptic();
+          var ok = $(".quick__ok", quick);
+          ok.textContent = "Köszönjük, " + nev.split(" ").pop() + "! Megkaptuk, egy munkanapon belül jelentkezünk.";
+          qf.hidden = true; ok.hidden = false; ok.focus({ preventScroll: true });
+        })
+        .catch(function () { done("Nem sikerült elküldeni. Ellenőrizd az internetkapcsolatot, vagy írj nekünk: info@zalastudio.hu."); });
+    });
+    $("#plShort").addEventListener("click", function () {
+      closePlanner();
+      quick.open = true;
+      setTimeout(function () { quick.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "center" }); if (!qf.hidden) qf.nev.focus({ preventScroll: true }); }, 320);
+    });
   }
 
   // Phones with a back gesture: keep the planner state in sync with the URL.

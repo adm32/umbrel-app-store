@@ -61,6 +61,22 @@ func api(w http.ResponseWriter, r *http.Request, p string) {
 		saveLeads()
 		mu.Unlock()
 		sendJSON(w, 200, map[string]any{"ok": true, "lead": l})
+	case p == "/api/leads/tobb" && r.Method == "POST":
+		var d struct {
+			Text string `json:"text"`
+		}
+		if !readBody(r, 64<<10, &d) {
+			sendJSON(w, 400, map[string]any{"ok": false})
+			return
+		}
+		mu.Lock()
+		added, skipped := addMany(d.Text)
+		mu.Unlock()
+		if len(added) == 0 && skipped == 0 {
+			sendJSON(w, 422, map[string]any{"ok": false, "error": "Írj be legalább egy nevet."})
+			return
+		}
+		sendJSON(w, 200, map[string]any{"ok": true, "added": len(added), "skipped": skipped})
 	case payPath.MatchString(p):
 		m := payPath.FindStringSubmatch(p)
 		payAPI(w, r, m[1], m[2])
@@ -136,7 +152,19 @@ func api(w http.ResponseWriter, r *http.Request, p string) {
 					if len(l.History) > 50 {
 						l.History = l.History[len(l.History)-50:]
 					}
+					l.setNext(time.Now())
 				}
+			}
+			if s, ok := str("next"); ok {
+				day, good := cleanDay(s)
+				if !good {
+					sendJSON(w, 422, map[string]any{"ok": false, "error": "Legfeljebb egy évre előre válassz napot."})
+					return
+				}
+				l.Next = day
+			}
+			if s, ok := str("nextWhat"); ok {
+				l.NextWhat = clean(s, 120)
 			}
 			if s, ok := str("note"); ok {
 				l.Note = noteText(s)
@@ -297,6 +325,12 @@ func api(w http.ResponseWriter, r *http.Request, p string) {
 		if v, ok := d["notifyDown"].(bool); ok {
 			next.NotifyDown = v
 		}
+		if v, ok := d["notifyNext"].(bool); ok {
+			next.NotifyNext = v
+		}
+		if v, ok := d["nextHour"].(float64); ok {
+			next.NextHour = max(6, min(20, int(v)))
+		}
 		if v, ok := d["notifyPay"].(bool); ok {
 			next.NotifyPay = v
 		}
@@ -385,7 +419,7 @@ func api(w http.ResponseWriter, r *http.Request, p string) {
 		c := csv.NewWriter(w)
 		c.Comma = ';'
 		c.UseCRLF = true
-		c.Write([]string{"Beérkezett", "Állapot", "Vállalkozás", "Név", "Telefon", "E-mail", "Település", "Típus", "Csomag", "Havidíj", "Funkciók", "Stílus", "Helyzet", "Link", "Mikorra", "Hívható", "Üzenet", "Jegyzet", "Bemutató", "Forrás"})
+		c.Write([]string{"Beérkezett", "Állapot", "Vállalkozás", "Név", "Telefon", "E-mail", "Település", "Típus", "Csomag", "Havidíj", "Funkciók", "Stílus", "Helyzet", "Link", "Mikorra", "Hívható", "Üzenet", "Jegyzet", "Bemutató", "Forrás", "Következő lépés", "Mikor"})
 		mu.Lock()
 		for _, l := range leads {
 			var f []string
@@ -396,7 +430,7 @@ func api(w http.ResponseWriter, r *http.Request, p string) {
 			if n, ok := prices[l.Plan]; ok {
 				price = strconv.Itoa(n)
 			}
-			row := []string{l.Created, L["status"][l.Status], l.Business, l.Name, l.Phone, l.Email, l.City, L["tipus"][l.Type], L["csomag"][l.Plan], price, strings.Join(f, ", "), L["stilus"][l.Style], L["helyzet"][l.Situation], l.Link, L["mikorra"][l.Timing], L["hivhato"][l.CallTime], l.Message, l.Note, l.DemoURL, l.Source}
+			row := []string{l.Created, L["status"][l.Status], l.Business, l.Name, l.Phone, l.Email, l.City, L["tipus"][l.Type], L["csomag"][l.Plan], price, strings.Join(f, ", "), L["stilus"][l.Style], L["helyzet"][l.Situation], l.Link, L["mikorra"][l.Timing], L["hivhato"][l.CallTime], l.Message, l.Note, l.DemoURL, l.Source, l.NextWhat, l.Next}
 			for i := range row {
 				row[i] = csvCell(row[i])
 			}

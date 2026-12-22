@@ -24,7 +24,7 @@ var L = map[string]map[string]string{
 	"mikorra":  {"surgos": "Minél előbb", "honap": "1–2 hónapon belül", "erdeklodik": "Csak tájékozódik"},
 	"hivhato":  {"delelott": "Délelőtt", "delutan": "Délután", "barmikor": "Bármikor"},
 	"csomag":   {"nevjegy": "Névjegy", "vallalkozas": "Vállalkozás", "rendeles": "Rendelés & Foglalás", "premium": "Prémium Partner"},
-	"status":   {"uj": "Új", "hivtam": "Felhívtam", "bemutato": "Bemutató készül", "elkuldve": "Bemutató elküldve", "megrendelte": "Megrendelte", "elutasitotta": "Nem kérte"},
+	"status":   {"terv": "Megkeresném", "uj": "Új", "hivtam": "Felhívtam", "bemutato": "Bemutató készül", "elkuldve": "Bemutató elküldve", "megrendelte": "Megrendelte", "elutasitotta": "Nem kérte"},
 }
 var prices = map[string]int{"nevjegy": 3490, "vallalkozas": 6990, "rendeles": 12990, "premium": 39990}
 

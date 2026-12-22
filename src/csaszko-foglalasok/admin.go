@@ -70,7 +70,7 @@ func state(remote bool) obj {
 	t := now()
 	blocks := append([]*Block{}, db.Blocks...) // never null in JSON
 	sort.SliceStable(blocks, func(i, j int) bool { return blocks[i].Date < blocks[j].Date })
-	return obj{"today": t.date, "nowMin": t.min, "bookings": sortedBookings(), "blocks": blocks,
+	return obj{"today": t.date, "nowMin": t.min, "bookings": sortedBookings(), "blocks": blocks, "conflicts": conflictList(),
 		"mailConfigured": smtpConfigured(), "ntfyConfigured": settings.NtfyURL != "", "settings": settingsForClient(), "remoteSession": remote, "remotePort": remotePort != "", "instagram": igStatus()}
 }
 
@@ -266,11 +266,12 @@ func adminAPI(w http.ResponseWriter, r *http.Request, remote bool) {
 			send(w, 400, obj{"error": "Hibás dátum vagy idő."})
 			return
 		}
-		if active(b.Status) && overlaps(date, tm, minutes, b.ID) && !truthy(body["force"]) {
+		clash := active(b.Status) && overlaps(date, tm, minutes, b.ID)
+		if clash && !truthy(body["force"]) {
 			send(w, 409, obj{"error": conflictMsg})
 			return
 		}
-		b.Date, b.Time, b.Minutes, b.UpdatedAt = date, tm, minutes, isoNow()
+		b.Date, b.Time, b.Minutes, b.UpdatedAt, b.Forced = date, tm, minutes, isoNow(), clash
 		if body["serviceId"] != nil || body["serviceHu"] != nil {
 			b.Service = manualService(body)
 		}
@@ -429,10 +430,13 @@ func bookingAction(w http.ResponseWriter, id, action string, body obj) {
 	notify := !isFalse(body["sendEmail"]) && b.Email != ""
 	switch action {
 	case "confirm":
-		if b.Status != "confirmed" && overlaps(b.Date, b.Time, b.Minutes, b.ID) && !truthy(body["force"]) {
-			mu.Unlock()
-			send(w, 409, obj{"error": conflictMsg})
-			return
+		if b.Status != "confirmed" && overlaps(b.Date, b.Time, b.Minutes, b.ID) {
+			if !truthy(body["force"]) {
+				mu.Unlock()
+				send(w, 409, obj{"error": conflictMsg})
+				return
+			}
+			b.Forced = true
 		}
 		b.Status = "confirmed"
 	case "decline":
@@ -487,10 +491,13 @@ func manualBooking(w http.ResponseWriter, body obj) {
 	}
 	mu.Lock()
 	b.Service = manualService(body)
-	if overlaps(b.Date, b.Time, b.Minutes, "") && !truthy(body["force"]) {
-		mu.Unlock()
-		send(w, 409, obj{"error": conflictMsg})
-		return
+	if overlaps(b.Date, b.Time, b.Minutes, "") {
+		if !truthy(body["force"]) {
+			mu.Unlock()
+			send(w, 409, obj{"error": conflictMsg})
+			return
+		}
+		b.Forced = true
 	}
 	db.Bookings = append(db.Bookings, b)
 	saveDB()

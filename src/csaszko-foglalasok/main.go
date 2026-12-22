@@ -114,6 +114,7 @@ func main() {
 	loadIG()
 	purge()
 	go igLoop()
+	go conflictLoop()
 	go func() {
 		for range time.Tick(12 * time.Hour) {
 			purge()

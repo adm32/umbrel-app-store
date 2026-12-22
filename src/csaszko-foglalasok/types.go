@@ -45,6 +45,7 @@ type Booking struct {
 	UpdatedAt string   `json:"updatedAt,omitempty"`
 	Message   string   `json:"message,omitempty"`
 	Mail      *MailRec `json:"mail,omitempty"`
+	Forced    bool     `json:"forced,omitempty"` // saved over another booking on purpose ("Mégis mented?"), no alarm
 }
 
 type Block struct {
@@ -61,6 +62,7 @@ type Block struct {
 type DB struct {
 	Bookings []*Booking `json:"bookings"`
 	Blocks   []*Block   `json:"blocks"`
+	Warned   []string   `json:"warned,omitempty"` // double bookings already reported (conflicts.go)
 }
 
 type SMTPConf struct {

@@ -30,6 +30,11 @@ func publicBooking(b *Booking) obj {
 
 // ntfy sends a push notification (https://ntfy.sh); the ntfy app on the phone subscribes to the same topic.
 func ntfy(topicURL, title, message, click string) bool {
+	return ntfyPrio(topicURL, title, message, click, "", "scissors")
+}
+
+// ntfyPrio: the same with a priority ("urgent" rings through) and tags.
+func ntfyPrio(topicURL, title, message, click, prio, tags string) bool {
 	u, err := url.Parse(topicURL)
 	if err != nil || u.Scheme != "https" || u.Host == "" {
 		return false
@@ -37,7 +42,10 @@ func ntfy(topicURL, title, message, click string) bool {
 	q := u.Query()
 	// every ntfy parameter may be a query parameter, which keeps the UTF-8 title intact
 	q.Set("title", title)
-	q.Set("tags", "scissors")
+	q.Set("tags", tags)
+	if prio != "" {
+		q.Set("priority", prio)
+	}
 	if click != "" {
 		q.Set("click", click)
 	}

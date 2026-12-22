@@ -80,6 +80,7 @@
     badge.hidden = !pending.length;
     document.title = (pending.length ? '(' + pending.length + ') ' : '') + 'Csaszko · Foglalások';
     $('[data-mail-banner]').hidden = S.mailConfigured || S.ntfyConfigured || tab !== 'requests'; // only where new requests arrive
+    renderClash();
     $$('[data-tab]').forEach(function (b) { b.setAttribute('aria-selected', String(b.getAttribute('data-tab') === tab)); });
     $$('[data-view]').forEach(function (v) { v.hidden = v.getAttribute('data-view') !== tab; });
     $('[data-fab]').hidden = tab === 'settings';
@@ -89,6 +90,24 @@
     if (tab === 'settings' && !$('[data-view="settings"] form')) renderSettings();
   }
 
+  // two guests on the same time (e.g. after the standby server took bookings): shown on every tab until solved
+  function clashOf(id) { return (S.conflicts || []).filter(function (c) { return c.a === id || c.b === id; })[0]; }
+  function renderClash() {
+    var el = $('[data-clash-banner]'), cs = S.conflicts || [];
+    el.hidden = !cs.length;
+    if (!cs.length) { el.innerHTML = ''; return; }
+    var html = '<strong>⚠ Dupla foglalás – két vendég ugyanarra az időre</strong><ul>' +
+      cs.map(function (c) { return '<li>' + esc(c.text) + '</li>'; }).join('') +
+      '</ul>Hívd fel az egyiküket, és tedd át vagy mondd le a foglalását. <button class="btn btn--line btn--small" type="button" data-clash-go="' + esc(cs[0].date) + '">Megnyitom a naptárban</button>';
+    if (el.innerHTML !== html) el.innerHTML = html;
+  }
+  document.addEventListener('click', function (e) {
+    var go = e.target.closest('[data-clash-go]');
+    if (!go) return;
+    tab = 'calendar'; cal.sel = go.getAttribute('data-clash-go'); cal.month = monthOf(cal.sel);
+    render();
+  });
+
   function card(b) {
     var past = isPast(b);
     var st = b.status;
@@ -96,7 +115,8 @@
     if (past && st === 'confirmed') label = 'Lezajlott';
     if (past && st === 'pending') label = 'Lejárt kérés';
     var rel = relDay(b.date);
-    var h = '<article class="card card--' + st + '" data-id="' + esc(b.id) + '">' +
+    var cl = !past && clashOf(b.id);
+    var h = '<article class="card card--' + st + (cl ? ' card--clash' : '') + '" data-id="' + esc(b.id) + '">' +
       '<div class="card__top"><div class="card__when">' + esc(b.time) + '–' + esc(endOf(b)) +
       '<small>' + esc(fmtDay(b.date)) + (rel ? ' · ' + rel : '') + '</small></div>' +
       '<span class="status status--' + (past && (st === 'confirmed' || st === 'pending') ? 'past' : st) + '">' + label + '</span></div>' +
@@ -104,6 +124,7 @@
       '<div class="card__who"><strong>' + esc(b.name) + '</strong>' +
       (b.phone ? '<a href="tel:' + esc(b.phone.replace(/[^\d+]/g, '')) + '">' + esc(b.phone) + '</a>' : '') +
       (b.email ? '<a href="mailto:' + esc(b.email) + '">' + esc(b.email) + '</a>' : '') + '</div>' +
+      (cl ? '<p class="card__clash">⚠ Ugyanerre az időre más is foglalt</p>' : '') +
       (b.note ? '<p class="card__note">' + esc(b.note) + '</p>' : '') +
       (b.message ? '<p class="card__msg">Üzeneted: ' + esc(b.message) + '</p>' : '') +
       '<div class="card__meta">' + (b.source === 'manual' ? 'Kézi foglalás' : 'Weboldalról') + ' · ' + esc(fmtStamp(b.createdAt)) + '</div>';

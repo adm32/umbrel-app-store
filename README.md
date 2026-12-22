@@ -38,7 +38,7 @@ reinstalling the apps.
 
 1. `git pull --rebase` first. Other sessions push to this repo too.
 2. Edit the source in `src/<app>/`.
-3. Run `sh src/<app>/build.sh`. It vets, tests and writes `adam-<app>/bin/`.
+3. Run `sh src/<app>/build.sh`. It vets, tests and writes `adam-<app>/bin/`. Use a current Go (`go version`: 1.27.4 or newer; the last two main versions get security fixes). `./check.sh` lists programs built with an old one.
 4. Raise `version` in `adam-<app>/umbrel-app.yml`. Raise `APP_VERSION` in its `docker-compose.yml` too, if it has one (Zala Studio, Tükör). Also raise `const version` in `main.go` for the Irányítópult. Add a short Hungarian release note at the top of `releaseNotes`.
 5. Run `./check.sh`, then commit and push. On **both** Umbrels (main and standby), press Update.
 

@@ -30,7 +30,7 @@ const csp = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inl
 
 var types = map[string]string{
 	".html": "text/html; charset=utf-8", ".css": "text/css; charset=utf-8", ".js": "text/javascript; charset=utf-8",
-	".svg": "image/svg+xml", ".woff2": "font/woff2", ".webp": "image/webp", ".jpg": "image/jpeg", ".png": "image/png",
+	".svg": "image/svg+xml", ".woff": "font/woff", ".woff2": "font/woff2", ".webp": "image/webp", ".jpg": "image/jpeg", ".png": "image/png",
 	".txt": "text/plain; charset=utf-8",
 }
 
@@ -55,7 +55,7 @@ func load(fsys fs.FS) error {
 			return err
 		}
 		ext := strings.ToLower(path.Ext(p))
-		f := &file{ctype: types[ext], long: ext == ".woff2" || ext == ".webp" || ext == ".jpg" || ext == ".png" || ext == ".svg"}
+		f := &file{ctype: types[ext], long: ext == ".woff" || ext == ".woff2" || ext == ".webp" || ext == ".jpg" || ext == ".png" || ext == ".svg"}
 		if f.ctype == "" {
 			f.ctype = "application/octet-stream"
 		}

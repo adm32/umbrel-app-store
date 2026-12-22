@@ -2,7 +2,7 @@ manifestVersion: 1
 id: adam-bemutatok
 category: social
 name: Zala Studio Bemutatók
-version: "1.1.2"
+version: "1.2.0"
 tagline: Bemutató weboldalak érdeklődőknek, egy címen
 icon: https://raw.githubusercontent.com/adm32/umbrel-app-store/main/adam-bemutatok/icon.svg
 description: >-
@@ -27,6 +27,7 @@ defaultPassword: ""
 submitter: Adam
 submission: https://github.com/adm32/umbrel-app-store
 releaseNotes: >-
+  1.2.0 – Új bemutató: Apartman Alma 713 (Zalakaros), a /apartman-alma-713/ címen, magyarul, németül és angolul, kipróbálható foglalással.
   1.1.2 – Aqua Head Spa Keszthely: a nyitó animáció sokkal könnyebb lett, görgetés közben már semmit nem rajzol újra.
   1.1.1 – Aqua Head Spa Keszthely: egyszerűbb, közvetlenebb szövegek magyarul, németül és angolul.
   1.1.0 – Aqua Head Spa Keszthely: a nyitó haj görgetésre szétválik, és mögötte a valódi szalon látszik; képgaléria, nyitvatartás és bejárat képpel.

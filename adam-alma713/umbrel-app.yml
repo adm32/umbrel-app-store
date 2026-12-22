@@ -2,7 +2,7 @@ manifestVersion: 1
 id: adam-alma713
 category: social
 name: Apartman Alma 713
-version: "1.1.1"
+version: "1.2.0"
 tagline: Az Apartman Alma 713 weboldala, Zalakaros
 icon: https://raw.githubusercontent.com/adm32/umbrel-app-store/main/adam-alma713/icon.svg
 description: >-
@@ -31,6 +31,7 @@ defaultPassword: ""
 submitter: Adam
 submission: https://github.com/adm32/umbrel-app-store
 releaseNotes: >-
+  1.2.0 – Egyszerűbb, pontosabb szövegek magyarul, németül és angolul. Új: vendégek véleménye a Booking.com-ról, "Jó tudni" rész (érkezés, távozás, gyermekek, háziállat), a köntösben is járható folyosó a Karos Spába, és a próbafoglalás után látszik, milyen e-mailt kapna a szállásadó. Könnyebb animációk.
   1.1.1 – Frissebb, biztonságosabb alap (Go 1.27). A működés nem változott.
   1.1.0 – elegánsabb, letisztult megjelenés vékonyabb betűkkel, a tulajdonos valódi fotóival és magázó szöveggel.
 

@@ -100,14 +100,18 @@ reinstalling the apps.
 
 Holiday apartment in Zalakaros (Rendelés & Foglalás package, HU/DE/EN). Demo for now: the booking
 request goes nowhere and the page has `noindex`. The booking app comes later; then `main.go` passes
-`/api/` through to it like the Csaszko website does.
+`/api/` through to it like the Csaszko website does. The owner sees it at
+`bemutato.zalastudio.hu/apartman-alma-713/`: the build of Bemutatók copies `www/` from here, so edit
+only here and rebuild both. Facts are from the owner's Webnode page, Facebook and Booking.com listing
+(22 December 2026). To ask him: garage price (Booking says free parking), SZÉP card, tourist tax, cancellation.
+When it goes live, remove the demo bar, `bk.cal`, `bk.demo`, the `.mail` preview, `DEMO_BUSY` and `noindex`.
 
 | File | What it does |
 |---|---|
 | `main.go` | Serves `www/` compiled into the program: gzip, ETag, `?v=<hash>` cache busting for every .css/.js |
 | `www/index.html` | The one-page site. Hungarian text lives here (formal register, magázás); every translated element has `data-i="key"` |
 | `www/assets/js/lang.js` | German (Sie) and English texts for the `data-i` keys, plus the texts the program writes (`js`) |
-| `www/assets/js/app.js` | Language switch, header and slow photo parallax (`img[data-par]`), reveals, gallery lightbox, booking calendar, price calculator (`RATE`, `GARAGE`, `DEMO_BUSY`), form |
+| `www/assets/js/app.js` | Language switch, header and slow photo parallax (`img[data-par]`), reveals, gallery lightbox, booking calendar, price calculator (`RATE`, `GARAGE`, `DEMO_BUSY`), form, and after a test booking the e-mail the owner would get (`paintMail`, always Hungarian) |
 | `www/assets/css/site.css` | All styles: tokens at the top (ivory, forest, brass), then sections in page order, tablet and phone at the end. Quiet luxury look: no pills, eyebrows, italics, gradients or boxed cards |
 | `www/assets/img/foto/` | The owner's photos, each as `-800.webp` and `-1600.webp` (`01-nappali` … `08-erkely`). Not used on purpose: the lift photo (shows the Wi-Fi password) and the garage photo (licence plates) |
 | `www/assets/fonts/` | Cardo 400 (headings) and Inter 300/400/500 (text), WOFF, subset to Hungarian + German characters |
@@ -123,6 +127,7 @@ address leads to zalastudio.hu and nothing lists the demos. `go test` checks tha
 |---|---|
 | `main.go` | Serves `www/`: gzip, ETag, `?v=<hash>` on every .css/.js, noindex header, 404 page |
 | `www/aqua-head-spa-keszthely/` | Head spa salon in Keszthely (tegezés, HU/DE/EN). `index.html` holds the Hungarian text (`data-i` keys), `assets/js/nyelv.js` German and English, `assets/js/app.js` the prices (`T`), the voucher and the hair canvas in the hero. Facts and prices are from the salon's own pages (aquaheadspa.hu/keszthely, Notino) on 22 December 2026. The hero is pinned while you scroll: the hair is two halves (`HA`, `HB`), each its own canvas, that slide apart over the salon's picture. The canvases are painted only at the very top of the page; while scrolling only `transform` and `opacity` change, so keep it that way (repainting or `clip-path` per frame lagged on real devices). With reduced motion it is a plain picture. The pictures in `assets/img/` (`-l` large, `-s` small) are from the salon's Notino gallery and carry Notino's mark on purpose: before the site goes live, swap them for the owner's originals or get permission. |
+| `www/apartman-alma-713/` | Copy of `src/alma713-weboldal/www`, made by `build.sh`. Never edit it here |
 
 When somebody orders, move the folder to its own app (like `csaszko-weboldal`), and remove the demo bar and the `noindex`.
 

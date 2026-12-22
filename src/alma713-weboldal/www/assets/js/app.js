@@ -298,6 +298,22 @@
   // A foglalási program elkészültével itt megy el a kérés (POST /api/foglalas).
   function sendRequest() { return new Promise(function (ok) { setTimeout(ok, 450); }); }
 
+  // A szállásadó levele: a vendég bármelyik nyelven foglal, ez mindig magyar.
+  function paintMail(c) {
+    var guest = { hu: "magyar", de: "német", en: "angol" }[lang], l = lang, t = T, note = fNote.value.trim(), rows;
+    lang = "hu"; T = L.js.hu;
+    $("#mailSubj").textContent = "Új foglalási kérés: " + fName.value.trim() + ", " + fmtRange(S.start, S.end);
+    rows = [["Időpont", fmtRange(S.start, S.end) + ", " + T.nights(c.n)], ["Vendégek", guestsText()], ["Garázs", S.garage ? "kér" : "nem kér"], ["Összesen", money(c.total)],
+      ["Telefon", fPhone.value], ["E-mail", fEmail.value.trim()], ["A vendég nyelve", guest]];
+    if (note) rows.push(["Üzenet", note]);
+    lang = l; T = t;
+    var dl = $("#mailRows"); dl.textContent = "";
+    rows.forEach(function (r) {
+      var d = document.createElement("div"), a = document.createElement("dt"), b = document.createElement("dd");
+      a.textContent = r[0]; b.textContent = r[1]; d.append(a, b); dl.append(d);
+    });
+  }
+
   $("#bform").addEventListener("submit", function (e) {
     e.preventDefault();
     err.textContent = "";
@@ -313,6 +329,7 @@
     sendRequest({ start: S.start, end: S.end, adults: S.adults, kids: S.kids, garage: S.garage, name: fName.value, phone: fPhone.value, email: fEmail.value, note: fNote.value }).then(function () {
       btn.disabled = false; btn.innerHTML = label;
       $("#doneTxt").textContent = T.done(fmtRange(S.start, S.end) + ", " + T.nights(c.n), money(c.total), fEmail.value.trim());
+      paintMail(c);
       $("#bform").hidden = true; var d = $("#done"); d.hidden = false; d.focus();
     });
   });

@@ -115,6 +115,7 @@ type Auth struct {
 	Hash   string `json:"hash"`
 	Secret string `json:"secret"`
 	Set    string `json:"set"`
+	TwoFA  TwoFA  `json:"twoFA"`
 }
 
 var (

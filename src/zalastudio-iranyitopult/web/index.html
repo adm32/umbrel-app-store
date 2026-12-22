@@ -262,6 +262,12 @@ textarea.inp{min-height:110px;resize:vertical;line-height:1.45}
 .alert .ab button{min-height:46px;font-size:17px;color:var(--blue)}
 .alert .ab button+button{border-left:.5px solid var(--sep);font-weight:650;color:var(--red)}
 .form .inp{margin-bottom:10px}
+.faerr{color:var(--red);font-size:15px;text-align:center;margin:12px 4px 0;min-height:1.4em}
+.shake .set{animation:shake .32s var(--ease)}
+@keyframes shake{20%{transform:translateX(-7px)}45%{transform:translateX(6px)}70%{transform:translateX(-3px)}}
+.qr{background:#fff;border-radius:16px;box-shadow:var(--shadow);display:grid;place-items:center;padding:10px;margin:0 0 12px}
+.qr img{display:block;image-rendering:pixelated}
+.codes{display:grid;grid-template-columns:1fr 1fr;gap:10px 16px;text-align:center;font:600 17px/1.5 ui-monospace,"SF Mono",Menlo,monospace;user-select:all;-webkit-user-select:all}
 .sel{appearance:none;-webkit-appearance:none}
 /* payments */
 .c-pay-pending{color:var(--orange);background:color-mix(in srgb,var(--orange) 14%,transparent)}

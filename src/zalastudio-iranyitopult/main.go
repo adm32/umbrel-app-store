@@ -8,7 +8,7 @@
 //
 // Data in DATA_DIR (/data):
 //
-//	jelszo.json   salted PBKDF2-SHA256 hash of the password + session secret
+//	jelszo.json   salted PBKDF2-SHA256 hash of the password, session secret, phone-code login
 //	leads.json    the requests, with status, notes and history
 //	settings.json notifications, the launch-discount counter and the Stripe keys
 //
@@ -27,7 +27,7 @@ import (
 	"unicode/utf8"
 )
 
-const version = "2.2.0"
+const version = "2.3.0"
 
 //go:embed web
 var webFS embed.FS
@@ -89,7 +89,7 @@ func handler(w http.ResponseWriter, r *http.Request) {
 				page(w, r, 500, "setup.html", map[string]string{"error": "Nem sikerült menteni. Ellenőrizd az app adatmappáját."})
 				return
 			}
-			setSession(w, r)
+			setSession(w, r, false)
 			redirect(w, "/")
 			return
 		}
@@ -106,34 +106,18 @@ func handler(w http.ResponseWriter, r *http.Request) {
 	}
 	if p == "/login" {
 		if r.Method == "POST" {
-			ip := clientIP(r)
-			if !loginAllowed(ip) {
-				page(w, r, 429, "login.html", map[string]string{"error": "Túl sok próbálkozás. Várj 15 percet."})
-				return
-			}
-			if !checkPassword(formValues(r).Get("jelszo")) {
-				failLogin(ip)
-				time.Sleep(600 * time.Millisecond)
-				page(w, r, 200, "login.html", map[string]string{"error": "Hibás jelszó."})
-				return
-			}
-			failMu.Lock()
-			delete(fails, ip)
-			failMu.Unlock()
-			setSession(w, r)
-			redirect(w, "/")
+			gate.login(w, r)
 			return
 		}
 		if authed(r) {
 			redirect(w, "/")
 			return
 		}
-		page(w, r, 200, "login.html", nil)
+		loginPage(w, r, 200, "")
 		return
 	}
 	if p == "/logout" && r.Method == "POST" {
-		http.SetCookie(w, &http.Cookie{Name: cookieName, Value: "", Path: "/", MaxAge: -1, HttpOnly: true, SameSite: http.SameSiteLaxMode})
-		redirect(w, "/login")
+		logout(w, r)
 		return
 	}
 	if !authed(r) {
@@ -149,6 +133,7 @@ func handler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if p == "/" || p == "/index.html" {
+		renewSession(w, r)
 		page(w, r, 200, "index.html", nil)
 		return
 	}

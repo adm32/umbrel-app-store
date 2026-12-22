@@ -2,7 +2,7 @@ manifestVersion: 1
 id: adam-core-iranyitopult
 category: automation
 name: Zala Studio Irányítópult
-version: "2.2.0"
+version: "2.3.0"
 tagline: Érdeklődők és látogatók a zalastudio.hu-ról, értesítéssel
 icon: https://raw.githubusercontent.com/adm32/umbrel-app-store/main/adam-core-iranyitopult/icon.svg
 description: >-
@@ -18,7 +18,8 @@ description: >-
   ntfy appon keresztül új érdeklődőről, és ha a weboldal nem érhető el.
 
 
-  Saját jelszó védi, az első jelszót otthonról kell beállítani. Kell hozzá a
+  Saját jelszó védi, és ha bekapcsolod, idegen eszközön egy kód is kell a
+  telefonodról. Az első jelszót otthonról kell beállítani. Kell hozzá a
   "Zala Studio (zalastudio.hu)" app is.
 developer: Adam
 website: https://zalastudio.hu
@@ -33,6 +34,7 @@ defaultPassword: ""
 submitter: Adam
 submission: https://github.com/adm32/umbrel-app-store
 releaseNotes: >-
+  2.3.0 – Telefonos kód a belépéshez: Beállítások → Belépés → „Kód bekapcsolása”. Idegen eszközön a jelszó után egy hatjegyű kód is kell, otthon és a megjegyzett eszközökön nem. Aki idegenként próbálkozik, az már nem tud téged kizárni. Értesítést kapsz, ha új eszköz lép be, és egy gombbal kiléptethetsz minden más eszközt.
   2.2.0 – védelem a kéretlen kérések ellen: „Kéretlen – letiltás” gomb (a küldő 30 napig nem tud kérést küldeni), letiltott küldők listája a Beállításokban, értesítés, ha valaki sok kérést küldene.
 
 

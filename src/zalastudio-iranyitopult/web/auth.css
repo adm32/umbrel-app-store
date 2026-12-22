@@ -4,7 +4,7 @@
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;min-height:100vh;min-height:100dvh;display:grid;place-items:center;background:var(--bg);color:var(--label);font:17px/1.35 -apple-system,BlinkMacSystemFont,"SF Pro Text","Inter","Segoe UI Variable","Segoe UI",system-ui,sans-serif;-webkit-font-smoothing:antialiased;padding:24px max(24px,env(safe-area-inset-left)) calc(24px + env(safe-area-inset-bottom))}
-form{width:100%;max-width:360px;text-align:center;animation:in .55s cubic-bezier(.2,.9,.3,1) both}
+body>*{width:100%;max-width:360px;text-align:center;animation:in .55s cubic-bezier(.2,.9,.3,1) both}
 @keyframes in{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
 .ic{width:88px;height:88px;margin:0 auto 18px;display:block;filter:drop-shadow(0 12px 24px rgba(194,80,31,.35))}
 h1{margin:0 0 6px;font-size:28px;font-weight:700;letter-spacing:-.01em}
@@ -18,3 +18,10 @@ button[disabled]{opacity:.4}
 .err{color:var(--red);margin-top:14px;font-size:15px;min-height:1px}
 .err:empty{display:none}
 .hint{color:var(--label2);font-size:13px;margin-top:12px}
+.code{text-align:center;font-size:26px!important;letter-spacing:.12em;font-variant-numeric:tabular-nums}
+.keep{display:flex;align-items:center;gap:12px;min-height:48px;margin-top:8px;text-align:left;font-size:16px;cursor:pointer}
+.keep input{flex:none;width:24px;height:24px;margin:0;accent-color:var(--tint)}
+.back{margin-top:6px;background:none;color:var(--tint);font-weight:500}
+form:has(.err:not(:empty)) .grp{animation:shake .32s cubic-bezier(.2,.8,.2,1)}
+@keyframes shake{20%{transform:translateX(-7px)}45%{transform:translateX(6px)}70%{transform:translateX(-3px)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}

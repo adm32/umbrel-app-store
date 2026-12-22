@@ -27,6 +27,10 @@ func api(w http.ResponseWriter, r *http.Request, p string) {
 		sendJSON(w, 403, map[string]any{"ok": false, "error": "Hiányzó fejléc."})
 		return
 	}
+	if p == "/api/2fa" || strings.HasPrefix(p, "/api/2fa/") {
+		gate.api(w, r, p)
+		return
+	}
 	if p == "/api/ado" || strings.HasPrefix(p, "/api/ado/") {
 		taxAPI(w, r, p)
 		return
@@ -353,19 +357,25 @@ func api(w http.ResponseWriter, r *http.Request, p string) {
 			sendJSON(w, 400, map[string]any{"ok": false})
 			return
 		}
-		if !checkPassword(d.Old) {
-			sendJSON(w, 403, map[string]any{"ok": false, "error": "A jelenlegi jelszó nem jó."})
-			return
-		}
 		if utf8.RuneCountInString(d.New) < 8 {
 			sendJSON(w, 422, map[string]any{"ok": false, "error": "Az új jelszó legalább 8 karakter legyen."})
 			return
 		}
-		if err := setPassword(d.New); err != nil {
+		release, ok := gate.attempt(r)
+		if !ok {
+			sendJSON(w, 429, map[string]any{"ok": false, "error": "Túl sok hibás próbálkozás. Próbáld újra 15 perc múlva."})
+			return
+		}
+		if !checkPassword(d.Old) {
+			time.Sleep(failPause)
+			sendJSON(w, 403, map[string]any{"ok": false, "error": "A jelenlegi jelszó nem jó."})
+			return
+		}
+		release()
+		if err := rekey(w, r, func() error { return setPassword(d.New) }); err != nil {
 			sendJSON(w, 500, map[string]any{"ok": false, "error": "Nem sikerült menteni."})
 			return
 		}
-		setSession(w, r)
 		sendJSON(w, 200, map[string]any{"ok": true})
 	case p == "/api/export.csv" && r.Method == "GET":
 		w.Header().Set("Content-Type", "text/csv; charset=utf-8")

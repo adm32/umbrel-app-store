@@ -116,7 +116,12 @@
   }
   function loadStats() { return api("/api/stats").then(function (j) { S.stats = j; }); }
   function loadStatus() { return api("/api/status").then(function (j) { S.status = j.status; }); }
-  function loadSettings() { return api("/api/settings").then(function (j) { if (j.ok) { S.settings = j.settings; S.stripe = j.stripe; S.blocks = j.blocks || []; } }); }
+  function loadSettings() {
+    return Promise.all([
+      api("/api/settings").then(function (j) { if (j.ok) { S.settings = j.settings; S.stripe = j.stripe; S.blocks = j.blocks || []; } }),
+      api("/api/2fa").then(function (j) { if (j.ok) S.twofa = j; })
+    ]);
+  }
   function updateBadge() {
     var n = S.leads.filter(function (l) { return l.status === "uj"; }).length;
     ["#badgeNew", "#badgeNew2"].forEach(function (id) { var b = $(id); if (b) { b.textContent = n; b.hidden = !n; } });
@@ -350,7 +355,12 @@
     }
     h += '<div class="lbl">Adatok</div><div class="btnrow" style="margin-top:0"><a class="btn sec" href="/api/export.csv" download>Táblázat letöltése (CSV)</a><a class="btn sec" href="/api/backup.json" download>Biztonsági mentés</a></div>';
     h += '<button class="danger" id="bWipe" style="margin-top:12px">Összes adat törlése…</button>';
-    h += '<div class="lbl">Jelszó</div><div class="set"><label><span>Jelenlegi</span><input type="password" id="pOld" autocomplete="current-password"></label><label><span>Új (min. 8 karakter)</span><input type="password" id="pNew" autocomplete="new-password"></label></div><div class="btnrow"><button class="btn sec" id="bPw">Jelszó módosítása</button></div>';
+    var fa = S.twofa || {};
+    h += '<div class="lbl">Belépés</div><div class="set"><div class="stat-li"><i class="dot ' + (fa.on ? "g" : "o") + '"></i><span>Kód a telefonról<small>' +
+      (fa.on ? "Bekapcsolva. Idegen eszközön a jelszó után egy kód is kell. " + (fa.codesLeft ? fa.codesLeft + " tartalék kódod van." : "Elfogytak a tartalék kódjaid: kapcsold ki, majd újra be.") : "Kikapcsolva. Most a jelszó egyedül is elég, bárhonnan.") +
+      '</small></span></div></div><div class="btnrow"><button class="btn' + (fa.on ? " sec" : "") + '" id="b2fa">' + (fa.on ? "Kód kikapcsolása" : "Kód bekapcsolása") + '</button><button class="btn sec" id="bOthers">Minden más eszköz kiléptetése</button></div>' +
+      '<div class="set" style="margin-top:18px"><label><span>Jelenlegi jelszó</span><input type="password" id="pOld" autocomplete="current-password"></label><label><span>Új jelszó<small>Legalább 8 karakter</small></span><input type="password" id="pNew" autocomplete="new-password"></label></div>' +
+      '<div class="btnrow"><button class="btn sec" id="bPw">Jelszó módosítása</button></div>';
     h += '<form method="post" action="/logout" style="margin-top:26px"><button class="danger" style="margin-top:0">Kijelentkezés</button></form>';
     h += '<p class="note" style="text-align:center;margin-top:16px">Zala Studio Irányítópult · ' + esc(S.statusVersion || "") + "</p>";
     return h;
@@ -826,14 +836,64 @@
       var b = this; b.disabled = true; b.textContent = "Ellenőrzés…";
       api("/api/check", { method: "POST" }).then(function (j) { S.status = j.status; render(true); });
     });
+    $("#b2fa").addEventListener("click", function () { S.twofa && S.twofa.on ? open2faOff() : open2fa(); });
+    $("#bOthers").addEventListener("click", function () {
+      confirmBox("Kilépteted a többi eszközt?", "Minden más telefonon, tableten és gépen újra be kell lépni. Ez az eszköz bent marad.", "Kiléptetés").then(function (ok) {
+        if (ok) api("/api/2fa/logout-others", { method: "POST", body: {} }).then(function (j) { toast(j.ok ? "Minden más eszköz kilépett" : j.error || "Nem sikerült"); });
+      });
+    });
     $("#bPw").addEventListener("click", function () {
       var o = $("#pOld").value, n = $("#pNew").value;
       if (n.length < 8) return toast("Az új jelszó legalább 8 karakter legyen.");
       api("/api/password", { method: "POST", body: { old: o, new: n } }).then(function (j) {
-        toast(j.ok ? "Jelszó módosítva" : j.error || "Nem sikerült");
+        toast(j.ok ? "Jelszó módosítva, a többi eszköz kilépett" : j.error || "Nem sikerült");
         if (j.ok) { $("#pOld").value = ""; $("#pNew").value = ""; }
       });
     });
+  }
+
+  /* ---------- phone code (2FA): password → QR + first code → backup codes ---------- */
+  function step2fa(title, html, path, body, done) {
+    if (title) openSheet(title, "");
+    $("#shBody").innerHTML = '<form class="form" id="fa" autocomplete="off">' + html + '<p class="faerr" role="alert"></p></form>';
+    var f = $("#fa"), first = $("input", f), go = $("button:not([type])", f);
+    setTimeout(function () { if (first) first.focus({ preventScroll: true }); }, title ? 320 : 0);
+    f.addEventListener("submit", function (e) {
+      e.preventDefault(); go.disabled = true;
+      api("/api/2fa/" + path, { method: "POST", body: body(f) }).then(function (j) {
+        go.disabled = false;
+        if (j.ok) { haptic(); return done(j); }
+        $(".faerr", f).textContent = j.error || "Nem sikerült.";
+        f.classList.remove("shake"); void f.offsetWidth; f.classList.add("shake");
+        if (first) first.select();
+      });
+    });
+  }
+  function open2fa() {
+    step2fa("Kód a telefonról", '<p class="note" style="margin:0 4px 14px">Ezután ha valaki megszerzi a jelszavad, a telefonod nélkül akkor sem tud belépni. Megjegyzett eszközön és otthonról nem kér kódot.</p>' +
+      '<div class="set"><label><span>Jelszavad</span><input type="password" name="p" autocomplete="current-password" required></label></div><button class="btn" style="width:100%;margin-top:14px">Tovább</button>',
+      "start", function (f) { return { password: f.p.value }; }, function (j) {
+        step2fa("", '<div class="qr"><img src="' + esc(j.qr) + '" alt="QR-kód a hitelesítő apphoz" width="220" height="220"></div>' +
+          '<a class="btn sec" style="width:100%" href="' + esc(j.uri) + '">Megnyitás a Jelszavak appban</a>' +
+          '<p class="note" style="margin:12px 4px 14px">Ezen az eszközön nyomd meg a gombot, másik telefonnal olvasd be a kódot. Kézzel is beírhatod: <b class="mono">' + esc(j.secret.replace(/(.{4})/g, "$1 ").trim()) + "</b></p>" +
+          '<div class="set"><label><span>A hatjegyű kód</span><input type="text" name="c" inputmode="numeric" autocomplete="one-time-code" maxlength="8" placeholder="000 000" required></label></div><button class="btn" style="width:100%;margin-top:14px">Bekapcsolás</button>',
+          "on", function (f) { return { code: f.c.value }; }, function (k) {
+            var txt = "Zala Studio Irányítópult, tartalék kódok (mindegyik egyszer jó):\n" + k.codes.join("\n");
+            $("#shTitle").textContent = "Bekapcsolva";
+            $("#shBody").innerHTML = '<p class="note" style="margin:0 4px 14px">Mentsd el ezeket a tartalék kódokat, például a Jegyzetekbe. Ha nincs nálad a telefon, ezekkel is beléphetsz. Mindegyik egyszer jó, és többet nem látod őket.</p>' +
+              '<div class="card codes">' + k.codes.map(function (c) { return "<b>" + esc(c) + "</b>"; }).join("") + '</div><div class="btnrow"><button class="btn sec" id="faCopy">Másolás</button><button class="btn" id="faDone">Elmentettem</button></div>';
+            $("#faCopy").addEventListener("click", function () { (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject()).then(function () { toast("Kimásolva"); }, function () { toast("Jelöld ki és másold ki kézzel"); }); });
+            $("#faDone").addEventListener("click", function () { closeSheet(); });
+            loadSettings();
+          });
+      });
+  }
+  function open2faOff() {
+    var remote = S.twofa && S.twofa.remote;
+    step2fa("Kód kikapcsolása", '<p class="note" style="margin:0 4px 14px">Utána a jelszó egyedül is elég a belépéshez, bárhonnan.</p><div class="set"><label><span>Jelszavad</span><input type="password" name="p" autocomplete="current-password" required></label>' +
+      (remote ? '<label><span>Kód a telefonról</span><input type="text" name="c" inputmode="numeric" autocomplete="one-time-code" maxlength="14" placeholder="000 000" required></label>' : "") +
+      '</div><button class="btn" style="width:100%;margin-top:14px">Kikapcsolás</button>',
+      "off", function (f) { return { password: f.p.value, code: f.c ? f.c.value : "" }; }, function () { loadSettings().then(function () { closeSheet(); toast("A telefonos kód kikapcsolva"); }); });
   }
 
   /* ---------- refresh + polling ---------- */

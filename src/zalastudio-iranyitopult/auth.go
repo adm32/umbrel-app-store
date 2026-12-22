@@ -1,26 +1,18 @@
-// Zala Studio Irányítópult – login: password setup, PBKDF2 hash, sessions, rate limit.
+// Zala Studio Irányítópult – the password (PBKDF2 hash) and who is asking (address, internet or home).
+// The login itself, the phone code and the limit on wrong tries are in gate.go.
 
 package main
 
 import (
-	"crypto/hmac"
 	"crypto/pbkdf2"
 	"crypto/sha256"
 	"crypto/subtle"
 	"encoding/hex"
 	"net"
 	"net/http"
-	"strconv"
+	"net/netip"
 	"strings"
-	"sync"
-	"time"
-	_ "time/tzdata"
 )
-
-// ---------- auth ----------
-
-const cookieName = "core_dash"
-const maxAge = 180 * 24 * 3600
 
 func hashPw(pw, salt string) string {
 	k, _ := pbkdf2.Key(sha256.New, pw, []byte(salt), 210000, 32)
@@ -31,17 +23,30 @@ func hasPassword() bool {
 	defer mu.Unlock()
 	return auth.Hash != "" && auth.Algo == "pbkdf2"
 }
-func setPassword(pw string) error {
-	a := Auth{Algo: "pbkdf2", Salt: randHex(16), Secret: randHex(32), Set: nowISO()}
-	a.Hash = hashPw(pw, a.Salt)
+
+// changeAuth saves a changed copy of the login data, and uses it only if the save worked.
+func changeAuth(change func(*Auth)) error {
+	mu.Lock()
+	defer mu.Unlock()
+	a := auth
+	change(&a)
 	if err := writeJSON("jelszo.json", a); err != nil {
 		return err
 	}
-	mu.Lock()
 	auth = a
-	mu.Unlock()
 	return nil
 }
+
+// setPassword also makes a new signing secret, so every login made with the old password ends.
+func setPassword(pw string) error {
+	salt := randHex(16)
+	hash := hashPw(pw, salt)
+	return changeAuth(func(a *Auth) {
+		a.Algo, a.Salt, a.Hash, a.Secret, a.Set = "pbkdf2", salt, hash, randHex(32), nowISO()
+	})
+}
+func newSecret() error        { return changeAuth(func(a *Auth) { a.Secret = randHex(32) }) }
+func saveTwoFA(t TwoFA) error { return changeAuth(func(a *Auth) { a.TwoFA = t }) }
 func checkPassword(pw string) bool {
 	mu.Lock()
 	a := auth
@@ -51,39 +56,14 @@ func checkPassword(pw string) bool {
 	}
 	return subtle.ConstantTimeCompare([]byte(hashPw(pw, a.Salt)), []byte(a.Hash)) == 1
 }
-func sign(ts string) string {
-	mu.Lock()
-	sec := auth.Secret
-	mu.Unlock()
-	m := hmac.New(sha256.New, []byte(sec))
-	m.Write([]byte("core-dash|" + ts))
-	return hex.EncodeToString(m.Sum(nil))
-}
-func authed(r *http.Request) bool {
-	if !hasPassword() {
-		return false
-	}
-	c, err := r.Cookie(cookieName)
-	if err != nil {
-		return false
-	}
-	ts, mac, ok := strings.Cut(c.Value, ".")
-	n, err := strconv.ParseInt(ts, 10, 64)
-	if !ok || err != nil || time.Now().Unix()-n > maxAge {
-		return false
-	}
-	return subtle.ConstantTimeCompare([]byte(sign(ts)), []byte(mac)) == 1
-}
+
 func secure(r *http.Request) bool {
 	return r.Header.Get("X-Forwarded-Proto") == "https" || r.Header.Get("Cf-Connecting-Ip") != ""
 }
-func setSession(w http.ResponseWriter, r *http.Request) {
-	ts := strconv.FormatInt(time.Now().Unix(), 10)
-	http.SetCookie(w, &http.Cookie{Name: cookieName, Value: ts + "." + sign(ts), Path: "/", MaxAge: maxAge, HttpOnly: true, SameSite: http.SameSiteLaxMode, Secure: secure(r)})
-}
 
 // clientIP: forwarded addresses are only believed from inside the Umbrel (app proxy, Cloudflare
-// Tunnel), so a made-up header from outside can't dodge the login limits.
+// Tunnel). Cloudflare always overwrites its own header. In X-Forwarded-For only the last address was
+// written by our own proxy; the ones before it are whatever the caller sent.
 func clientIP(r *http.Request) string {
 	h, _, err := net.SplitHostPort(r.RemoteAddr)
 	if err != nil {
@@ -92,44 +72,28 @@ func clientIP(r *http.Request) string {
 	if p := net.ParseIP(h); p == nil || !(p.IsLoopback() || p.IsPrivate()) {
 		return h
 	}
-	if v := r.Header.Get("Cf-Connecting-Ip"); v != "" {
+	if v := strings.TrimSpace(r.Header.Get("Cf-Connecting-Ip")); v != "" {
 		return v
 	}
-	if v := r.Header.Get("X-Forwarded-For"); v != "" {
-		return strings.TrimSpace(strings.Split(v, ",")[0])
+	if l := strings.Split(strings.Join(r.Header.Values("X-Forwarded-For"), ","), ","); strings.TrimSpace(l[len(l)-1]) != "" {
+		return strings.TrimSpace(l[len(l)-1])
 	}
 	return h
 }
 
-// Requests through Cloudflare carry Cf-Connecting-Ip. The first password may only be set from home.
-func fromInternet(r *http.Request) bool { return r.Header.Get("Cf-Connecting-Ip") != "" }
-
-var (
-	failMu sync.Mutex
-	fails  = map[string][]time.Time{}
-)
-
-func loginAllowed(ip string) bool {
-	failMu.Lock()
-	defer failMu.Unlock()
-	total, mine := 0, 0
-	for k, l := range fails {
-		var keep []time.Time
-		for _, t := range l {
-			if time.Since(t) < 15*time.Minute {
-				keep = append(keep, t)
-			}
-		}
-		if len(keep) == 0 {
-			delete(fails, k)
-			continue
-		}
-		fails[k] = keep
-		total += len(keep)
-		if k == ip {
-			mine = len(keep)
+// addrKey: what the tries are counted by. For IPv6 the /64 network, because one machine may use any
+// address inside it.
+func addrKey(ip string) string {
+	if a, err := netip.ParseAddr(ip); err == nil && a.Is6() && !a.Is4In6() {
+		if p, err := a.WithZone("").Prefix(64); err == nil {
+			return p.String()
 		}
 	}
-	return mine < 8 && total < 40
+	return ip
 }
-func failLogin(ip string) { failMu.Lock(); fails[ip] = append(fails[ip], time.Now()); failMu.Unlock() }
+
+// Requests from the public internet carry a header that the visitor can't remove (Cloudflare Tunnel,
+// Tailscale Funnel). The first password may only be set from home, and only these need a phone code.
+func fromInternet(r *http.Request) bool {
+	return r.Header.Get("Cf-Connecting-Ip") != "" || r.Header.Get("Tailscale-Funnel-Request") != ""
+}

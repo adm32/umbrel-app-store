@@ -79,7 +79,9 @@ reinstalling the apps.
 | `blocks.go` | „Kéretlen – letiltás”: removes the request and the sender's other new ones, blocks phone / e-mail / IP hash / cookie hash for 30 days (`tiltott.json`), list and unblock in Beállítások, flood alert to ntfy |
 | `storage.go` | `leads.json`, `settings.json`, `jelszo.json` |
 | `labels.go` | Planner codes and their Hungarian labels. They must match `preview.js` on the website. |
-| `auth.go` | Password, sessions, login rate limit |
+| `auth.go` | The password, and who is asking (address, internet or home) |
+| `gate.go` | Login: password, then a phone code on unknown devices from the internet; signed cookies, limit on wrong tries (known devices and home have their own, so strangers can't lock Ádám out), login alerts, `/api/2fa/...` |
+| `totp.go`, `qr.go` | Phone codes and backup codes (TOTP), and the QR code for the setup. Same model as Vadvirág's `src/kozos`. |
 | `monitor.go` | Health check of the website, and pushing settings (incl. the block list) to it every 5 minutes and on change |
 | `ntfy.go` | Push notifications (no personal data in them) |
 | `pay.go` | Stripe: payment links, subscriptions, webhooks, "Kiszámlázandó" list |

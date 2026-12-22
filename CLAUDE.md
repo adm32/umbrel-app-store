@@ -16,6 +16,7 @@ source. Build with `sh src/<app>/build.sh`, never edit `bin/`.
 | `adam-csaszko` | `src/csaszko-weboldal` | csaszkobarbershop.hu · 4770 |
 | `adam-csaszko-foglalasok` | `src/csaszko-foglalasok` | admin · 4771, remote admin · 4773 |
 | `adam-alma713` | `src/alma713-weboldal` | Apartman Alma 713 (demo) · 4800 |
+| `adam-bemutatok` | `src/zalastudio-bemutatok` | demo sites for prospects, one folder each · 4810 |
 | `adam-tukor` | `src/tukor` | failover admin · 4790 |
 | `adam-szikra` | `src/szikra` (study material in `content/`) | study app · 4780 |
 | `adam-tv-remote` | `adam-tv-remote/server.js` (Node, no build) | 8188 |

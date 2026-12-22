@@ -1,0 +1,30 @@
+manifestVersion: 1
+id: adam-bemutatok
+category: social
+name: Zala Studio Bemutatók
+version: "1.0.0"
+tagline: Bemutató weboldalak érdeklődőknek, egy címen
+icon: https://raw.githubusercontent.com/adm32/umbrel-app-store/main/adam-bemutatok/icon.svg
+description: >-
+  Az érdeklődőknek készített bemutató oldalak egy helyen. Minden bemutató egy mappa, saját
+  linkkel, például /aqua-head-spa-keszthely/. Új bemutatóhoz elég frissíteni ezt az appot, nem
+  kell új app és új Cloudflare cím. A keresők nem találják meg őket, és aki egy linket kap, a
+  többiről nem tud: a csupasz cím a zalastudio.hu oldalra visz.
+
+
+  Közzétételhez a Cloudflare Tunnelben egy cím (például bemutato.zalastudio.hu) mutasson a
+  Tükörre, a 14810-es portra: http://host.docker.internal:14810
+developer: Adam
+website: https://zalastudio.hu
+dependencies: []
+repo: https://github.com/adm32/umbrel-app-store
+support: https://github.com/adm32/umbrel-app-store/issues
+port: 4810
+gallery: []
+path: /aqua-head-spa-keszthely/
+defaultUsername: ""
+defaultPassword: ""
+submitter: Adam
+submission: https://github.com/adm32/umbrel-app-store
+releaseNotes: >-
+  1.0.0 – első kiadás, az Aqua Head Spa Keszthely bemutatójával (magyarul, németül és angolul).

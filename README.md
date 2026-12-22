@@ -10,6 +10,7 @@ adam-core-iranyitopult/    Zala Studio Irányítópult (leads, payments, tax)  �
 adam-csaszko/              Csaszko Barbershop website                       ← built from src/csaszko-weboldal
 adam-csaszko-foglalasok/   Csaszko Foglalások (bookings back office + API)  ← built from src/csaszko-foglalasok
 adam-alma713/              Apartman Alma 713 website (Zalakaros, demo)      ← built from src/alma713-weboldal
+adam-bemutatok/            Zala Studio Bemutatók (demo sites for prospects)  ← built from src/zalastudio-bemutatok
 adam-tukor/                Tükör (standby server, failover)                 ← built from src/tukor
 adam-szikra/               Szikra (érettségi study app, profiles)           ← built from src/szikra
 adam-router/               Router (opens the home router's admin page; nginx, no own code)
@@ -110,6 +111,20 @@ request goes nowhere and the page has `noindex`. The booking app comes later; th
 | `www/assets/css/site.css` | All styles: tokens at the top (ivory, forest, brass), then sections in page order, tablet and phone at the end. Quiet luxury look: no pills, eyebrows, italics, gradients or boxed cards |
 | `www/assets/img/foto/` | The owner's photos, each as `-800.webp` and `-1600.webp` (`01-nappali` … `08-erkely`). Not used on purpose: the lift photo (shows the Wi-Fi password) and the garage photo (licence plates) |
 | `www/assets/fonts/` | Cardo 400 (headings) and Inter 300/400/500 (text), WOFF, subset to Hungarian + German characters |
+
+### Zala Studio Bemutatók – `src/zalastudio-bemutatok` → `adam-bemutatok` (port 4810, 14810 on Tükör)
+
+Demo sites for people who asked for one, all in one app on one public address, so a new demo needs only
+an update: no new app and no new Cloudflare hostname. `www/<name>/` is served at `/<name>/`. The bare
+address leads to zalastudio.hu and nothing lists the demos. `go test` checks that every demo is
+`noindex`, says it is a demo, loads nothing from outside and names only files that exist.
+
+| File | What it does |
+|---|---|
+| `main.go` | Serves `www/`: gzip, ETag, `?v=<hash>` on every .css/.js, noindex header, 404 page |
+| `www/aqua-head-spa-keszthely/` | Head spa salon in Keszthely (tegezés, HU/DE/EN). `index.html` holds the Hungarian text (`data-i` keys), `assets/js/nyelv.js` German and English, `assets/js/app.js` the prices (`T`), the voucher and the hair canvas in the hero. Facts and prices are from the salon's own pages (aquaheadspa.hu/keszthely, Notino) on 22 December 2026. Two photo places (`.slot`) wait for the owner's own pictures; the ones on Notino carry its watermark. |
+
+When somebody orders, move the folder to its own app (like `csaszko-weboldal`), and remove the demo bar and the `noindex`.
 
 ### Csaszko Foglalások – `src/csaszko-foglalasok` → `adam-csaszko-foglalasok` (ports 4771, 4773)
 

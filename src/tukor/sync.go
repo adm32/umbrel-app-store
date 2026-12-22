@@ -713,24 +713,3 @@ func (n *Node) fetch(app, p string) ([]byte, error) {
 	defer resp.Body.Close()
 	return io.ReadAll(io.LimitReader(resp.Body, maxFileSize+1))
 }
-
-// dailyBackup keeps a dated copy of the synced data on the standby (an off-site backup).
-func (n *Node) dailyBackup() {
-	day := time.Now().Format("2006-01-02")
-	n.mu.Lock()
-	done := n.st.LastBackup == day
-	n.mu.Unlock()
-	if done {
-		return
-	}
-	dir := filepath.Join(dataDir, "backups", "daily-"+day)
-	for _, a := range n.syncedApps() {
-		if installed(a) {
-			copyTree(dataPath(a), filepath.Join(dir, a))
-		}
-	}
-	prune("daily-", keepDaily)
-	n.mu.Lock()
-	n.st.LastBackup = day
-	n.mu.Unlock()
-}

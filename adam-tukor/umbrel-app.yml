@@ -2,7 +2,7 @@ manifestVersion: 1
 id: adam-tukor
 category: networking
 name: Tükör
-version: "1.1.0"
+version: "1.2.0"
 tagline: Tartalék szerver, ami átveszi az oldalakat, ha a fő leáll
 icon: https://raw.githubusercontent.com/adm32/umbrel-app-store/main/adam-tukor/icon.svg
 description: >-
@@ -26,7 +26,8 @@ description: >-
   is reported, and the other version is kept aside.
 
 
-  The standby also keeps a daily copy of all synced data (last 14 days).
+  Both machines keep a daily copy of all synced data (last 14 days), so the main server has
+  its own backups even without a standby.
 developer: Adam
 website: https://github.com/adm32/umbrel-app-store
 dependencies: []
@@ -40,6 +41,7 @@ defaultPassword: ""
 submitter: Adam
 submission: https://github.com/adm32/umbrel-app-store
 releaseNotes: >-
+  1.2.0 – Napi mentés a fő szerveren is, tartalék gép nélkül (14 napig megmarad). Biztonságosabb belépés: 8 hibás jelszó után az az eszköz 15 percig nem próbálkozhat, jelszócsere után pedig minden más eszköz kilép. Frissebb, biztonságosabb alap (Go 1.27).
   1.1.0 – Nem válnak ketté a rendelések: ha a tartalék csak a Tailscale-en nem éri el a fő szervert, de az interneten működik, nem veszi át az oldalakat, és szünetelteti a saját Cloudflare Tunneljét, így minden vendég a fő szerverre fut. Visszaadáskor a mindkét gépen változott rendeléseket, üzeneteket, foglalásokat összefésüli, egyik gépről sem vész el semmi.
   1.0.3 – javítva: a Tükör nem nyitotta meg a kezelők saját portját (14773, 14754). Most a Dockertől kérdezi meg, melyik app milyen portot használ, és megjegyzi.
   1.0.2 – javítva: az Esszencia és a Császkó kezelő oldala nem töltött be a Tükörön át (az appok saját portját most a Docker címén éri el).

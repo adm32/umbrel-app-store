@@ -317,7 +317,7 @@ func putFile(path string, data []byte, mode uint32) error {
 	return os.Rename(tmp, path)
 }
 
-// copyTree copies a folder (used for backups).
+// copyTree copies a folder (used to keep aside the files a hand-back would replace).
 func copyTree(src, dst string) error {
 	return filepath.WalkDir(src, func(p string, d fs.DirEntry, err error) error {
 		if err != nil {

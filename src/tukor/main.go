@@ -11,6 +11,9 @@
 //   - when the main server is back: the standby stops its copies and hands the changed files
 //     back ("returning"), then goes back to forwarding.
 //
+// Both machines also keep daily backups of the synced data (backup.go), so the main server has
+// its own even when there is no standby.
+//
 // Standard library only; runs with host networking so it can reach the apps' ports and the
 // Tailscale network.
 package main
@@ -117,6 +120,8 @@ type State struct {
 	SyncFiles     int                  `json:"sync_files"`
 	SyncBytes     int64                `json:"sync_bytes"`
 	LastBackup    string               `json:"last_backup"`
+	BackupErr     string               `json:"backup_err,omitempty"`
+	BackupApps    int                  `json:"backup_apps,omitempty"`
 	Conflicts     []Conflict           `json:"conflicts"`
 	Writes        map[int64]int        `json:"writes"` // main server: unix minute -> public write requests
 	StandbySeen   time.Time            `json:"standby_seen"`
@@ -156,7 +161,7 @@ type Node struct {
 	endpoints   map[int]string
 	syncNow     chan struct{}
 	sessions    map[string]time.Time
-	loginFails  int
+	logins      limiter
 	// split check (standby)
 	lastPublic     time.Time
 	mainSeenOnline bool
@@ -195,6 +200,7 @@ func main() {
 	go n.endpointLoop()
 	go n.healthLoop()
 	go n.syncLoop()
+	go n.backupLoop()
 	go n.saveLoop()
 	select {}
 }

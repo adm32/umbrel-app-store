@@ -132,8 +132,9 @@ request goes nowhere and the page has `noindex`. The booking app comes later; th
 | `main.go` | Configuration, state, the `Node`, `main()` |
 | `apps.go` | Installed apps, their ports and data files, starting and stopping them through Docker |
 | `proxy.go` | Per-port proxy (+10000), routing decisions, machine-to-machine API |
-| `sync.go` | Health checks, failover, failback with merge, the 15-second sync, daily backup |
-| `ui.go`, `www/index.html` | Admin page and its API |
+| `sync.go` | Health checks, failover, failback with merge, the 15-second sync |
+| `backup.go` | Daily backup of every synced app's data on both machines (`data/backups/daily-<date>`, 14 days, unchanged files are hard links) |
+| `ui.go`, `tries.go`, `www/index.html` | Admin page and its API; 8 wrong passwords per address in 15 minutes |
 
 ### Szikra – `src/szikra` → `adam-szikra` (port 4780 behind Umbrel login, 4781 public with own password)
 

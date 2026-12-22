@@ -164,6 +164,7 @@ function buildPrimary(){
   <section class="card"><h2>Appok</h2><p class="lead"><b>Szinkron</b>: a tartalék másolatot tart róla és átveszi. <b>Csak továbbítás</b>: a tartalék mindig ide küldi, nem veszi át. <b>Ki</b>: a Tükör nem foglalkozik vele.</p><div class="list" id="apps"></div></section>
   <section class="card"><h2>Cloudflare Tunnel címek</h2><p class="lead">A Cloudflare-ben (Zero Trust → Networks → Tunnels → a tunneled → Public Hostnames) minden hostname a Tükörre mutasson. A régi port elé kerül egy „1”, a gép neve pedig <code class="mono">host.docker.internal</code> – így ugyanaz a beállítás mindkét gépen működik.</p><div id="routes"></div>
    <form id="xf" style="margin-top:14px"><label class="fld"><span>Egyéb portok csak továbbításra (pl. Jellyfin), vesszővel</span><input type="text" name="ports" inputmode="numeric" placeholder="pl. 8096"></label><button class="ghost">Mentés</button><p class="err" id="xe"></p></form></section>
+  <section class="card" id="bak"></section>
   <section class="card hidden" id="conf"></section>
   <section class="card"><h2>Napló</h2><div id="ev"></div></section>
   <section class="card"><h2>Jelszó módosítása</h2><form id="pf" class="grid two"><label class="fld"><span>Régi jelszó</span><input type="password" name="old" autocomplete="current-password"></label><label class="fld"><span>Új jelszó</span><input type="password" name="nw" autocomplete="new-password"></label><div><button class="ghost">Mentés</button><p class="err" id="pe"></p></div></form></section>`;
@@ -194,7 +195,7 @@ function renderPrimary(){
   const apps=S.apps||[];
   $("#apps").innerHTML=apps.length?apps.map(a=>`<div class="item"><div class="grow"><div class="name">${esc(a.name)}</div><div class="meta"><span class="mono">${esc(a.id)}</span> · ${esc(a.version||"")}${a.ports&&a.ports.length?" · port "+a.ports.join(", "):""}</div></div><div class="seg" data-id="${esc(a.id)}">${[["sync","Szinkron"],["forward","Csak továbbítás"],["off","Ki"]].map(([m,l])=>`<button data-m="${m}" class="${a.mode===m?"on":""}">${l}</button>`).join("")}</div></div>`).join(""):`<p class="muted">Nincs telepített app.</p>`;
   document.querySelectorAll("#apps .seg button").forEach(b=>b.onclick=()=>{const id=b.parentElement.dataset.id;b.parentElement.querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b));act(b,"app",{id,mode:b.dataset.m})});
-  renderRoutes();renderConflicts();renderEvents();
+  renderRoutes();renderBackup();renderConflicts();renderEvents();
 }
 function renderRoutes(){
   const rs=S.routes||[];
@@ -208,6 +209,11 @@ function renderConflicts(){
   if(!c.length)return;
   el.innerHTML=`<h2>Ütközések</h2><p class="lead">Ezek a fájlok mindkét gépen megváltoztak, amíg a tartalék vitte az oldalakat. A rendeléseket, foglalásokat és üzeneteket összefésülöm, így egyik gépről sem vész el semmi. Más fájlnál: ha közben látogató nem járt a fő szerveren, a tartalék változata nyert (az egész kiesést lefedi); ha járt, a fő szerveré. A másik változatot a fő szerver Tükör-mappájában elmentettem (app-data/adam-tukor/data/…), ha kellene belőle valami.</p><div class="tw"><table><tr><th>Idő</th><th>Fájl</th><th>Megtartva</th><th>A másik változat</th></tr>${c.map(x=>`<tr><td>${t(x.time)}</td><td><code>${esc(x.app)}/${esc(x.path)}</code></td><td>${x.kept==="összefésülve"?"mindkettőt, összefésülve":x.kept==="tartalék"?"tartalékét":"fő szerverét"}</td><td><code>${esc(x.saved)}</code></td></tr>`).join("")}</table></div><div class="row" style="margin-top:12px"><button class="ghost" id="cc">Átnéztem, törlöm a listát</button></div>`;
   $("#cc").onclick=e=>act(e.currentTarget,"clear-conflicts",{});
+}
+function day(d){const n=new Date(),y=new Date(n-864e5),k=x=>x.getFullYear()+"-"+String(x.getMonth()+1).padStart(2,"0")+"-"+String(x.getDate()).padStart(2,"0");return d===k(n)?"ma":d===k(y)?"tegnap":new Date(d+"T12:00").toLocaleDateString("hu-HU",{month:"long",day:"numeric"})}
+function renderBackup(){
+  const b=S.last_backup;
+  $("#bak").innerHTML=`<h2>Napi mentés</h2>${S.backup_err?`<p class="note bad" style="margin:10px 0">${esc(S.backup_err)}</p>`:""}<p class="lead" style="margin:0">${b?`<span class="pill ok">Utolsó: ${esc(day(b))}</span>${S.backup_apps?" "+S.backup_apps+" app adata.":""}`:'<span class="pill">Még nincs</span> Az első pár percen belül elkészül.'} Naponta egy, 14 napig megmarad. Itt találod: <code class="mono">app-data/adam-tukor/data/backups</code></p>`;
 }
 let allEv=false;
 function renderEvents(){
@@ -227,6 +233,7 @@ function buildStandby(){
   <section class="card" id="actions"></section>
   <section class="card"><h2>Párosítás</h2><p class="lead" id="pairLead"></p><form id="pairF"><label class="fld"><span>Párosító kód (a fő szerver Tükréből)</span><textarea name="code" placeholder="100.x.x.x ABCD-EFGH-…" spellcheck="false" autocapitalize="characters"></textarea></label><button class="acc">Párosítás</button><p class="err" id="pairE"></p></form></section>
   <section class="card"><h2>Appok</h2><p class="lead">Ugyanazokat az appokat telepítsd ide is, ugyanabból az app store-ból. Amíg a fő szerver fut, ezek itt leállítva várnak, és a Tükör 15 másodpercenként frissíti az adataikat.</p><div class="list" id="apps"></div></section>
+  <section class="card" id="bak"></section>
   <section class="card hidden" id="conf"></section>
   <section class="card"><h2>Napló</h2><div id="ev"></div></section>
   <section class="card"><h2>Jelszó módosítása</h2><form id="pf" class="grid two"><label class="fld"><span>Régi jelszó</span><input type="password" name="old" autocomplete="current-password"></label><label class="fld"><span>Új jelszó</span><input type="password" name="nw" autocomplete="new-password"></label><div><button class="ghost">Mentés</button><p class="err" id="pe"></p></div></form></section>`;
@@ -243,7 +250,7 @@ function renderStandby(){
     ;if(S.peer_ok&&S.auto&&!S.manual)meter=`<div class="meter"><i style="width:${Math.min(100,S.streak/S.return_after*100)}%"></i></div>`}
   else if(!S.peer_ok){cls="warn";key="lost";title="Nem érem el a fő szervert";text=(S.peer_err||"")+(S.auto?" Ha "+Math.round(S.fail_after*S.health_s)+" másodpercig így marad, átveszem az oldalakat.":" Az automatikus átvétel ki van kapcsolva.");if(S.auto)meter=`<div class="meter"><i style="width:${Math.min(100,S.fails/S.fail_after*100)}%"></i></div>`}
   else {cls="ok";key="ok";title="Továbbít, szinkronban";text="Minden kérést a fő szervernek adok tovább. Utolsó szinkron: "+since(S.sync_ago)+"."}
-  $("#hero").innerHTML=heroDot(cls,key)+`<div style="flex:1"><h2>${esc(title)}</h2><p>${esc(text)}</p>${meter}${S.sync_err?`<p class="note" style="margin:12px 0 0">${esc(S.sync_err)}</p>`:""}<div class="stats" style="margin-top:14px"><div class="stat"><b>Fő szerver</b><span class="mono">${esc(S.peer||"–")}</span></div><div class="stat"><b>Ez a gép (Tailscale)</b><span class="mono">${esc(S.ts_ip||"nincs Tailscale")}</span></div><div class="stat"><b>Átmásolva eddig</b><span>${S.sync_files} fájl · ${size(S.sync_bytes)}</span></div><div class="stat"><b>Napi mentés</b><span>${esc(S.last_backup||"–")}</span></div></div></div>`;
+  $("#hero").innerHTML=heroDot(cls,key)+`<div style="flex:1"><h2>${esc(title)}</h2><p>${esc(text)}</p>${meter}${S.sync_err?`<p class="note" style="margin:12px 0 0">${esc(S.sync_err)}</p>`:""}<div class="stats" style="margin-top:14px"><div class="stat"><b>Fő szerver</b><span class="mono">${esc(S.peer||"–")}</span></div><div class="stat"><b>Ez a gép (Tailscale)</b><span class="mono">${esc(S.ts_ip||"nincs Tailscale")}</span></div><div class="stat"><b>Átmásolva eddig</b><span>${S.sync_files} fájl · ${size(S.sync_bytes)}</span></div></div></div>`;
   $("#pairLead").textContent=S.paired?"Párosítva: "+S.peer+(S.peer_version?" (Tükör "+S.peer_version+")":"")+". Új kódot csak akkor írj be, ha a fő szerveren újat készítettél.":"A fő szerver Tükrében a „Párosító kód” résznél találod. Bárhogy bemásolhatod, a szóközök és kötőjelek nem számítanak.";
   const a=$("#actions");
   a.innerHTML=`<h2>Kezelés</h2><p class="lead">Átvételkor ezen a gépen indulnak el az appok, és a fő szerverre érkező kéréseket is ide küldöm, amíg vissza nem adom.</p>
@@ -255,7 +262,7 @@ function renderStandby(){
   if($("#fb"))$("#fb").onclick=e=>act(e.currentTarget,"failback",{});
   const apps=S.apps||[];
   $("#apps").innerHTML=apps.length?apps.map(x=>{let st;if(!x.installed)st=x.mode==="sync"?'<span class="pill bad">nincs telepítve</span>':'<span class="pill">csak továbbítás</span>';else if(x.local_version!==x.version)st=`<span class="pill warn">verzió: itt ${esc(x.local_version)}, főn ${esc(x.version)} – nyomj Update-et</span>`;else st=x.mode==="sync"?'<span class="pill ok">rendben</span>':'<span class="pill">csak továbbítás</span>';return `<div class="item"><div class="grow"><div class="name">${esc(x.name)}</div><div class="meta"><span class="mono">${esc(x.id)}</span>${x.mode==="sync"?" · "+x.files+" fájl, "+size(x.size):""}</div></div>${st}</div>`}).join(""):`<p class="muted">${S.paired?"Az első szinkron után itt látod az appokat.":"Párosítás után jelennek meg."}</p>`;
-  renderConflicts();renderEvents();
+  renderBackup();renderConflicts();renderEvents();
 }
 
 async function refresh(){

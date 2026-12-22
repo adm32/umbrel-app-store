@@ -59,6 +59,29 @@ func hashPass(pw, salt string) string {
 	return hex.EncodeToString(k)
 }
 
+// passwordOK checks a password with the limit on wrong ones, and answers the request if it's wrong.
+func (n *Node) passwordOK(w http.ResponseWriter, r *http.Request, pw string, code int, msg string) bool {
+	key := addrKey(r)
+	if !n.logins.take(key, time.Now()) {
+		fail(w, 429, "Túl sok hibás próbálkozás. Próbáld újra 15 perc múlva.")
+		return false
+	}
+	n.mu.Lock()
+	salt, hash := n.cfg.Salt, n.cfg.PassHash
+	n.mu.Unlock()
+	// the slow hash runs without the lock, so guesses can't hold up the sites
+	if subtle.ConstantTimeCompare([]byte(hashPass(pw, salt)), []byte(hash)) != 1 {
+		time.Sleep(failPause)
+		fail(w, code, msg)
+		return false
+	}
+	n.logins.clear(key)
+	return true
+}
+
+// failPause: a wrong password is answered this late (the tests turn it off).
+var failPause = 600 * time.Millisecond
+
 func token() string {
 	b := make([]byte, 24)
 	rand.Read(b)
@@ -144,22 +167,13 @@ func (n *Node) uiAPI(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, map[string]bool{"ok": true})
 		return
 	case "login":
-		pw := str("password")
-		n.mu.Lock()
-		ok := role != "" && subtle.ConstantTimeCompare([]byte(hashPass(pw, n.cfg.Salt)), []byte(n.cfg.PassHash)) == 1
-		if !ok {
-			n.loginFails++
-		}
-		fails := n.loginFails
-		n.mu.Unlock()
-		if !ok {
-			time.Sleep(time.Duration(min(fails, 10)) * 400 * time.Millisecond)
-			fail(w, 401, "Hibás jelszó.")
+		if role == "" {
+			fail(w, 409, "Előbb állítsd be.")
 			return
 		}
-		n.mu.Lock()
-		n.loginFails = 0
-		n.mu.Unlock()
+		if !n.passwordOK(w, r, str("password"), 401, "Hibás jelszó.") {
+			return
+		}
 		n.startSession(w)
 		writeJSON(w, map[string]bool{"ok": true})
 		return
@@ -181,22 +195,21 @@ func (n *Node) uiAPI(w http.ResponseWriter, r *http.Request) {
 		}
 		http.SetCookie(w, &http.Cookie{Name: "tukor", Value: "", Path: "/", MaxAge: -1})
 	case "password":
-		old, nw := str("old"), str("new")
-		n.mu.Lock()
-		ok := subtle.ConstantTimeCompare([]byte(hashPass(old, n.cfg.Salt)), []byte(n.cfg.PassHash)) == 1
-		if ok && len([]rune(nw)) >= 8 {
-			n.cfg.Salt = token()
-			n.cfg.PassHash = hashPass(nw, n.cfg.Salt)
-		}
-		n.mu.Unlock()
-		if !ok {
-			fail(w, 400, "A régi jelszó nem jó.")
-			return
-		}
+		nw := str("new")
 		if len([]rune(nw)) < 8 {
 			fail(w, 400, "Az új jelszó legyen legalább 8 karakter.")
 			return
 		}
+		if !n.passwordOK(w, r, str("old"), 400, "A régi jelszó nem jó.") {
+			return
+		}
+		salt := token()
+		hash := hashPass(nw, salt)
+		n.mu.Lock()
+		n.cfg.Salt, n.cfg.PassHash = salt, hash
+		n.sessions = map[string]time.Time{} // every other device has to log in again
+		n.mu.Unlock()
+		n.startSession(w)
 		n.save()
 	case "pair":
 		if role != "standby" {
@@ -375,6 +388,9 @@ func (n *Node) status(auth bool) map[string]any {
 		ev = append(ev, n.events[i])
 	}
 	s["events"] = ev
+	s["last_backup"] = n.st.LastBackup
+	s["backup_err"] = n.st.BackupErr
+	s["backup_apps"] = n.st.BackupApps
 	s["conflicts"] = n.st.Conflicts
 
 	if n.cfg.Role == "primary" {
@@ -451,6 +467,5 @@ func (n *Node) status(auth bool) map[string]any {
 	s["sync_err"] = n.st.LastSyncErr
 	s["sync_files"] = n.st.SyncFiles
 	s["sync_bytes"] = n.st.SyncBytes
-	s["last_backup"] = n.st.LastBackup
 	return s
 }

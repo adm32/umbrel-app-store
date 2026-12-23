@@ -1,0 +1,32 @@
+manifestVersion: 1
+id: adam-voice
+category: automation
+name: Voice
+version: "1.0.0"
+tagline: Speech for Home Assistant that stays on your Umbrel
+icon: https://raw.githubusercontent.com/adm32/umbrel-app-store/main/adam-voice/icon.svg
+description: >-
+  Lets Home Assistant understand speech and talk back, without a cloud service. Nothing you say
+  leaves your Umbrel.
+
+
+  It runs two open source programs: wyoming-faster-whisper turns speech into text, and
+  wyoming-piper turns text into speech. Only programs on this Umbrel can reach them.
+
+
+  The first start downloads about 850 MB of speech models, so give it a few minutes. Then open the
+  app to see how to connect it to Home Assistant.
+developer: Adam
+website: https://github.com/adm32/umbrel-app-store
+dependencies: []
+repo: https://github.com/adm32/umbrel-app-store
+support: https://github.com/adm32/umbrel-app-store/issues
+port: 4820
+gallery: []
+path: ""
+defaultUsername: ""
+defaultPassword: ""
+submitter: Adam
+submission: https://github.com/adm32/umbrel-app-store
+releaseNotes: >-
+  1.0.0 – első kiadás: beszédfelismerés és felolvasás a Home Assistanthoz, felhő nélkül.

@@ -21,6 +21,7 @@ source. Build with `sh src/<app>/build.sh`, never edit `bin/`.
 | `adam-szikra` | `src/szikra` (study material in `content/`) | study app · 4780 |
 | `adam-tv-remote` | `adam-tv-remote/server.js` (Node, no build) | 8188 |
 | `adam-router`, `adam-vitals` | no source here | 8095, 7468 |
+| `adam-voice` | no source here, speech models stay in `models/` so Tükör doesn't copy them | 4820, internal 10300 and 10200 |
 
 ## Before you finish any change
 

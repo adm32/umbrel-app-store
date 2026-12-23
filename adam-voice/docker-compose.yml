@@ -1,0 +1,43 @@
+version: "3.7"
+
+# Home Assistant runs on the host network, so it reaches both speech programs on 127.0.0.1. They have
+# no password, so they are not opened to the rest of the network.
+# The models are in models/, not data/: Tükör copies and backs up every data/ folder, and these can
+# always be downloaded again.
+services:
+  app_proxy:
+    environment:
+      APP_HOST: adam-voice_web_1
+      APP_PORT: 80
+
+  # The page with the steps to connect Home Assistant
+  web:
+    image: nginx:1.27-alpine
+    restart: on-failure
+    volumes:
+      - ${APP_DATA_DIR}/www:/usr/share/nginx/html:ro
+
+  # Speech to text. Picks the model by language, the one for English also understands Hungarian.
+  stt:
+    image: rhasspy/wyoming-whisper:3.13.0@sha256:7f7a34703ccf5ba6bb9343be6c9194caa9422ef2be0cdadb2ea577f092b3dfdd
+    command: --language en
+    restart: on-failure
+    # The websites on this Umbrel come first when it is busy
+    cpu_shares: 512
+    mem_limit: 3g
+    ports:
+      - "127.0.0.1:10300:10300"
+    volumes:
+      - ${APP_DATA_DIR}/models/stt:/data
+
+  # Text to speech
+  tts:
+    image: rhasspy/wyoming-piper:2.5.7@sha256:c20e2b4db66e4deafab706bc9200243f6848e87d42e17aa9c7c22b7f8b9d7020
+    command: --voice en_US-lessac-medium
+    restart: on-failure
+    cpu_shares: 512
+    mem_limit: 1g
+    ports:
+      - "127.0.0.1:10200:10200"
+    volumes:
+      - ${APP_DATA_DIR}/models/tts:/data

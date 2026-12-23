@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Voice</title>
+<style>
+:root{color-scheme:light dark}
+body{font:17px/1.55 system-ui,sans-serif;max-width:36rem;margin:0 auto;padding:2.5rem 1.25rem}
+h1{font-size:1.7rem;margin:0 0 .5rem}h2{font-size:1.15rem;margin:2rem 0 .5rem}
+li{margin:.5rem 0}code{font:.95em ui-monospace,monospace;padding:.1em .35em;border-radius:.3em;background:#8883}
+</style>
+<h1>Voice</h1>
+<p>Lets Home Assistant understand you and talk back. Nothing you say leaves this Umbrel.</p>
+<h2>Connect Home Assistant</h2>
+<ol>
+<li>In Home Assistant, open <b>Settings &gt; Devices &amp; services &gt; Add integration</b> and choose <b>Wyoming Protocol</b>.</li>
+<li>For understanding speech, enter host <code>127.0.0.1</code> and port <code>10300</code>.</li>
+<li>Add <b>Wyoming Protocol</b> again for talking back, with host <code>127.0.0.1</code> and port <code>10200</code>.</li>
+<li>Open <b>Settings &gt; Voice assistants</b>, choose your assistant, and pick the new entries for <b>Speech-to-text</b> and <b>Text-to-speech</b>.</li>
+</ol>
+<h2>If it can't connect</h2>
+<p>The first start downloads about 850 MB of speech models. Wait a few minutes, then try again.</p>

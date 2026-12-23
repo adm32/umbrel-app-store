@@ -16,6 +16,7 @@ adam-szikra/               Szikra (érettségi study app, profiles)           �
 adam-router/               Router (opens the home router's admin page; nginx, no own code)
 adam-tv-remote/            TV Remote (single Node.js file: adam-tv-remote/server.js)
 adam-vitals/               Vitals (image built from the adm32/umbrel_apps repository)
+adam-voice/                Voice (speech for Home Assistant; ready-made Whisper and Piper images, no own code)
 src/                       source code of the Go programs, one folder per program
 check.sh                   builds and tests every program without touching bin/
 ```

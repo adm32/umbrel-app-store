@@ -183,7 +183,7 @@
       return '<div class="hbar"><span>' + esc(labels ? labels[e[0]] || e[0] : e[0]) + "</span><b>" + num(e[1]) + "<small>" + Math.round(e[1] / tot * 100) + '%</small></b><u><i style="width:' + (e[1] / max * 100) + "%;animation-delay:" + i * 60 + 'ms"></i></u></div>';
     }).join("");
   }
-  var srcLabels = { hero: "Nyitóoldal gomb", fejlec: "Fejléc gomb", telefon: "Telefon alatti gomb", also: "Alsó sáv", dokk: "Mobil alsó gomb", lablec: "Lábléc", link: "Közvetlen link", "ar-nevjegy": "Ár: Névjegy", "ar-vallalkozas": "Ár: Vállalkozás", "ar-rendeles": "Ár: Rendelés", "ar-premium": "Ár: Prémium" };
+  var srcLabels = { hero: "Nyitóoldal gomb", fejlec: "Fejléc gomb", telefon: "Telefon alatti gomb", also: "Alsó sáv", dokk: "Mobil alsó gomb", lablec: "Lábléc", link: "Közvetlen link", szallas: "Szállásadós oldal", rovid: "Rövid űrlap", "ar-nevjegy": "Ár: Névjegy", "ar-vallalkozas": "Ár: Vállalkozás", "ar-rendeles": "Ár: Rendelés", "ar-premium": "Ár: Prémium" };
   function cookieHTML(m) {
     var yes = m.ev.consent_yes || 0, no = m.ev.consent_no || 0, asked = yes + no, v = (S.stats && S.stats.visitors) || {};
     var h = '<div class="hbar"><span>Elfogadta a sütit</span><b>' + num(yes) + "<small>" + (asked ? Math.round(yes / asked * 100) : 0) + '%</small></b><u><i style="width:' + (asked ? yes / asked * 100 : 0) + '%"></i></u></div>' +
@@ -191,7 +191,7 @@
     h += '<dl class="kv" style="margin-top:10px"><dt>Egy korábbi nap után visszajött</dt><dd>' + num(m.ret) + "</dd><dt>Ismert látogatók</dt><dd>" + num(v.active30 || 0) + " (" + num(v.returning30 || 0) + " jött vissza)</dd></dl>";
     return h + '<p class="note">Csak azokat látja, akik elfogadták a sütit. Ha ők kérnek bemutatót, az érdeklődőnél látod, hogyan találtak rád.</p>';
   }
-  var PAGE_LAB = { "/": "Főoldal", "/index.html": "Főoldal", "/aszf.html": "ÁSZF", "/adatvedelem.html": "Adatvédelem", "/koszonom.html": "Köszönőoldal" };
+  var PAGE_LAB = { "/": "Főoldal", "/index.html": "Főoldal", "/aszf.html": "ÁSZF", "/adatvedelem.html": "Adatvédelem", "/koszonom.html": "Köszönőoldal", "/szallas": "Szállásadóknak" };
   var STEP_LAB = { type: "típus", name: "név és település", features: "funkciók", style: "stílus", situation: "jelenlegi oldal", contact: "elérhetőség", done: "kész" };
   function shortTime(iso) {
     var d = new Date(iso);
@@ -205,6 +205,8 @@
       case "cfg_step": return "Tervező: " + esc(STEP_LAB[s.v] || s.v);
       case "cfg_preview": return "Megnézte az előnézetet";
       case "cfg_sent": return "Elküldte a tervet";
+      case "quick_sent": return "Elküldte a rövid űrlapot";
+      case "calc": return "Kiszámolta a jutalékát";
       case "call": return "A hívás gombra koppintott";
       case "mail": return "Az e-mail gombra koppintott";
       case "lead": return "<b>Elküldte a kérést</b>";
@@ -323,7 +325,7 @@
     var h = '<div class="kpis">' + kpi("var(--green)", I.pulse, "Most az oldalon", num(S.stats.live), "az elmúlt 5 percben") + kpi("var(--tint)", I.users, "Ma", num(t.uv), num(t.pv) + " oldalmegtekintés") + kpi("var(--orange)", I.cal, "7 nap", num(w.uv), num(w.pv) + " megtekintés") + kpi("var(--indigo)", I.cal, "30 nap", num(m.uv), num(m.pv) + " megtekintés") + "</div>";
     h += '<div class="card" style="margin-top:12px"><div class="hdr" style="margin:0 0 4px"><h2 style="font-size:17px">Napi látogatók, 30 nap</h2></div>' + barsHTML(30) + "</div>";
     var refs = m.ref, devs = m.dev;
-    var clicks = { "Tervező megnyitva": m.ev.cfg_open || 0, "Előnézetet nézett": m.ev.cfg_preview || 0, "Hívás gomb": m.ev.call || 0, "E-mail gomb": m.ev.mail || 0, "Elküldött terv": m.ev.cfg_sent || 0, "Rövid kérés": m.ev.quick_sent || 0 };
+    var clicks = { "Tervező megnyitva": m.ev.cfg_open || 0, "Előnézetet nézett": m.ev.cfg_preview || 0, "Hívás gomb": m.ev.call || 0, "E-mail gomb": m.ev.mail || 0, "Elküldött terv": m.ev.cfg_sent || 0, "Rövid kérés": m.ev.quick_sent || 0, "Jutalékot számolt": m.ev.calc || 0 };
     h += '<div class="cols c3" style="margin-top:12px">';
     h += '<div class="card"><h2 style="font-size:17px;margin-bottom:6px">Honnan jöttek</h2>' + hbars(refs, m.uv, 6) + "</div>";
     h += '<div class="card"><h2 style="font-size:17px;margin-bottom:6px">Eszköz</h2>' + hbars(devs, m.uv, 3, { mobil: "Telefon", asztali: "Számítógép", tablet: "Tablet" }) + "</div>";
@@ -539,7 +541,7 @@
       (l.link ? "<dt>Link</dt><dd><a href=\"" + esc(/^https?:/.test(l.link) ? l.link : "https://" + l.link) + '" target="_blank" rel="noopener noreferrer">' + esc(l.link) + "</a></dd>" : "") +
       (l.timing ? "<dt>Mikorra</dt><dd>" + esc(lab("mikorra", l.timing)) + "</dd>" : "") +
       "<dt>Beérkezett</dt><dd>" + fullDate(l.created) + "</dd>" +
-      "<dt>Honnan</dt><dd>" + (l.source === "kezi" ? "Kézzel felvéve" : l.source === "tervezo" ? "Tervező" + (l.device ? ", " + (l.device === "mobil" ? "telefonról" : "számítógépről") : "") : "Rövid űrlap") + "</dd></dl></div>";
+      "<dt>Honnan</dt><dd>" + (l.source === "kezi" ? "Kézzel felvéve" : l.source === "tervezo" ? "Tervező" + (l.device ? ", " + (l.device === "mobil" ? "telefonról" : "számítógépről") : "") : "Rövid űrlap" + (l.entry === "szallas" ? ", szállásadós oldal" : "")) + "</dd></dl></div>";
     if (l.message) h += '<div class="lbl">Üzenet</div><div class="msg">' + esc(l.message) + "</div>";
     h += journeyHTML(l.journey);
     h += '<div class="lbl">Bemutató linkje <em id="demoSaved">Mentve</em></div><div class="inrow"><input class="inp" id="demoUrl" type="url" inputmode="url" placeholder="pl. ' + esc((P ? P.slug(l.business || l.name) : "nev")) + '.admcore.hu" value="' + esc(l.demoUrl) + '"><a class="sbtn" id="demoOpen" style="display:grid;place-items:center" target="_blank" rel="noopener noreferrer" href="' + esc(l.demoUrl ? (/^https?:/.test(l.demoUrl) ? l.demoUrl : "https://" + l.demoUrl) : "#") + '">Megnyitás</a></div>';

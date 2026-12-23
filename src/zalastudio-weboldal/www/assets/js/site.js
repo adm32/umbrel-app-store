@@ -18,24 +18,9 @@
     del: function (k) { try { localStorage.removeItem(k); } catch (e) { /* ignore */ } }
   };
 
-  /* ---------- Statistics (counts; per visitor only with cookie consent, see consent.js and adatvedelem.html) ---------- */
+  // From rovid.js: statistics ping and tidying of typed values.
+  var track = window.ZS.track, cleanPhone = window.ZS.cleanPhone, cleanText = window.ZS.cleanText, cleanMail = window.ZS.cleanMail;
   var seenSteps = {};
-  function track(t, extra) {
-    try {
-      var d = { t: t, p: location.pathname };
-      if (extra) for (var k in extra) d[k] = extra[k];
-      var body = JSON.stringify(d);
-      if (navigator.sendBeacon) navigator.sendBeacon("/api/e", new Blob([body], { type: "text/plain" }));
-      else fetch("/api/e", { method: "POST", body: body, keepalive: true, headers: { "Content-Type": "text/plain" } });
-    } catch (e) { /* statistics must never break the page */ }
-  }
-  var ref = "";
-  try { if (document.referrer) { var ru = new URL(document.referrer); if (ru.host !== location.host) ref = ru.host; } } catch (e) { /* ignore */ }
-  track("pv", { r: ref, w: window.innerWidth });
-  document.addEventListener("click", function (e) {
-    var a = e.target.closest && e.target.closest('a[href^="tel:"], a[href^="mailto:"]');
-    if (a) track(a.getAttribute("href").indexOf("tel:") === 0 ? "call" : "mail");
-  });
 
   var P = window.CorePreview;
   var IC = P.IC, svg = P.svg, TYPES = P.TYPES, TYPE_ORDER = P.TYPE_ORDER, FEATURES = P.FEATURES, FEAT = P.FEAT,
@@ -348,7 +333,7 @@
   }).join("");
   $("#optPlans").classList.add("mini-plans");
 
-  var haptic = function () { try { if (navigator.vibrate && !reduced) navigator.vibrate(8); } catch (e) { /* ignore */ } };
+  var haptic = window.ZS.haptic;
   var curFeatures = function () { return S.features || (S.type ? TYPES[S.type].features.slice() : []); };
 
   /* -- sync state -> controls -- */
@@ -488,20 +473,6 @@
   bindText(el.name, "nev"); bindText(el.tel, "tel"); bindText(el.mail, "email"); bindText(el.msg, "msg");
 
   /* -- Postel's law: take whatever people type, give back a tidy version when they leave the field -- */
-  // Hungarian numbers in any common form (06 30…, +36 30…, 0036…, 30/123-4567) become "+36 30 123 4567";
-  // anything else (a foreign number) stays as it was typed.
-  function cleanPhone(v) {
-    var t = v.trim(), d = t.replace(/\D/g, ""), n = null;
-    if (!t) return t;
-    if (/^00/.test(d)) d = d.slice(2);
-    if (/^(36|06)/.test(d) && (d.length === 10 || d.length === 11)) n = d.slice(2);
-    else if ((d.length === 8 || d.length === 9) && t.charAt(0) !== "+") n = d;
-    if (!n) return t.replace(/\s+/g, " ");
-    if (n.charAt(0) === "1" && n.length === 8) return "+36 1 " + n.slice(1, 4) + " " + n.slice(4); // Budapest
-    return "+36 " + n.slice(0, 2) + " " + n.slice(2, 5) + " " + n.slice(5);                         // Miller: in chunks
-  }
-  var cleanText = function (v) { return v.replace(/\s+/g, " ").trim(); };
-  var cleanMail = function (v) { return v.replace(/\s+/g, "").toLowerCase(); };
   var cleanCity = function (v) { v = cleanText(v); return v.charAt(0).toLocaleUpperCase("hu") + v.slice(1); };
   var cleanUrl = function (v) { v = v.trim(); return v && !/^[a-z][a-z0-9+.-]*:\/\//i.test(v) && /\./.test(v) && !/\s/.test(v) ? "https://" + v : v; };
   function tidy(input, key, fn) {
@@ -616,7 +587,7 @@
   $$("[data-planner]").forEach(function (a) {
     a.addEventListener("click", function (e) { e.preventDefault(); openPlanner(a.getAttribute("data-src") || "", a.getAttribute("data-plan"), a.getAttribute("data-type")); });
   });
-  if (location.hash === "#tervezo") setTimeout(function () { try { history.replaceState(null, "", location.pathname + location.search); } catch (e) { /* ignore */ } openPlanner("link"); }, 300);
+  if (location.hash === "#tervezo") setTimeout(function () { try { history.replaceState(null, "", location.pathname + location.search); } catch (e) { /* ignore */ } openPlanner("link", "", (location.search.match(/[?&]tipus=([a-z]+)/) || [])[1]); }, 300);
 
   /* -- submit -- */
   function submit() {
@@ -661,40 +632,10 @@
       });
   }
 
-  /* -- short request: name + phone or e-mail + business, for people who don't want the planner -- */
+  /* -- short request (rovid.js sends it): folded away until asked for -- */
   var quick = $("#rovid"), qf = $("#quickForm");
   if (quick && qf) {
-    var qErr = $(".err", qf), qBtn = $("button", qf), qAt = Date.now(), qBusy = false;
-    quick.open = false; qf.noValidate = true;
-    var qBad = function (f, msg) {
-      var lb = f.closest("label"); lb.classList.remove("is-bad"); void lb.offsetWidth; lb.classList.add("is-bad");
-      qErr.textContent = msg; f.focus(); haptic();
-    };
-    var isMail = function (v) { return v.indexOf("@") > -1; };
-    var cleanContact = function (v) { return isMail(v) ? cleanMail(v) : cleanPhone(v); };
-    qf.addEventListener("input", function (e) { var lb = e.target.closest("label"); if (lb) lb.classList.remove("is-bad"); qErr.textContent = ""; });
-    qf.elerhetoseg.addEventListener("blur", function () { this.value = cleanContact(this.value); });
-    qf.addEventListener("submit", function (e) {
-      e.preventDefault();
-      if (qBusy) return;
-      var nev = cleanText(qf.nev.value), el2 = cleanContact(qf.elerhetoseg.value), biz = cleanText(qf.vallalkozas.value);
-      if (nev.length < 2) return qBad(qf.nev, "Add meg a neved.");
-      if (isMail(el2) ? !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(el2) : el2.replace(/\D/g, "").length < 8) return qBad(qf.elerhetoseg, "Adj meg egy telefonszámot vagy e-mail-címet, ahol elérünk.");
-      if (biz.length < 2) return qBad(qf.vallalkozas, "Írd be a vállalkozás nevét vagy a Facebook-oldala linkjét.");
-      if (!qf.adatkezeles.checked) return qBad(qf.adatkezeles, "Fogadd el az adatkezelési tájékoztatót.");
-      qBusy = true; qBtn.disabled = true; qBtn.classList.add("is-loading");
-      var done = function (msg) { qBusy = false; qBtn.disabled = false; qBtn.classList.remove("is-loading"); qErr.textContent = msg || ""; };
-      fetch("/api/ajanlatkeres", { method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json" }, body: JSON.stringify({ forras: "urlap", src: "rovid", nev: nev, elerhetoseg: el2, vallalkozas: biz, adatkezeles: "igen", weboldal: qf.weboldal.value, t: qAt }) })
-        .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { return { ok: r.ok && j.ok, msg: j.message }; }); })
-        .then(function (res) {
-          if (!res.ok) return done((res.msg || "Most nem sikerült elküldeni.") + " Írj nekünk: info@zalastudio.hu.");
-          done(); track("quick_sent"); haptic();
-          var ok = $(".quick__ok", quick);
-          ok.textContent = "Köszönjük, " + nev.split(" ").pop() + "! Megkaptuk, egy munkanapon belül jelentkezünk.";
-          qf.hidden = true; ok.hidden = false; ok.focus({ preventScroll: true });
-        })
-        .catch(function () { done("Nem sikerült elküldeni. Ellenőrizd az internetkapcsolatot, vagy írj nekünk: info@zalastudio.hu."); });
-    });
+    quick.open = false;
     $("#plShort").addEventListener("click", function () {
       closePlanner();
       quick.open = true;

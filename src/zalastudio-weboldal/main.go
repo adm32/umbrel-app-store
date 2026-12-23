@@ -154,6 +154,8 @@ func public(w http.ResponseWriter, r *http.Request) {
 	case "/elofizetes":
 		portalRedirect(w, r)
 		return
+	case "/szallas", "/szallas/": // page for accommodation owners, with the commission calculator
+		p = "/szallas.html"
 	case "/elallas":
 		withdrawPage(w, r)
 		return

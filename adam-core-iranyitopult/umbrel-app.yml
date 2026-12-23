@@ -2,7 +2,7 @@ manifestVersion: 1
 id: adam-core-iranyitopult
 category: automation
 name: Zala Studio Irányítópult
-version: "2.4.0"
+version: "2.4.1"
 tagline: Érdeklődők és látogatók a zalastudio.hu-ról, értesítéssel
 icon: https://raw.githubusercontent.com/adm32/umbrel-app-store/main/adam-core-iranyitopult/icon.svg
 description: >-
@@ -34,6 +34,7 @@ defaultPassword: ""
 submitter: Adam
 submission: https://github.com/adm32/umbrel-app-store
 releaseNotes: >-
+  2.4.1 – Látod, ki jött a szállásadós oldalról, és hányan számoltak jutalékot.
   2.4.0 – Új: Teendők. Minden érdeklődőhöz tartozik egy következő lépés és egy nap, az állapot váltásakor magától beáll, és naponta egyszer értesítést kapsz, ha valakinél dolgod van (Beállítások → Napi emlékeztető). Új állapot: Megkeresném, és egyszerre több nevet is fel tudsz venni. Éves fizetésnél a beállítási díj 0 Ft-tal indul.
   2.3.0 – Telefonos kód a belépéshez: Beállítások → Belépés → „Kód bekapcsolása”. Idegen eszközön a jelszó után egy hatjegyű kód is kell, otthon és a megjegyzett eszközökön nem. Aki idegenként próbálkozik, az már nem tud téged kizárni. Értesítést kapsz, ha új eszköz lép be, és egy gombbal kiléptethetsz minden más eszközt.
   2.2.0 – védelem a kéretlen kérések ellen: „Kéretlen – letiltás” gomb (a küldő 30 napig nem tud kérést küldeni), letiltott küldők listája a Beállításokban, értesítés, ha valaki sok kérést küldene.

@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Szállásadóknak: mennyi jutalékot fizetsz? – Zala Studio</title>
+<meta name="description" content="Számold ki, mennyi jutalék megy el egy évben a foglalásaid után, és hány közvetlen foglalás fedezi egy saját weboldal díját. Vendégházaknak, apartmanoknak, panzióknak.">
+<link rel="canonical" href="https://zalastudio.hu/szallas">
+<meta name="theme-color" content="#0E1116">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="hu_HU">
+<meta property="og:site_name" content="Zala Studio">
+<meta property="og:title" content="Mennyi jutalékot fizetsz egy évben?">
+<meta property="og:description" content="Írd be a számaidat, és azt is látod, hány közvetlen foglalás fedezi egy saját weboldal díját.">
+<meta property="og:url" content="https://zalastudio.hu/szallas">
+<meta property="og:image" content="https://zalastudio.hu/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="preload" href="/assets/fonts/schibsted-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/css/site.css?v=48">
+<link rel="stylesheet" href="/assets/css/home.css?v=48">
+<link rel="stylesheet" href="/assets/css/szallas.css?v=48">
+<script src="/assets/js/rovid.js?v=48" defer></script>
+<script src="/assets/js/szallas.js?v=48" defer></script>
+<script src="/assets/js/consent.js?v=48" defer></script>
+</head>
+<body class="home szallas">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></symbol>
+    <symbol id="i-ext" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></symbol>
+  </defs>
+</svg>
+<a class="skip" href="#tartalom">Ugrás a tartalomra</a>
+
+<header class="head on-hero">
+  <div class="wrap head__in">
+    <a class="brand" href="/" aria-label="Zala Studio – főoldal">
+      <img src="/assets/logo/zala-mark.svg" alt="" width="32" height="32">
+      <b>zala<span class="serif">studio</span></b>
+    </a>
+    <a class="btn btn--ghost-dk btn--sm" href="/">Főoldal</a>
+  </div>
+</header>
+
+<main id="tartalom">
+
+  <!-- Calculator. Every number below is the worked example szallas.js starts from, so the page is right without it too. -->
+  <section class="calc dk" aria-labelledby="calc-h">
+    <div class="wrap calc__grid">
+      <div class="calc__copy">
+        <h1 id="calc-h">Mennyi jutalékot fizetsz egy évben?</h1>
+        <p class="calc__lead">Írd be a saját számaidat. Azt is látod majd, hány közvetlen foglalás fedezi egy saját weboldal díját.</p>
+      </div>
+
+      <form class="calc__form" id="calcForm" autocomplete="off">
+        <label class="cf"><span class="cf__l">Portálon eladott éjszakák egy évben</span>
+          <span class="cf__in"><input id="cN" inputmode="numeric" value="90" maxlength="12" enterkeyhint="next" aria-describedby="cNh"><i>éjszaka</i></span>
+          <small id="cNh">Booking, Airbnb, Szallas.hu együtt. Több szobánál add össze.</small>
+        </label>
+        <label class="cf"><span class="cf__l">Átlagár egy éjszakára</span>
+          <span class="cf__in"><input id="cP" inputmode="numeric" value="30&nbsp;000" maxlength="16" enterkeyhint="next"><i>Ft</i></span>
+        </label>
+        <label class="cf"><span class="cf__l">Jutalék</span>
+          <span class="cf__in"><input id="cC" inputmode="decimal" value="15" maxlength="8" enterkeyhint="done" aria-describedby="cCh"><i>%</i></span>
+          <small id="cCh">A Booking átlaga 15%, az Airbnb-é kb. 15,5%. A tiédet az elszámolásodon látod.</small>
+        </label>
+        <label class="cf cf--range"><span class="cf__l">10 foglalásból ennyi jönne közvetlenül hozzád <output id="cSo" for="cS">2</output></span>
+          <input type="range" id="cS" min="0" max="10" step="1" value="2">
+        </label>
+        <noscript><p class="cf__no">A számoláshoz JavaScript kell. A kártyán egy példa látszik.</p></noscript>
+      </form>
+
+      <div class="slip" id="slip" data-year="69900">
+        <h2>Egy év elszámolása</h2>
+        <dl class="slip__rows">
+          <div><dt>Szállásdíj</dt><dd id="rRev">2&nbsp;700&nbsp;000 Ft</dd></div>
+          <div class="is-com"><dt>Jutalék (<span id="rPct">15</span>%)</dt><dd id="rCom">−405&nbsp;000 Ft</dd></div>
+          <div class="is-sum"><dt>Marad neked</dt><dd id="rNet">2&nbsp;295&nbsp;000 Ft</dd></div>
+        </dl>
+        <div class="slip__bar" aria-hidden="true"><i class="b-com" id="bCom"></i><i class="b-keep" id="bKeep"></i></div>
+        <div class="slip__res">
+          <p class="slip__k">Ha 10 foglalásból <span id="rShare">2</span> közvetlenül jön</p>
+          <p class="slip__big"><b id="rKeep">81&nbsp;000 Ft</b> jutalékot nem fizetsz ki.</p>
+          <p class="slip__why" id="rWhy" aria-live="polite">A Vállalkozás csomag egy évre 69&nbsp;900 Ft. Ezt 16 közvetlenül foglalt éjszaka jutaléka fedezi, nálad 18 ilyen lenne.</p>
+        </div>
+        <a class="btn btn--primary btn--block" href="#kerem"><span>Ingyenes bemutatót kérek</span><svg><use href="#i-arrow"/></svg></a>
+        <p class="slip__fine">Becslés a beírt számokból. Adóval, banki költséggel és a beállítási díjjal nem számol.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" aria-labelledby="miert-h">
+    <div class="wrap">
+      <header class="sec__head">
+        <h2 id="miert-h">A Bookingon maradj fent.</h2>
+        <p class="sec__sub">Ott talál rád, aki még nem ismer. A saját oldal azoknak kell, akik már tudják, hogy hozzád jönnének.</p>
+      </header>
+      <dl class="who">
+        <div><dt>Aki már járt nálad</dt><dd>Jövőre nem a portálon keres, hanem megnyitja az oldaladat, és küld egy kérést.</dd></div>
+        <div><dt>Akinek ajánlottak</dt><dd>A vendéged a te linkedet küldi tovább, és nem egy listát, ahol húsz másik szállás is ott van.</dd></div>
+        <div><dt>Aki rákeres a nevedre</dt><dd>Van, aki a Bookingon talál rád, de a Google-ben is megnézi, ki vagy. Ilyenkor a saját oldaladat találja.</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <section class="sec flow dk" aria-labelledby="flow-h">
+    <div class="wrap flow__grid">
+      <div>
+        <h2 id="flow-h">Így jön be egy foglalás</h2>
+        <ol class="flow__ol">
+          <li><h3>A vendég elküldi, mikor jönne</h3><p>Előtte megnézi a képeket, az árakat és a házirendet, akár németül is.</p></li>
+          <li><h3>Te kapsz róla egy e-mailt</h3><p>Benne van az érkezés, a távozás, a létszám, az ár és a telefonszám.</p></li>
+          <li><h3>Megnézed a naptáradat, és válaszolsz</h3><p>Amíg nem igazolod vissza, ez csak kérés. A vendég közvetlenül neked fizet.</p></li>
+        </ol>
+      </div>
+      <figure class="mail">
+        <div class="mail__in">
+          <p class="mail__s">Új foglaláskérés: július 9–12.</p>
+          <dl>
+            <div><dt>Név</dt><dd>Kovács Anna</dd></div>
+            <div><dt>Érkezés</dt><dd>július 9., péntek</dd></div>
+            <div><dt>Távozás</dt><dd>július 12., hétfő</dd></div>
+            <div><dt>Létszám</dt><dd>2 felnőtt, 1 gyerek</dd></div>
+            <div><dt>Szállásdíj</dt><dd>3 éjszaka, 90&nbsp;000 Ft</dd></div>
+            <div><dt>Telefon</dt><dd>+36 30 123 4567</dd></div>
+          </dl>
+          <p class="mail__m">Este 8 körül érnénk oda. Van kiságy a szobában?</p>
+        </div>
+        <figcaption>Kitalált példa. Ilyen e-mailt kapsz minden kérésről.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="sec" aria-labelledby="ar-h">
+    <div class="wrap">
+      <header class="sec__head">
+        <h2 id="ar-h">Havidíj van, jutalék nincs.</h2>
+        <p class="sec__sub">Akkor is ennyi, ha egész nyáron telt házad van. A .hu domain, a tárhely és a módosítás is benne van.</p>
+      </header>
+      <div class="two">
+        <article class="two__c">
+          <h3>Vállalkozás</h3>
+          <p class="two__p"><b data-p="vallalkozas">6&nbsp;990</b> Ft / hó</p>
+          <p class="two__w">Egy vendégháznak vagy apartmannak ez elég.</p>
+          <ul class="ticks">
+            <li><svg><use href="#i-check"/></svg>Képek, árak, térkép, házirend</li>
+            <li><svg><use href="#i-check"/></svg>Két nyelven, például magyarul és németül</li>
+            <li><svg><use href="#i-check"/></svg>Foglaláskérő űrlap, e-mailben megkapod</li>
+          </ul>
+        </article>
+        <article class="two__c">
+          <h3>Rendelés &amp; Foglalás</h3>
+          <p class="two__p"><b data-p="rendeles">12&nbsp;990</b> Ft / hó</p>
+          <p class="two__w">Ha több szobád van, és naptárból foglaltatnál.</p>
+          <ul class="ticks">
+            <li><svg><use href="#i-check"/></svg>Minden, ami a Vállalkozásban, három nyelven</li>
+            <li><svg><use href="#i-check"/></svg>A vendég csak a szabad napokból választhat</li>
+            <li><svg><use href="#i-check"/></svg>Saját kezelőprogram, értesítés a telefonodra</li>
+          </ul>
+        </article>
+      </div>
+      <p class="two__foot">Minimum 12 hónap. Ha egy évre előre fizetsz, két hónap ajándék<span id="promo">, és a következő <span data-spots-n>5</span> új ügyfélnek a beállítás is 0 Ft</span>. <a href="/#arak">Minden ár és feltétel</a></p>
+    </div>
+  </section>
+
+  <section class="sec hearth-sec" id="kerem" aria-labelledby="kerem-h">
+    <div class="wrap">
+      <div class="hearth dk">
+        <div class="hearth__grid">
+          <div>
+            <h2 id="kerem-h">Nézd meg, milyen lenne a tiéd.</h2>
+            <p class="hearth__lead">Elkészítjük a szállásod oldalának bemutatóját, és elküldjük a linket. Ha nem tetszik, nem fizetsz semmit.</p>
+            <a class="link" href="/?tipus=szallas#tervezo">Inkább lépésről lépésre tervezem meg</a>
+          </div>
+          <div>
+            <form class="fb" id="quickForm" action="/api/ajanlatkeres" method="post">
+              <label>A neved<input name="nev" autocomplete="name" enterkeyhint="next" required maxlength="80"></label>
+              <label>Telefonszám vagy e-mail-cím<input name="elerhetoseg" autocomplete="email" autocapitalize="none" enterkeyhint="next" required maxlength="120"></label>
+              <label>A szállás neve vagy linkje<input name="vallalkozas" autocomplete="organization" enterkeyhint="done" required maxlength="200"></label>
+              <input type="hidden" name="forras" value="urlap"><input type="hidden" name="src" value="szallas"><input type="hidden" name="tipus" value="szallas"><input type="hidden" name="uzenet" id="calcMsg">
+              <div class="hp" aria-hidden="true"><label>Weboldal<input name="weboldal" tabindex="-1" autocomplete="off"></label></div>
+              <p class="fb__calc" id="calcNote" hidden></p>
+              <label class="chk"><input type="checkbox" name="adatkezeles" value="igen" required><span>Elolvastam az <a href="/adatvedelem.html#adatkezeles" target="_blank" rel="noopener">adatkezelési tájékoztatót</a>, és kérem, hogy keressetek meg.</span></label>
+              <p class="err" role="alert"></p>
+              <button class="btn btn--primary btn--block" type="submit"><span>Kérem az ingyenes bemutatót</span><span class="spinner" aria-hidden="true"></span></button>
+            </form>
+            <div class="quick__ok" tabindex="-1" hidden></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec faqsec" aria-labelledby="kerdes-h">
+    <div class="wrap faqwrap">
+      <header class="sec__head">
+        <h2 id="kerdes-h">Amit érdemes tudni</h2>
+        <p class="sec__sub">Másra vagy kíváncsi? <a href="mailto:info@zalastudio.hu">info@zalastudio.hu</a></p>
+      </header>
+      <div class="faq">
+        <details>
+          <summary>Adhatok a saját oldalamon olcsóbb árat, mint a Bookingon?<i aria-hidden="true"><svg><use href="#i-plus"/></svg></i></summary>
+          <div class="faq__a">Igen. A Booking.com 2024 júliusában az egész Európai Gazdasági Térségben törölte a szerződéseiből azt a kikötést, hogy máshol nem lehetsz olcsóbb. Más portálnál nézd meg a saját szerződésedet. <a href="https://digital-markets-act.ec.europa.eu/factsheet-how-dma-ensures-businesses-using-bookingcom-are-free-set-their-prices-and-bookingcom-2026-09-28_en" target="_blank" rel="noopener">Az Európai Bizottság összefoglalója (angolul)</a></div>
+        </details>
+        <details>
+          <summary>Mi van, ha ugyanarra a napra a Bookingon is foglalnak?<i aria-hidden="true"><svg><use href="#i-plus"/></svg></i></summary>
+          <div class="faq__a">Az oldalad nincs összekötve a Booking naptárával. A vendég kérést küld, te pedig visszaigazolás előtt megnézed, szabad-e még az a nap. Amit közvetlenül adsz ki, azt a portálon neked kell lezárnod.</div>
+        </details>
+        <details>
+          <summary>Honnan jönnek majd a közvetlen foglalások?<i aria-hidden="true"><svg><use href="#i-plus"/></svg></i></summary>
+          <div class="faq__a">Az oldal magától nem hoz tömeget. Tedd ki a linkjét a Google-adatlapodra, a Facebook-oldaladra, és hagyj a szobában egy kártyát, hogy legközelebb ott foglaljanak. Ezért kérdezi a kalkulátor, hogy szerinted 10 foglalásból mennyi jönne így.</div>
+        </details>
+        <details>
+          <summary>Csak nyáron vagyok nyitva. Így is megéri?<i aria-hidden="true"><svg><use href="#i-plus"/></svg></i></summary>
+          <div class="faq__a">Számold ki fent a saját éjszakáiddal. A díj egész évre szól, viszont az oldal télen is kint van, és a következő nyárra már ilyenkor is küldhetnek kérést.</div>
+        </details>
+        <details>
+          <summary>Nekem mennyi munkám lesz vele?<i aria-hidden="true"><svg><use href="#i-plus"/></svg></i></summary>
+          <div class="faq__a">Kevés. Küldj képeket, az árakat és a házirendet, a szöveget megírjuk, te csak jóváhagyod. Ha változik valami, megírod üzenetben, és átírjuk.</div>
+        </details>
+        <details>
+          <summary>Honnan van a 15 és a 15,5 százalék?<i aria-hidden="true"><svg><use href="#i-plus"/></svg></i></summary>
+          <div class="faq__a">A Booking a partnereinek szóló oldalán 15% körüli átlagot ír, ami országonként és szállásonként eltér (<a href="https://partnerhelp.booking.com/hc/en-gb/articles/212708929-How-much-commission-do-I-pay-" target="_blank" rel="noopener">forrás, angolul</a>). Az Airbnb 2026. október 13. óta a szállásadótól vonja le a teljes díjat, ez kb. 15,5% (<a href="https://hospitality-on.com/en/furnished-rental-accomodation/airbnb-now-charges-hosts-more-15-fees-3" target="_blank" rel="noopener">forrás, angolul</a>). A Szallas.hu a mértéket csak a partnereinek mutatja meg.</div>
+        </details>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot foot--rich dk">
+  <div class="wrap">
+    <div class="foot__grid">
+      <div class="foot__about">
+        <a class="brand foot__brand" href="/" aria-label="Zala Studio – főoldal">
+          <img src="/assets/logo/zala-mark.svg" alt="" width="34" height="34">
+          <b>zala<span class="serif">studio</span></b>
+        </a>
+        <p>Weboldalak vállalkozásoknak, Zalaszentgrótról. Az egész országban dolgozunk.</p>
+      </div>
+      <nav class="foot__col" aria-label="Az oldal részei">
+        <h3>Oldal</h3>
+        <a href="/#munkaink">Munkáink</a>
+        <a href="/#folyamat">Folyamat</a>
+        <a href="/#arak">Árak</a>
+        <a href="/#kerdesek">Kérdések</a>
+      </nav>
+      <nav class="foot__col" aria-label="Kapcsolat és jogi információk">
+        <h3>Kapcsolat</h3>
+        <a href="mailto:info@zalastudio.hu">info@zalastudio.hu</a>
+        <a href="https://www.facebook.com/profile.php?id=61596220696670" target="_blank" rel="noopener">Facebook</a>
+        <a class="foot__sep" href="/adatvedelem.html#impresszum">Impresszum</a>
+        <a href="/adatvedelem.html#adatkezeles">Adatvédelem</a>
+        <a href="/aszf.html">ÁSZF</a>
+        <a href="/elallas">Elállás a szerződéstől</a>
+        <a href="/elofizetes">Előfizetés kezelése</a>
+      </nav>
+    </div>
+    <p class="foot__bottom">
+      <span>© 2026 Zala Studio</span>
+      <button class="foot__ck" type="button" data-cookie-settings>Süti-beállítások</button>
+    </p>
+  </div>
+</footer>
+</body>
+</html>

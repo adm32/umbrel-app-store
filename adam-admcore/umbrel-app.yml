@@ -2,7 +2,7 @@ manifestVersion: 1
 id: adam-admcore
 category: social
 name: Zala Studio (zalastudio.hu)
-version: "6.4.0"
+version: "6.5.0"
 tagline: Zala Studio – weboldalak vállalkozásoknak
 icon: https://raw.githubusercontent.com/adm32/umbrel-app-store/main/adam-admcore/icon.svg
 description: >-
@@ -33,6 +33,7 @@ defaultPassword: ""
 submitter: Adam
 submission: https://github.com/adm32/umbrel-app-store
 releaseNotes: >-
+  6.5.0 – Új oldal szállásadóknak: zalastudio.hu/szallas. Kiszámolja, mennyi jutalék megy el egy évben, és hány közvetlen foglalás fedezi a weboldal díját.
   6.4.0 – Rövid űrlap a tervező mellé: név, telefon vagy e-mail és a vállalkozás neve vagy Facebook-linkje. Bevezető akció: évente fizetve 0 Ft a beállítás (a Prémium kivételével), havonta fizetve marad a fél ár.
   6.3.3 – Frissebb, biztonságosabb alap (Go 1.27). A működés nem változott.
   6.3.2 – védelem a tömeges kamu kérések ellen, mint a Vadvirágnál: vendégenkénti korlátok, dupla küldés szűrése, letiltott küldők kizárása, riasztás.

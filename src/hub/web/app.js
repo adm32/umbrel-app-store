@@ -20,6 +20,18 @@ const shapes = {
   light: '<path d="M9 17.5h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.6.5 1 1.2 1 2v.2h5.2v-.2c0-.8.4-1.5 1-2A6 6 0 0 0 12 3Z"/>',
   plug: '<path d="M8 3v5M16 3v5M5.5 8h13v3a6.5 6.5 0 0 1-13 0ZM12 17.5V21"/>',
 }
+// Devices as macOS draws them in its batteries widget, in the same sizes
+const devices = {
+  laptop: '<rect class="screen" x="10.8" y="15.7" width="24.2" height="16.2" rx="2"/><path class="solid" d="M19.8 16h6v.6a1 1 0 0 1-1 1h-4a1 1 0 0 1-1-1ZM7.6 31.2h30.7a1.15 1.15 0 0 1 0 2.3H7.6a1.15 1.15 0 0 1 0-2.3Z"/>',
+  phone: '<rect class="screen" x="16.6" y="11.7" width="12.8" height="25" rx="3.4"/><path class="solid" d="M21.2 14.2h3.6a.75.75 0 0 1 0 1.5h-3.6a.75.75 0 0 1 0-1.5Z"/>',
+  tablet: '<rect class="screen" x="13.2" y="11.7" width="19.6" height="25" rx="2.8"/><path class="solid" d="M20.5 33.2h5a.55.55 0 0 1 0 1.1h-5a.55.55 0 0 1 0-1.1Z"/>',
+  watch: '<path class="solid" d="M18.5 17l1-5h7l1 5ZM18.5 31.4l1 5h7l1-5Z"/><rect class="screen" x="16.2" y="16.7" width="13.6" height="15" rx="4"/>',
+  case: '<path class="solid" d="M15.9 14.4h14.2a6 6 0 0 1 6 6v.7h-7.3a1.2 1.2 0 0 0-1.2-1.1h-9.2a1.2 1.2 0 0 0-1.2 1.1H9.9v-.7a6 6 0 0 1 6-6ZM9.9 21.9h7.3a1.2 1.2 0 0 0 1.2 1.1h9.2a1.2 1.2 0 0 0 1.2-1.1h7.3v6.7a6 6 0 0 1-6 6H15.9a6 6 0 0 1-6-6ZM23 25a1 1 0 1 0 0 2 1 1 0 0 0 0-2Z"/>',
+  buds: '<g><path class="solid" d="M13.9 25.5h3.2v8.3a1.2 1.2 0 0 1-1.2 1.2h-.8a1.2 1.2 0 0 1-1.2-1.2Z"/><ellipse class="solid" cx="15.9" cy="20" rx="5.6" ry="5" transform="rotate(-38 15.9 20)"/><circle class="tip" cx="10.6" cy="23.4" r="4.3"/><path class="cut" d="m9.3 22.2 1.5 1.9M17.2 19.2l1.7-1.3"/></g><g transform="matrix(-1 0 0 1 45.8 0)"><path class="solid" d="M13.9 25.5h3.2v8.3a1.2 1.2 0 0 1-1.2 1.2h-.8a1.2 1.2 0 0 1-1.2-1.2Z"/><ellipse class="solid" cx="15.9" cy="20" rx="5.6" ry="5" transform="rotate(-38 15.9 20)"/><circle class="tip" cx="10.6" cy="23.4" r="4.3"/><path class="cut" d="m9.3 22.2 1.5 1.9M17.2 19.2l1.7-1.3"/></g>',
+  mouse: '<path class="solid" d="M23.5 11.5c4.7 0 6.6 2.3 6.8 6.5.2 4.3.2 8.7 0 13-.2 4.2-2.1 6.5-6.8 6.5s-6.6-2.3-6.8-6.5c-.2-4.3-.2-8.7 0-13 .2-4.2 2.1-6.5 6.8-6.5Z"/>',
+  battery: '<rect class="screen" x="11" y="18" width="21" height="12.5" rx="3.6"/><path class="solid" d="M34 22.3h1.2a1 1 0 0 1 1 1v2a1 1 0 0 1-1 1H34ZM14 21h9v6.5h-9Z"/>',
+}
+const deviceIcon = name => `<svg class="gadget" viewBox="0 1.2 46 46" aria-hidden="true">${devices[deviceShape(name)]}</svg>`
 let state, editing = false, wanted = {}, shownMessages, paper, opened
 
 // ---- Small helpers
@@ -70,10 +82,10 @@ function ago(date) {
   return s < 90 ? 'just now' : span(s) + ' ago'
 }
 function ring(value, inside, label, color = '#fff', cls = '') {
-  const length = 2 * Math.PI * 29
-  return `<div class="ring ${cls}" style="--color:${color}"><div><svg class="arc" viewBox="0 0 66 66" aria-hidden="true"><circle cx="33" cy="33" r="29"/><circle cx="33" cy="33" r="29" stroke-dasharray="${length.toFixed(1)}" stroke-dashoffset="${(length * (1 - Math.min(100, Math.max(value, 1)) / 100)).toFixed(1)}"/></svg>${inside}</div>${label ? `<span>${label}</span>` : ''}</div>`
+  const length = 2 * Math.PI * 28.65
+  return `<div class="ring ${cls}" style="--color:${color}"><div><svg class="arc" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="28.65"/><circle cx="32" cy="32" r="28.65" stroke-dasharray="${length.toFixed(1)}" stroke-dashoffset="${(length * (1 - Math.min(100, Math.max(value, 1)) / 100)).toFixed(1)}"/></svg>${inside}</div>${label ? `<span>${label}</span>` : ''}</div>`
 }
-const deviceShape = name => /ipad|tab/i.test(name) ? 'tablet' : /mac|book|laptop/i.test(name) ? 'laptop' : /watch/i.test(name) ? 'watch' : /phone|mi |xiaomi|11t/i.test(name) ? 'phone' : 'battery'
+const deviceShape = name => /case/i.test(name) ? 'case' : /airpod|buds|headphone/i.test(name) ? 'buds' : /mouse/i.test(name) ? 'mouse' : /ipad|tab/i.test(name) ? 'tablet' : /mac|book|laptop/i.test(name) ? 'laptop' : /watch/i.test(name) ? 'watch' : /phone|mi |xiaomi|11t/i.test(name) ? 'phone' : 'battery'
 const face = app => `<div class="face ${app.full ? 'full' : ''} ${app.game ? 'game' : ''}">${app.hash ? `<img src="api/icon/${app.hash}" alt="">` : esc([...app.name][0]?.toUpperCase())}</div>`
 const minus = (id, name) => editing ? `<b class="minus" role="button" tabindex="0" data-hide="${esc(id)}" aria-label="Hide ${esc(name)}"></b>` : ''
 const title = (shape, name, right = '') => `<div class="title">${shape ? svg(shapes[shape]) : ''}${esc(name)}<i>${right}</i></div>`
@@ -87,7 +99,7 @@ const widgets = {
     const { batteries, problem } = state.home
     if (!batteries.length) return title('battery', 'Batteries') + `<div class="empty">${problem === 'setup' ? 'Connect Home Assistant to see your iPhone, iPad and MacBook.' : problem ? esc(problem) : 'Install the Home Assistant app on your devices.'}</div>`
     return `<div class="gauges">${batteries.toSorted((a, b) => (deviceShape(a.name) === 'battery') - (deviceShape(b.name) === 'battery')).slice(0, 4).map(b => `<div class="gauge ${Date.now() - new Date(b.updated) > 6 * 36e5 ? 'old' : ''}" title="${esc(b.name)}">`
-      + ring(b.level, svg(shapes[deviceShape(b.name)], 'device') + (b.charging ? '<svg class="bolt" viewBox="0 0 24 24"><path d="M13.5 2 5 13.5h5.5L9.5 22 19 9.8h-6Z"/></svg>' : ''), '', b.level < 25 && !b.charging ? colors.red : colors.green) + `${b.level}%</div>`).join('')}</div>`
+      + ring(b.level, deviceIcon(b.name) + (b.charging ? '<svg class="bolt" viewBox="0 0 24 24"><path d="M13.5 2 5 13.5h5.5L9.5 22 19 9.8h-6Z"/></svg>' : ''), '', b.level < 25 && !b.charging ? colors.red : colors.green) + `${b.level}%</div>`).join('')}</div>`
   } },
   pc: { name: 'PC', wide: true, html() {
     const { pc } = state, s = pc.report.stats, g = s.gpu

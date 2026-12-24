@@ -13,6 +13,7 @@ adam-alma713/              Apartman Alma 713 website (Zalakaros, demo)      ← 
 adam-bemutatok/            Zala Studio Bemutatók (demo sites for prospects)  ← built from src/zalastudio-bemutatok
 adam-tukor/                Tükör (standby server, failover)                 ← built from src/tukor
 adam-szikra/               Szikra (érettségi study app, profiles)           ← built from src/szikra
+adam-hub/                  Hub (home screen for everything: PC, games, batteries, lights) ← built from src/hub
 adam-router/               Router (opens the home router's admin page; nginx, no own code)
 adam-tv-remote/            TV Remote (single Node.js file: adam-tv-remote/server.js)
 adam-vitals/               Vitals (image built from the adm32/umbrel_apps repository)
@@ -189,3 +190,15 @@ the app directly. Both Umbrels must run the same versions of every app.
 - No site mentions who hosts the standby server, or that the sites run on home servers.
 - Motion and UI follow the "20 principles of UX & animation": snappy (<300 ms), eased, big tap targets (≥44 px), few choices.
 - Keep sites fast. Don't add libraries or external scripts or fonts. Everything is served from the app itself.
+
+### Hub – `src/hub` → `adam-hub` (port 4840, PC program 4841)
+
+| File | What it does |
+|---|---|
+| `main.go` | The two servers, the page's API. Everything that changes something needs the `X-Hub` header, so other websites can't call it |
+| `pc.go` | What the Hub program on the PC (`adm32/hub`) sends and gets back, encrypted with the key from pairing; commands expire after 15 seconds; playing time |
+| `home.go` | Home Assistant: batteries, lights and plugs, turning on the PC |
+| `machine.go`, `sites.go` | This Umbrel's numbers, and whether the websites answer |
+| `store.go` | `hub.json`, icons and the wallpaper in the data folder |
+| `web/glass.js` | Liquid glass: a WebGL lens behind every `.glass` element (Safari can't bend a background in CSS) |
+| `web/app.js`, `web/style.css` | The home screen, widgets (`widgets`) and sheets (`sheets`) |

@@ -1,0 +1,194 @@
+package main
+
+import (
+	"bytes"
+	"encoding/base64"
+	"encoding/json"
+	"image"
+	"image/png"
+	"io"
+	"net/http"
+	"net/http/httptest"
+	"strings"
+	"testing"
+	"time"
+)
+
+func testHub(t *testing.T) *Hub {
+	hub, err := newHub(t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
+	return hub
+}
+
+func TestPC(t *testing.T) {
+	hub := testHub(t)
+	now := time.Now()
+	hub.pc.now = func() time.Time { return now }
+	key, _ := base64.StdEncoding.DecodeString(hub.pc.Pair())
+	server := httptest.NewServer(hub.pc.Handler(func() bool { return true }))
+	defer server.Close()
+	send := func(body []byte) (int, Answer) {
+		response, err := http.Post(server.URL+"/agent", "", bytes.NewReader(body))
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer response.Body.Close()
+		content, _ := io.ReadAll(response.Body)
+		var answer Answer
+		if response.StatusCode == 200 {
+			if content, err = open(key, content, body[:12]); err != nil {
+				t.Fatal(err)
+			}
+			json.Unmarshal(content, &answer)
+		}
+		return response.StatusCode, answer
+	}
+	pack := func(key []byte, r Report) []byte {
+		r.Name, r.Time = "PC", now.Unix()
+		content, _ := json.Marshal(r)
+		sealed, _ := seal(key, content, []byte(requestInfo))
+		return sealed
+	}
+
+	if err := hub.pc.Send("pc/shut_down"); err == nil {
+		t.Error("sent to a PC that was never there")
+	}
+	if status, _ := send(pack(make([]byte, 32), Report{})); status != 403 {
+		t.Error("wrong key:", status)
+	}
+	var icon bytes.Buffer
+	png.Encode(&icon, image.NewRGBA(image.Rect(0, 0, 4, 4)))
+	first := pack(key, Report{AppsHash: "h", Apps: []App{{ID: "a", Name: "Game", Game: true, Icon: icon.Bytes()}}, Playing: "a", PaperHash: "p", Paper: []byte("<script>")})
+	if status, answer := send(first); status != 200 || answer.AppsHash != "h" || answer.PaperHash != "" || !answer.Watching {
+		t.Error(status, answer)
+	}
+	if status, _ := send(first); status != 403 {
+		t.Error("the same message was accepted twice")
+	}
+	if hub.store.Icon(hub.pc.State().Apps[0].Hash) == nil || hub.store.Icon("../hub.json") != nil {
+		t.Error("icons")
+	}
+	now = now.Add(60 * time.Second)
+	send(pack(key, Report{Playing: "a"}))
+	now = now.Add(time.Hour) // It was off, so this doesn't count
+	send(pack(key, Report{Playing: "a"}))
+	if play := hub.store.Play(now); len(play.Days) != 7 || play.Games[0] != (PlayGame{"Game", 60}) {
+		t.Error(play)
+	}
+
+	if hub.pc.Send("rm -rf") == nil {
+		t.Error("unknown command")
+	}
+	hub.pc.Send("pc/shut_down")
+	now = now.Add(16 * time.Second)
+	if _, answer := send(pack(key, Report{})); len(answer.Commands) != 0 {
+		t.Error("an old command was sent", answer)
+	}
+	hub.pc.Send("open/a")
+	if _, answer := send(pack(key, Report{})); len(answer.Commands) != 1 {
+		t.Error(answer)
+	}
+	if _, answer := send(pack(key, Report{})); len(answer.Commands) != 0 {
+		t.Error("sent twice")
+	}
+	again, err := openStore(hub.store.folder)
+	if err != nil || len(again.data.Apps) != 1 {
+		t.Error("not saved", err)
+	}
+}
+
+const states = `[
+{"entity_id":"sensor.iphone_battery_level","state":"81","attributes":{"device_class":"battery","unit_of_measurement":"%","friendly_name":"iPhone Battery Level"},"last_updated":"2026-12-24T01:00:00+00:00"},
+{"entity_id":"sensor.iphone_battery_state","state":"Charging","attributes":{"friendly_name":"iPhone Battery State"}},
+{"entity_id":"sensor.macbook_primary_battery_level","state":"unavailable","attributes":{"device_class":"battery","unit_of_measurement":"%"}},
+{"entity_id":"sensor.ipad_battery","state":"40.0","attributes":{"device_class":"battery","unit_of_measurement":"%","friendly_name":"iPad Battery"}},
+{"entity_id":"light.leds","state":"on","attributes":{"friendly_name":"LEDs"}},
+{"entity_id":"switch.tv","state":"off","attributes":{"friendly_name":"TV"}},
+{"entity_id":"switch.tv_child_lock","state":"off","attributes":{}},
+{"entity_id":"button.wake_pc","state":"unknown","attributes":{"friendly_name":"Wake PC"}}]`
+
+func TestHome(t *testing.T) {
+	var calls []string
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.Header.Get("Authorization") != "Bearer good" {
+			w.WriteHeader(401)
+			return
+		}
+		body, _ := io.ReadAll(r.Body)
+		if r.Method == "POST" {
+			calls = append(calls, r.URL.Path+string(body))
+		}
+		io.WriteString(w, states)
+	}))
+	defer server.Close()
+	hub := testHub(t)
+	if err := hub.home.Setup(server.URL, "bad", ""); err == nil || hub.store.Settings().HomeToken != "" {
+		t.Error("kept a wrong token")
+	}
+	if err := hub.home.Setup(server.URL, "good", "button.wake_pc"); err != nil {
+		t.Fatal(err)
+	}
+	if err := hub.home.Setup("http://example.invalid", "", ""); err == nil || !strings.Contains(err.Error(), "again") {
+		t.Error("would send the token somewhere else:", err)
+	}
+	s := hub.home.State()
+	if len(s.Batteries) != 2 || s.Batteries[1].Name != "iPhone" || !s.Batteries[1].Charging || s.Batteries[0].Name != "iPad" || s.Batteries[0].Charging || s.Batteries[0].Level != 40 {
+		t.Errorf("%+v", s.Batteries)
+	}
+	if len(s.Things) != 2 || !s.Things[0].On {
+		t.Errorf("%+v", s.Things)
+	}
+	hub.home.Do("light.leds", "turn_off")
+	hub.home.Wake("")
+	if hub.home.Do("lock.door", "turn_off") == nil {
+		t.Error("switched something that isn't listed")
+	}
+	if len(calls) != 2 || calls[0] != `/api/services/light/turn_off{"entity_id":"light.leds"}` || calls[1] != `/api/services/button/press{"entity_id":"button.wake_pc"}` {
+		t.Error(calls)
+	}
+}
+
+func TestPage(t *testing.T) {
+	hub := testHub(t)
+	hub.store.Change(func(s *Settings) { s.HomeToken, s.AgentKey = "secret-token", []byte("secret-key") })
+	do := func(method, path, body, header string) *httptest.ResponseRecorder {
+		request := httptest.NewRequest(method, path, strings.NewReader(body))
+		if header != "" {
+			request.Header.Set("X-Hub", header)
+		}
+		response := httptest.NewRecorder()
+		hub.page().ServeHTTP(response, request)
+		return response
+	}
+	state := do("GET", "/api/state", "", "").Body.String()
+	if !strings.Contains(state, `"homeSet":true`) || strings.Contains(state, "secret") || strings.Contains(state, "c2VjcmV0") {
+		t.Error(state)
+	}
+	if r := do("POST", "/api/hidden", `{"hidden":["x"]}`, ""); r.Code != 403 {
+		t.Error("another website could press buttons", r.Code)
+	}
+	if r := do("POST", "/api/order", `{"order":["pc","sites"]}`, "1"); r.Code != 200 || len(hub.store.Settings().Order) != 2 {
+		t.Fatal("the order was not saved")
+	}
+	if r := do("POST", "/api/hidden", `{"hidden":["x"]}`, "1"); r.Code != 200 || hub.store.Settings().Hidden[0] != "x" {
+		t.Error(r.Code)
+	}
+	if r := do("GET", "/", "", ""); r.Code != 200 || !strings.Contains(r.Body.String(), "<title>Hub</title>") {
+		t.Error(r.Code)
+	}
+	if _, err := cleanSites([]Site{{"", "javascript://x"}}); err == nil {
+		t.Error("bad address")
+	}
+}
+
+func TestMachine(t *testing.T) {
+	if idle, total := parseCPU("cpu  10 0 10 70 10 0 0 0 5 0\ncpu0 1"); idle != 80 || total != 100 {
+		t.Error(idle, total)
+	}
+	s := (&Machine{folder: t.TempDir()}).State()
+	if s.MemoryTotal == 0 || s.DiskTotal == 0 || s.Uptime == 0 {
+		t.Errorf("%+v", s)
+	}
+}

@@ -1,0 +1,32 @@
+version: "3.7"
+
+services:
+  app_proxy:
+    environment:
+      # <app-id>_<service>_1
+      APP_HOST: adam-hub_web_1
+      APP_PORT: 8080
+      # Hub can turn off the PC: Umbrel's login screen stays ON (default).
+
+  web:
+    build:
+      context: ${APP_DATA_DIR}
+    # Rebuilt on every start, so after an update the new program really runs.
+    pull_policy: build
+    restart: on-failure
+    stop_grace_period: 5s
+    user: "1000:1000"
+    mem_limit: 512m
+    environment:
+      TZ: Europe/Budapest
+      DATA_DIR: /data
+      PORT: "8080"
+      AGENT_PORT: "8082"
+    ports:
+      # Only for the Hub program on the PC. Everything on it is encrypted with the PC's own key.
+      - "4841:8082"
+    extra_hosts:
+      # Home Assistant runs on the host network
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - ${APP_DATA_DIR}/data:/data

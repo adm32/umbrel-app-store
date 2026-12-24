@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#1a2432">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Hub">
+<title>Hub</title>
+<link rel="manifest" href="manifest.json" crossorigin="use-credentials">
+<link rel="icon" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="stylesheet" href="style.css">
+<div id="paper"></div>
+<div id="page">
+  <canvas id="glass" aria-hidden="true"></canvas>
+  <header>
+    <h1><time id="clock"></time><span id="date"><small></small><b></b></span></h1>
+    <nav>
+      <button class="glass round" id="add" aria-label="Show hidden items" hidden><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+      <button class="glass pill" id="edit">Edit</button>
+    </nav>
+  </header>
+  <p id="offline" role="status" hidden>Hub can't be reached. Trying again…</p>
+  <main id="home" aria-label="Home screen"></main>
+</div>
+<dialog id="sheet"><div id="sheetBody"></div></dialog>
+<div id="toast" role="status"></div>
+<script src="glass.js"></script>
+<script src="app.js"></script>
+</html>

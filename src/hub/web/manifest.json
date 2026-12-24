@@ -1,0 +1,2 @@
+{ "name": "Hub", "short_name": "Hub", "start_url": "./", "display": "standalone", "background_color": "#1a2432", "theme_color": "#1a2432",
+  "icons": [{ "src": "icon.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }] }

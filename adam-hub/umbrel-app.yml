@@ -1,0 +1,34 @@
+manifestVersion: 1
+id: adam-hub
+category: automation
+name: Hub
+version: "1.0.0"
+tagline: Everything you own on one home screen
+icon: https://raw.githubusercontent.com/adm32/umbrel-app-store/main/adam-hub/icon.svg
+description: >-
+  A home screen in the style of Squircle Home, with liquid glass, for every device: the PC (processor,
+  graphics card, memory, drives, turning on and off), the games and apps on it, what is being played and
+  for how long, this Umbrel, the batteries of the iPhone, iPad and MacBook, the lights and plugs, and
+  whether the websites are up.
+
+
+  The PC needs the Hub program from https://github.com/adm32/hub, connected in Settings. Batteries, lights
+  and plugs come from Home Assistant, connected in Settings with a long-lived access token.
+
+
+  Port 4841 is only for the program on the PC, and encrypted. On an iPhone or iPad, open the page in Safari
+  and choose Share, then Add to Home Screen.
+developer: Adam
+website: https://github.com/adm32/umbrel-app-store
+dependencies: []
+repo: https://github.com/adm32/umbrel-app-store
+support: https://github.com/adm32/umbrel-app-store/issues
+port: 4840
+gallery: []
+path: ""
+defaultUsername: ""
+defaultPassword: ""
+submitter: Adam
+submission: https://github.com/adm32/umbrel-app-store
+releaseNotes: >-
+  1.0.0 – első kiadás: PC, játékok, Umbrel, akkumulátorok, lámpák és weboldalak egy kezdőképernyőn.

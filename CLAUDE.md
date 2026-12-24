@@ -19,6 +19,7 @@ source. Build with `sh src/<app>/build.sh`, never edit `bin/`.
 | `adam-bemutatok` | `src/zalastudio-bemutatok` | demo sites for prospects, one folder each · 4810 |
 | `adam-tukor` | `src/tukor` | failover admin · 4790 |
 | `adam-szikra` | `src/szikra` (study material in `content/`) | study app · 4780 |
+| `adam-hub` | `src/hub` (the PC side is the repo `adm32/hub`; `Report` and `Answer` in `pc.go` match its `link.go`) | private · 4840, PC program · 4841 |
 | `adam-tv-remote` | `adam-tv-remote/server.js` (Node, no build) | 8188 |
 | `adam-router`, `adam-vitals` | no source here | 8095, 7468 |
 | `adam-voice` | no source here, speech models stay in `models/` so Tükör doesn't copy them | 4820, internal 10300 and 10200 |

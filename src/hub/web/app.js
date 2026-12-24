@@ -10,6 +10,7 @@ const shapes = {
   battery: '<rect x="2.5" y="7.5" width="16" height="9" rx="2.8"/><path d="M21.5 10.8v2.4M6 10.5v3M9 10.5v3M12 10.5v3"/>',
   watch: '<rect x="6.5" y="6.5" width="11" height="11" rx="3.2"/><path d="M9 6.5 9.6 3h4.8l.6 3.5M9 17.5l.6 3.5h4.8l.6-3.5"/>',
   pad: '<path d="M7.5 7h9a5 5 0 0 1 4.9 4.1l.9 4.6a2.4 2.4 0 0 1-4.2 1.9L15.8 15H8.2l-2.3 2.6a2.4 2.4 0 0 1-4.2-1.9l.9-4.6A5 5 0 0 1 7.5 7ZM7.8 9.8v3M6.3 11.3h3M15.5 11.3h.01M17.8 10.3h.01"/>',
+  trackpad: '<rect x="3" y="4" width="18" height="16" rx="4"/><path d="m9.5 8 6.500 6-3 .3-1.700 2.700Z"/>',
   globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3.6 6 3.6 9s-.6 6-3.6 9c-3-3-3.6-6-3.6-9S9 6 12 3Z"/>',
   memory: '<rect x="3" y="7" width="18" height="10" rx="2.2"/><path d="M7.5 10.5v3M12 10.5v3M16.5 10.5v3"/>',
   card: '<rect x="3" y="7" width="18" height="10" rx="2.2"/><circle cx="14.5" cy="12" r="2.2"/><path d="M7 10.5v3"/>',
@@ -136,6 +137,7 @@ function render() {
   }
   const all = [...Object.entries(widgets).map(([id, w]) => [id, `<div class="widget glass ${w.wide ? 'wide' : 'small'}" data-id="${id}" id="w-${id}" role="button" tabindex="0" data-open="${id}" aria-label="${w.name}">${w.html()}${minus(id, w.name)}</div>`]),
     ...pc.apps.filter(a => a.game).map(app), ...home.things.map(thing), ...pc.apps.filter(a => !a.game).map(app),
+    ...pc.known ? [['remote', item('data-open="remote"', 'remote', 'Remote', '', `<div class="face remote">${svg(shapes.trackpad)}</div>`)]] : [],
     ['settings', item('data-open="settings"', 'settings', 'Settings', '', `<div class="face gear">${svg(shapes.gear)}</div>`)]]
   const order = state.order || [], place = id => order.includes(id) ? order.indexOf(id) : 1e6
   put('home', all.filter(([id]) => !state.hidden.includes(id)).sort((a, b) => place(a[0]) - place(b[0])).map(i => i[1]).join(''))
@@ -248,7 +250,7 @@ const sheets = {
   } },
   sites: { live: true, html: () => head('Websites') + '<div class="list">' + state.sites.map(s => row(`${esc(s.name)}<small>${esc(s.url)}</small>`, `<b class="dot ${s.checked ? s.up ? 'up' : 'down' : ''}"></b><a class="action" style="color:inherit;text-decoration:none" href="${esc(s.url)}" target="_blank" rel="noopener">Open</a>`)).join('') + '</div><p class="note">Checked every minute from the Umbrel.</p>' },
   hidden: { html() {
-    const all = [...Object.entries(widgets).map(([id, w]) => ({ id, name: w.name })), ...state.home.things, ...state.pc.apps].filter(i => state.hidden.includes(i.id))
+    const all = [...Object.entries(widgets).map(([id, w]) => ({ id, name: w.name })), { id: 'remote', name: 'Remote' }, ...state.home.things, ...state.pc.apps].filter(i => state.hidden.includes(i.id))
     return head('Hidden') + (all.length ? '<div class="list">' + all.map(i => row(esc(i.name), `<button class="action" data-show="${esc(i.id)}">Show</button>`)).join('') + '</div>' : '<p class="note">Nothing is hidden. Tap the minus on something to hide it.</p>')
   } },
   settings: { html() {
@@ -265,6 +267,7 @@ const sheets = {
   } },
 }
 function openSheet(name, from) {
+  if (name === 'remote') return location.href = 'remote.html'
   opened = name
   last.sheetBody = undefined
   put('sheetBody', sheets[name].html())

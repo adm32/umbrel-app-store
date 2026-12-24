@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0d131d">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="PC Remote">
+<title>PC Remote</title>
+<link rel="manifest" href="remote.json" crossorigin="use-credentials">
+<link rel="icon" href="remote.png">
+<link rel="apple-touch-icon" href="remote.png">
+<link rel="stylesheet" href="remote.css">
+<script>if (/Mac|iPhone|iPad/.test(navigator.userAgent)) document.documentElement.classList.add('apple')</script>
+<svg hidden>
+  <symbol id="i-win" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M4 4h7.4v7.4H4ZM12.6 4H20v7.4h-7.4ZM4 12.6h7.4V20H4ZM12.6 12.6H20V20h-7.4Z"/></symbol>
+  <symbol id="i-switch" viewBox="0 0 24 24"><rect x="3" y="7.5" width="12" height="11" rx="2.4"/><path d="M8 4.5h10.6A2.4 2.4 0 0 1 21 6.9V15"/></symbol>
+  <symbol id="i-exit" viewBox="0 0 24 24"><path d="M10 4H7a3 3 0 0 0-3 3v10a3 3 0 0 0 3 3h3M14.5 8l4 4-4 4M18 12H9.5"/></symbol>
+  <symbol id="i-sound" viewBox="0 0 24 24"><path fill="currentColor" d="M4 10v4h3l4 3.5v-11L7 10Z"/><path d="M14.5 9.2a4 4 0 0 1 0 5.6M17 6.7a7.5 7.5 0 0 1 0 10.6"/></symbol>
+  <symbol id="i-mute" viewBox="0 0 24 24"><path fill="currentColor" d="M4 10v4h3l4 3.5v-11L7 10Z"/><path d="m15 9.5 5 5M20 9.5l-5 5"/></symbol>
+  <symbol id="i-keys" viewBox="0 0 24 24"><rect x="2.5" y="6" width="19" height="12" rx="2.8"/><path d="M6.5 10h.01M10.2 10h.01M13.8 10h.01M17.5 10h.01M8.5 14h7"/></symbol>
+  <symbol id="i-more" viewBox="0 0 24 24"><path stroke-width="3" d="M5.5 12h.01M12 12h.01M18.5 12h.01"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path fill="currentColor" d="M4 6.5v11l7.5-5.5ZM15 7v10M19 7v10"/></symbol>
+  <symbol id="i-next" viewBox="0 0 24 24"><path fill="currentColor" d="M4 7v10l7-5ZM11.5 7v10l7-5ZM20 7v10"/></symbol>
+  <symbol id="i-previous" viewBox="0 0 24 24"><path fill="currentColor" d="M20 7v10l-7-5ZM12.5 7v10l-7-5ZM4 7v10"/></symbol>
+  <symbol id="i-erase" viewBox="0 0 24 24"><path d="M8.5 6H19a2.4 2.4 0 0 1 2.4 2.4v7.2A2.4 2.4 0 0 1 19 18H8.500L2.600 12ZM12 9.800l4.400 4.400M16.400 9.800 12 14.200"/></symbol>
+</svg>
+<div id="app">
+  <header>
+    <span id="status" role="status"><i></i><b></b><small></small></span>
+    <button id="more" class="round" aria-label="Settings"><svg><use href="#i-more"/></svg></button>
+  </header>
+  <div id="pad" aria-label="Trackpad">
+    <p id="hint"><b>Trackpad</b>Tap to click<br>Two fingers: scroll, or tap to right-click<br>Tap, then hold and move: drag</p>
+  </div>
+  <div id="buttons"><button data-button="0">Left</button><button data-button="1">Right</button></div>
+  <section id="media" class="panel" hidden>
+    <button data-k="previous" aria-label="Previous"><svg><use href="#i-previous"/></svg></button>
+    <button data-k="play" aria-label="Play or pause"><svg><use href="#i-play"/></svg></button>
+    <button data-k="next" aria-label="Next"><svg><use href="#i-next"/></svg></button>
+    <button data-k="volumedown" data-repeat class="big" aria-label="Quieter">−</button>
+    <button data-k="mute" aria-label="Mute"><svg><use href="#i-mute"/></svg></button>
+    <button data-k="volumeup" data-repeat class="big" aria-label="Louder">+</button>
+  </section>
+  <section id="keys" class="panel" hidden>
+    <textarea id="text" rows="1" aria-label="Type on the PC" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="enter"></textarea>
+    <button data-k="backspace" data-repeat aria-label="Backspace"><svg><use href="#i-erase"/></svg></button>
+    <button data-k="esc">Esc</button><button data-k="tab">Tab</button><button data-k="delete" data-repeat>Del</button>
+    <button data-k="home">Home</button><button data-k="up" data-repeat aria-label="Up">↑</button><button data-k="end">End</button>
+    <button data-hold="ctrl">Ctrl</button><button data-hold="alt">Alt</button><button data-hold="shift">Shift</button>
+    <button data-k="left" data-repeat aria-label="Left">←</button><button data-k="down" data-repeat aria-label="Down">↓</button><button data-k="right" data-repeat aria-label="Right">→</button>
+    <div id="shortcuts"></div>
+  </section>
+  <nav>
+    <button data-k="win"><svg><use href="#i-win"/></svg>Windows</button>
+    <button data-k="win tab"><svg><use href="#i-switch"/></svg>Switch</button>
+    <button id="exit"><svg><use href="#i-exit"/></svg>Exit game</button>
+    <button data-panel="media"><svg><use href="#i-sound"/></svg>Sound</button>
+    <button data-panel="keys"><svg><use href="#i-keys"/></svg>Keyboard</button>
+  </nav>
+  <div id="cover" hidden><div><h1></h1><p></p><button class="main"></button></div></div>
+</div>
+<dialog id="sheet"></dialog>
+<script src="remote.js"></script>
+</html>

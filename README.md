@@ -197,6 +197,7 @@ the app directly. Both Umbrels must run the same versions of every app.
 | File | What it does |
 |---|---|
 | `main.go` | The two servers, the page's API. Everything that changes something needs the `X-Hub` header, so other websites can't call it |
+| `remote.go`, `websocket.go`, `stream.go`, `web/remote.*` | The trackpad and keyboard for the PC: a page gets a ticket for one connection (`POST /api/remote`), and what is touched goes to the PC on the PC's own encrypted connection (`POST /remote` on 4841). The PC decides whether it is allowed. `stream.go` is the same file in `adm32/hub` |
 | `pc.go` | What the Hub program on the PC (`adm32/hub`) sends and gets back, encrypted with the key from pairing; commands expire after 15 seconds; playing time. `Readings` is what the PC's desktop may see, only while it asks, and `Switch` what was pressed there |
 | `home.go` | Home Assistant: batteries, lights and plugs, turning on the PC |
 | `machine.go`, `sites.go` | This Umbrel's numbers, and whether the websites answer |

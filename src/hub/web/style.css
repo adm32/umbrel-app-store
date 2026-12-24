@@ -80,6 +80,7 @@ html:not(.apple) .gauge { letter-spacing: -.028em; font-weight: 570; } .gauge.ol
 .face img { width: 74%; height: 74%; object-fit: contain; -webkit-user-drag: none; } .face.full img { width: 100%; height: 100%; object-fit: cover; }
 .face svg { width: 62%; stroke-width: 1.8; fill: currentColor; }
 .face.lit { background: linear-gradient(#f5b13d, #f09a1a); color: #fff; } .face.lit.plug { background: linear-gradient(#4a9cf5, #2380f0); }
+.face.remote { background: linear-gradient(#4aa6ff, #0a62e6); color: #fff; } .face.remote svg { fill: none; stroke-width: 2; }
 .face.gear { background: linear-gradient(#8e8f96, #6d6e75); color: #fff; } .face.gear svg { fill: none; stroke-width: 2; }
 .gone { opacity: .5; }
 

@@ -1,0 +1,2 @@
+{ "id": "remote", "name": "PC Remote", "short_name": "PC Remote", "start_url": "remote.html", "scope": "./", "display": "standalone", "background_color": "#0d131d", "theme_color": "#0d131d",
+  "icons": [{ "src": "remote.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }] }

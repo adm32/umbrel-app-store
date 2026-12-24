@@ -16,7 +16,7 @@ import (
 	"time"
 )
 
-const version = "1.2.1"
+const version = "1.3.0"
 
 //go:embed web
 var webFiles embed.FS
@@ -25,6 +25,7 @@ type Hub struct {
 	store    *Store
 	home     *Home
 	pc       *PC
+	remote   *Remote
 	sites    *Sites
 	machine  *Machine
 	lastSeen atomic.Int64 // When someone last looked at the page
@@ -37,6 +38,7 @@ func newHub(folder string) (*Hub, error) {
 	}
 	h := &Hub{store: store, home: newHome(store), sites: newSites(store), machine: &Machine{folder: folder}}
 	h.pc = newPC(store, h.readings, h.home.Do)
+	h.remote = newRemote(h.pc)
 	return h, nil
 }
 
@@ -105,10 +107,16 @@ func (h *Hub) page() http.Handler {
 	})
 	action(mux, "homeassistant", func(in struct{ URL, Token, Wake string }) error { return h.home.Setup(in.URL, in.Token, in.Wake) })
 	mux.HandleFunc("POST /api/pair", guard(func(w http.ResponseWriter, r *http.Request) {
-		writeJSON(w, map[string]string{"key": h.pc.Pair()})
+		key := h.pc.Pair()
+		h.remote.Forget()
+		writeJSON(w, map[string]string{"key": key})
 	}))
+	mux.HandleFunc("POST /api/remote", guard(func(w http.ResponseWriter, r *http.Request) {
+		writeJSON(w, map[string]string{"ticket": h.remote.ticket()})
+	}))
+	mux.HandleFunc("GET /api/remote/{ticket}", h.remote.phone)
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		w.Header().Set("Content-Security-Policy", "default-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; frame-ancestors 'self'")
+		w.Header().Set("Content-Security-Policy", "default-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' ws: wss:; frame-ancestors 'self'")
 		w.Header().Set("X-Content-Type-Options", "nosniff")
 		if w.Header().Set("Cache-Control", "no-cache"); strings.HasPrefix(r.URL.Path, "/api/state") {
 			w.Header().Set("Cache-Control", "no-store")
@@ -173,7 +181,7 @@ func main() {
 	}
 	go hub.home.Run(context.Background(), hub.watching, hub.pc.Desktop)
 	go hub.sites.Run(context.Background())
-	agent := &http.Server{Addr: ":" + environment("AGENT_PORT", "8082"), Handler: hub.pc.Handler(hub.watching), ReadTimeout: time.Minute, WriteTimeout: time.Minute}
+	agent := &http.Server{Addr: ":" + environment("AGENT_PORT", "8082"), Handler: hub.pc.Handler(hub.watching, hub.remote), ReadTimeout: time.Minute, WriteTimeout: time.Minute}
 	page := &http.Server{Addr: ":" + environment("PORT", "8080"), Handler: hub.page(), ReadHeaderTimeout: 5 * time.Second}
 	go func() { log.Fatal(agent.ListenAndServe()) }()
 	log.Printf("Hub %s", version)

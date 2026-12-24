@@ -27,7 +27,7 @@ func TestPC(t *testing.T) {
 	now := time.Now()
 	hub.pc.now = func() time.Time { return now }
 	key, _ := base64.StdEncoding.DecodeString(hub.pc.Pair())
-	server := httptest.NewServer(hub.pc.Handler(func() bool { return true }))
+	server := httptest.NewServer(hub.pc.Handler(func() bool { return true }, hub.remote))
 	defer server.Close()
 	send := func(body []byte) (int, Answer) {
 		response, err := http.Post(server.URL+"/agent", "", bytes.NewReader(body))
@@ -172,7 +172,7 @@ func TestDesktop(t *testing.T) {
 		content, _ := json.Marshal(r)
 		sealed, _ := seal(key, content, []byte(requestInfo))
 		response := httptest.NewRecorder()
-		hub.pc.Handler(hub.watching).ServeHTTP(response, httptest.NewRequest("POST", "/agent", bytes.NewReader(sealed)))
+		hub.pc.Handler(hub.watching, hub.remote).ServeHTTP(response, httptest.NewRequest("POST", "/agent", bytes.NewReader(sealed)))
 		content, err := open(key, response.Body.Bytes(), sealed[:12])
 		if err != nil {
 			t.Fatal(response.Code, err)

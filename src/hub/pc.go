@@ -220,8 +220,9 @@ func (r *reports) leave(address string) {
 }
 
 // Handler is what the PC talks to. It is open to the network, so everything needs the key.
-func (p *PC) Handler(watching func() bool) http.Handler {
+func (p *PC) Handler(watching func() bool, remote *Remote) http.Handler {
 	mux := http.NewServeMux()
+	mux.HandleFunc("POST /remote", remote.computer)
 	var busy reports
 	mux.HandleFunc("POST /agent", func(w http.ResponseWriter, r *http.Request) {
 		address, _, _ := net.SplitHostPort(r.RemoteAddr)
@@ -273,18 +274,9 @@ func (p *PC) receive(r Report, nonce string) (Answer, error) {
 	now := p.now()
 	p.mutex.Lock()
 	defer p.mutex.Unlock()
-	if off := now.Sub(time.Unix(r.Time, 0)); off > allowedClock || off < -allowedClock {
-		return Answer{}, errors.New("the clocks of the PC and the Umbrel differ by more than 5 minutes")
+	if err := p.checkFresh(r.Time, nonce); err != nil {
+		return Answer{}, err
 	}
-	for old, at := range p.nonces {
-		if now.Sub(at) > 2*allowedClock {
-			delete(p.nonces, old)
-		}
-	}
-	if _, used := p.nonces[nonce]; used {
-		return Answer{}, errors.New("this was sent before")
-	}
-	p.nonces[nonce] = now
 	if r.Desktop {
 		p.desktopAt = now
 	}

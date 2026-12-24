@@ -196,7 +196,7 @@ the app directly. Both Umbrels must run the same versions of every app.
 | File | What it does |
 |---|---|
 | `main.go` | The two servers, the page's API. Everything that changes something needs the `X-Hub` header, so other websites can't call it |
-| `pc.go` | What the Hub program on the PC (`adm32/hub`) sends and gets back, encrypted with the key from pairing; commands expire after 15 seconds; playing time |
+| `pc.go` | What the Hub program on the PC (`adm32/hub`) sends and gets back, encrypted with the key from pairing; commands expire after 15 seconds; playing time. `Readings` is what the PC's desktop may see, only while it asks, and `Switch` what was pressed there |
 | `home.go` | Home Assistant: batteries, lights and plugs, turning on the PC |
 | `machine.go`, `sites.go` | This Umbrel's numbers, and whether the websites answer |
 | `store.go` | `hub.json`, icons and the wallpaper in the data folder |

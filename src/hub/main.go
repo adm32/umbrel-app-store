@@ -10,12 +10,13 @@ import (
 	"log"
 	"net/http"
 	"os"
+	"slices"
 	"strings"
 	"sync/atomic"
 	"time"
 )
 
-const version = "1.0.1"
+const version = "1.1.0"
 
 //go:embed web
 var webFiles embed.FS
@@ -34,7 +35,23 @@ func newHub(folder string) (*Hub, error) {
 	if err != nil {
 		return nil, err
 	}
-	return &Hub{store: store, home: newHome(store), pc: newPC(store), sites: newSites(store), machine: &Machine{folder: folder}}, nil
+	h := &Hub{store: store, home: newHome(store), sites: newSites(store), machine: &Machine{folder: folder}}
+	h.pc = newPC(store, h.readings, h.home.Do)
+	return h, nil
+}
+
+// readings are for the desktop of the PC, without what was hidden on the page.
+func (h *Hub) readings() Readings {
+	home, hidden := h.home.State(), h.store.Settings().Hidden
+	var r Readings
+	r.Home.Problem, r.Home.Batteries, r.Home.Things = home.Problem, home.Batteries, []Thing{}
+	for _, thing := range home.Things {
+		if !slices.Contains(hidden, thing.ID) {
+			r.Home.Things = append(r.Home.Things, thing)
+		}
+	}
+	r.Machine, r.Play.Days = h.machine.State(), h.store.Play(time.Now()).Days
+	return r
 }
 
 func (h *Hub) watching() bool { return time.Since(time.Unix(h.lastSeen.Load(), 0)) < 15*time.Second }
@@ -154,7 +171,7 @@ func main() {
 	if err != nil {
 		log.Fatal(err)
 	}
-	go hub.home.Run(context.Background(), hub.watching)
+	go hub.home.Run(context.Background(), hub.watching, hub.pc.Desktop)
 	go hub.sites.Run(context.Background())
 	agent := &http.Server{Addr: ":" + environment("AGENT_PORT", "8082"), Handler: hub.pc.Handler(hub.watching), ReadTimeout: time.Minute, WriteTimeout: time.Minute}
 	page := &http.Server{Addr: ":" + environment("PORT", "8080"), Handler: hub.page(), ReadHeaderTimeout: 5 * time.Second}

@@ -65,10 +65,12 @@ func (h *Home) State() HomeState {
 	return h.state
 }
 
-func (h *Home) Run(ctx context.Context, watching func() bool) {
+// Run asks Home Assistant all the time while someone looks at the page, less often for the desktop of
+// the PC, which is on for hours, and else only now and then.
+func (h *Home) Run(ctx context.Context, watching, desktop func() bool) {
 	last := time.Time{}
 	for {
-		if watching() || time.Since(last) > 5*time.Minute {
+		if passed := time.Since(last); watching() || desktop() && passed > 10*time.Second || passed > 5*time.Minute {
 			h.refresh()
 			last = time.Now()
 		}

@@ -150,6 +150,59 @@ func TestHome(t *testing.T) {
 	}
 }
 
+// The desktop of the PC gets the readings only when it asks, and can only switch what is listed.
+func TestDesktop(t *testing.T) {
+	calls := make(chan string, 5)
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if body, _ := io.ReadAll(r.Body); r.Method == "POST" {
+			calls <- r.URL.Path + string(body)
+		}
+		io.WriteString(w, states)
+	}))
+	defer server.Close()
+	hub := testHub(t)
+	if err := hub.home.Setup(server.URL, "secret-token", ""); err != nil {
+		t.Fatal(err)
+	}
+	hub.store.Change(func(s *Settings) { s.Hidden = []string{"switch.tv"} })
+	key, _ := base64.StdEncoding.DecodeString(hub.pc.Pair())
+	ask := func(r Report) (string, Answer) {
+		r.Name, r.Time = "PC", time.Now().Unix()
+		content, _ := json.Marshal(r)
+		sealed, _ := seal(key, content, []byte(requestInfo))
+		response := httptest.NewRecorder()
+		hub.pc.Handler(hub.watching).ServeHTTP(response, httptest.NewRequest("POST", "/agent", bytes.NewReader(sealed)))
+		content, err := open(key, response.Body.Bytes(), sealed[:12])
+		if err != nil {
+			t.Fatal(response.Code, err)
+		}
+		var answer Answer
+		json.Unmarshal(content, &answer)
+		return string(content), answer
+	}
+
+	if text, answer := ask(Report{}); answer.Readings != nil || strings.Contains(text, "iPhone") || hub.pc.Desktop() {
+		t.Error("sent without being asked", text)
+	}
+	text, answer := ask(Report{Desktop: true})
+	if r := answer.Readings; r == nil || len(r.Home.Batteries) != 2 || len(r.Home.Things) != 1 || r.Home.Things[0].ID != "light.leds" || len(r.Play.Days) != 7 {
+		t.Error(text)
+	}
+	if strings.Contains(text, "secret") || strings.Contains(text, server.URL) || strings.Contains(text, "button.wake_pc") {
+		t.Error("too much", text)
+	}
+	if !hub.pc.Desktop() {
+		t.Error("doesn't know that the desktop is showing")
+	}
+	ask(Report{Switch: []Switch{{"light.leds", "turn_off"}, {"lock.door", "turn_off"}, {"light.leds", "toggle"}}})
+	if len(calls) != 1 || <-calls != `/api/services/light/turn_off{"entity_id":"light.leds"}` {
+		t.Error("switched wrong")
+	}
+	if hub.store.data.PC.Switch != nil || hub.store.data.PC.Desktop {
+		t.Error("kept what was only for once")
+	}
+}
+
 func TestPage(t *testing.T) {
 	hub := testHub(t)
 	hub.store.Change(func(s *Settings) { s.HomeToken, s.AgentKey = "secret-token", []byte("secret-key") })

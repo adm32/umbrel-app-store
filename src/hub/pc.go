@@ -34,6 +34,13 @@ type Report struct {
 	Apps      []App    `json:"apps,omitempty"`
 	PaperHash string   `json:"paperHash"`
 	Paper     []byte   `json:"paper,omitempty"`
+	Desktop   bool     `json:"desktop,omitempty"` // The desktop is showing Readings right now
+	Switch    []Switch `json:"switch,omitempty"`  // Lights and plugs that were pressed on it
+}
+
+type Switch struct {
+	ID     string `json:"id"`
+	Action string `json:"action"`
 }
 
 type Stats struct {
@@ -72,6 +79,21 @@ type Answer struct {
 	Watching  bool     `json:"watching"`
 	AppsHash  string   `json:"appsHash"`
 	PaperHash string   `json:"paperHash"`
+
+	Readings *Readings `json:"readings,omitempty"` // Only for a Desktop
+}
+
+// Readings is all that the desktop of the PC gets to see: no addresses, tokens or settings.
+type Readings struct {
+	Home struct {
+		Problem   string    `json:"problem"`
+		Batteries []Battery `json:"batteries"`
+		Things    []Thing   `json:"things"`
+	} `json:"home"`
+	Machine MachineState `json:"machine"`
+	Play    struct {
+		Days []PlayDay `json:"days"`
+	} `json:"play"`
 }
 
 const (
@@ -80,6 +102,8 @@ const (
 	commandValid = 15 * time.Second // Else a PC that starts later would still do it, like turning off
 	allowedClock = 5 * time.Minute
 	largestBody  = 48 << 20
+	desktopGone  = 15 * time.Second // After its last request
+	mostSwitches = 10               // In one report
 )
 
 type command struct {
@@ -96,10 +120,21 @@ type PC struct {
 	message  string
 	messages int
 	now      func() time.Time
+
+	desktopAt time.Time
+	readings  func() Readings
+	turn      func(id, action string) error
 }
 
-func newPC(store *Store) *PC {
-	return &PC{store: store, nonces: map[string]time.Time{}, now: time.Now}
+func newPC(store *Store, readings func() Readings, turn func(id, action string) error) *PC {
+	return &PC{store: store, nonces: map[string]time.Time{}, now: time.Now, readings: readings, turn: turn}
+}
+
+// Desktop says whether the PC's desktop is showing the readings.
+func (p *PC) Desktop() bool {
+	p.mutex.Lock()
+	defer p.mutex.Unlock()
+	return p.now().Sub(p.desktopAt) < desktopGone
 }
 
 // Pair makes a new key. The PC that was connected before then can't connect anymore.
@@ -187,6 +222,15 @@ func (p *PC) Handler(watching func() bool) http.Handler {
 			return
 		}
 		answer.Watching = watching()
+		for _, s := range report.Switch[:min(len(report.Switch), mostSwitches)] {
+			if err := p.turn(s.ID, s.Action); err != nil {
+				log.Print(err)
+			}
+		}
+		if report.Desktop {
+			readings := p.readings()
+			answer.Readings = &readings
+		}
 		content, _ = json.Marshal(answer)
 		sealed, err := seal(key, content, body[:12])
 		if err != nil {
@@ -214,6 +258,9 @@ func (p *PC) receive(r Report, nonce string) (Answer, error) {
 		return Answer{}, errors.New("this was sent before")
 	}
 	p.nonces[nonce] = now
+	if r.Desktop {
+		p.desktopAt = now
+	}
 	if r.Message != "" {
 		p.message = r.Message
 		p.messages++
@@ -241,7 +288,7 @@ func (p *PC) receive(r Report, nonce string) (Answer, error) {
 		}
 	}
 	important = important || r.Playing != d.PC.Playing
-	r.Apps, r.Paper = nil, nil
+	r.Apps, r.Paper, r.Desktop, r.Switch = nil, nil, false, nil
 	d.PC, d.PCSeen = r, now
 	if important {
 		p.savedAt = now

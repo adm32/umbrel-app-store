@@ -2,7 +2,7 @@ manifestVersion: 1
 id: adam-hub
 category: automation
 name: Hub
-version: "1.0.1"
+version: "1.1.0"
 tagline: Everything you own on one home screen
 icon: https://raw.githubusercontent.com/adm32/umbrel-app-store/main/adam-hub/icon.svg
 description: >-
@@ -14,6 +14,9 @@ description: >-
 
   The PC needs the Hub program from https://github.com/adm32/hub, connected in Settings. Batteries, lights
   and plugs come from Home Assistant, connected in Settings with a long-lived access token.
+
+
+  The PC's program can also show the batteries, lights, plugs and this Umbrel on the PC's own desktop.
 
 
   Port 4841 is only for the program on the PC, and encrypted. On an iPhone or iPad, open the page in Safari
@@ -31,4 +34,5 @@ defaultPassword: ""
 submitter: Adam
 submission: https://github.com/adm32/umbrel-app-store
 releaseNotes: >-
-  1.0.1 – az akkumulátor-widget betűi, gyűrűi és ikonjai is olyanok, mint a macOS-en.
+  1.1.0 – az akkumulátorok, a lámpák, a konnektorok és az Umbrel adatai a PC asztalán is megjelennek
+  (ehhez a PC-re is az új Hub program kell).

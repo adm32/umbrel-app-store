@@ -124,8 +124,9 @@ class TvConnection {
         sock.write(handshakePacket());
       });
       sock.on('data', d => this._onData(d));
-      sock.on('timeout', () => this._reset(new Error('TV connection timed out')));
-      sock.on('error', e => this._reset(e));
+      // reject too: before the handshake nothing waits in the queue, and the key press would hang
+      sock.on('timeout', () => { const e = new Error('TV connection timed out'); this._reset(e); reject(e); });
+      sock.on('error', e => { this._reset(e); reject(e); });
       sock.on('close', () => { if (this.state !== 'error') this._reset(new Error('connection closed')); });
     }).finally(() => { this.connecting = null; });
     return this.connecting;
@@ -184,9 +185,20 @@ function json(res, code, obj) {
   res.end(JSON.stringify(obj));
 }
 
+// A website opened at home can send requests to this address too. The browser says so in these headers,
+// and only this page's own requests may press a key.
+function ownPage(req) {
+  const site = req.headers['sec-fetch-site'];
+  if (site && site !== 'same-origin') return false;
+  const from = req.headers.origin;
+  if (!from) return true; // not a browser, like a shortcut on the phone
+  try { return new URL(from).host === req.headers.host; } catch (_) { return false; }
+}
+
 const server = http.createServer(async (req, res) => {
-  const u = new URL(req.url, 'http://x');
   try {
+    const u = new URL(req.url, 'http://x');
+    if (req.method !== 'GET' && !ownPage(req)) return json(res, 403, { error: 'forbidden' });
     if (req.method === 'GET' && u.pathname === '/') {
       res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
       return res.end(PAGE);
@@ -212,6 +224,7 @@ const server = http.createServer(async (req, res) => {
     json(res, 502, { ok: false, error: String(e.message || e) });
   }
 });
+server.requestTimeout = 15000;
 server.listen(CFG.webPort, () => {
   console.log(`TV remote on :${CFG.webPort} -> ${CFG.host}:${CFG.port} (${CFG.name})`);
 });

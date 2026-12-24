@@ -103,6 +103,14 @@ func setBody(f *file, b []byte) {
 	}
 }
 
+// onlyHTTPS: a browser that came through Cloudflare opens the site only over https from then on, so nobody
+// on a public Wi-Fi can put a fake one in its place. At home (http) it isn't sent.
+func onlyHTTPS(h http.Header, r *http.Request) {
+	if r.Header.Get("Cf-Connecting-Ip") != "" || r.Header.Get("X-Forwarded-Proto") == "https" {
+		h.Set("Strict-Transport-Security", "max-age=15552000")
+	}
+}
+
 func securityHeaders(h http.Header) {
 	h.Set("X-Content-Type-Options", "nosniff")
 	h.Set("Referrer-Policy", "strict-origin-when-cross-origin")
@@ -129,6 +137,7 @@ func static(w http.ResponseWriter, r *http.Request) {
 	}
 	h := w.Header()
 	securityHeaders(h)
+	onlyHTTPS(h, r)
 	h.Set("Content-Type", f.ctype)
 	h.Set("ETag", f.etag)
 	h.Set("Vary", "Accept-Encoding")

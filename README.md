@@ -146,6 +146,7 @@ When somebody orders, move the folder to its own app (like `csaszko-weboldal`), 
 | `remote.go` | Own-password login on the remote address |
 | `availability.go` | Opening hours, blocks and bookings turned into free times |
 | `types.go`, `storage.go` | Data types and defaults; `db.json` and `settings.json` |
+| `tries.go` | Limit on wrong passwords, and who is really asking. The same file is in `src/szikra`: change both |
 | `timeutil.go`, `validation.go`, `ratelimit.go`, `httputil.go` | Helpers |
 | `mail.go`, `templates.go` | E-mail sending and texts |
 | `stats.go` | Anonymous visitor statistics |

@@ -2,6 +2,7 @@ package main
 
 import (
 	"encoding/json"
+	"net"
 	"os"
 	"path/filepath"
 	"strings"
@@ -116,6 +117,7 @@ func (f *fakeCtl) Stop(app string) error                         { f.log = appen
 func (f *fakeCtl) Start(app string) error                        { f.log = append(f.log, "start "+app); return nil }
 func (f *fakeCtl) Running(string) (bool, error)                  { return false, nil }
 func (f *fakeCtl) Endpoints() (map[int]string, map[string][]int) { return nil, nil }
+func (f *fakeCtl) Networks() []*net.IPNet                        { return nil }
 
 // The whole hand-back on the main server: the orders file changed on both machines.
 func TestFailbackMergesOrders(t *testing.T) {

@@ -12,8 +12,9 @@ services:
 
   # The page with the steps to connect Home Assistant
   web:
-    image: nginx:1.27-alpine
+    image: nginx:1.30.9-alpine
     restart: on-failure
+    security_opt: ["no-new-privileges:true"]
     volumes:
       - ${APP_DATA_DIR}/www:/usr/share/nginx/html:ro
 

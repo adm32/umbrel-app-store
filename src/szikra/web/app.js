@@ -703,9 +703,9 @@ async function viewMe() {
 
 // ================= password =================
 function passwordPanel() {
-  const pw = h('input', { type: 'password', autocomplete: 'new-password', placeholder: 'legalább 6 karakter', name: 'new-password' });
+  const pw = h('input', { type: 'password', autocomplete: 'new-password', placeholder: 'legalább 8 karakter', name: 'new-password' });
   const save = h('button', { class: 'btn gold', onclick: async () => {
-    if (pw.value.length < 6) { shake(pw); toast('A jelszó legyen legalább 6 karakter.'); return; }
+    if (pw.value.length < 8) { shake(pw); toast('A jelszó legyen legalább 8 karakter.'); return; }
     try { await post('/api/password', { password: pw.value }); pw.value = ''; S.auth = await api('/api/auth'); toast('Jelszó elmentve ✓ – a nyilvános címen ezzel lehet belépni'); render(); }
     catch (e) { toast(e.msg || 'Nem sikerült menteni'); }
   } }, S.auth?.enabled ? 'Jelszó cseréje' : 'Jelszó beállítása');

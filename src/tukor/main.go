@@ -92,6 +92,7 @@ type Config struct {
 	Extra    []int             `json:"extra_ports"`
 	Auto     bool              `json:"auto"`                  // standby: take over automatically
 	Ports    map[string][]int  `json:"known_ports,omitempty"` // ports Docker showed per app
+	HomeOnly bool              `json:"home_only,omitempty"`   // keepHome has run
 }
 
 type Route struct {
@@ -159,6 +160,7 @@ type Node struct {
 	listening   map[int]bool
 	hits        map[int]int64
 	endpoints   map[int]string
+	dockerNets  []*net.IPNet // see trust.go
 	syncNow     chan struct{}
 	sessions    map[string]time.Time
 	logins      limiter
@@ -188,6 +190,7 @@ func main() {
 		n.st.Writes = map[int64]int{}
 	}
 	rememberPorts(n.cfg.Ports)
+	n.keepHome()
 	if n.cfg.Role == "standby" && n.st.Mode == "" {
 		n.st.Mode = "forward"
 	}

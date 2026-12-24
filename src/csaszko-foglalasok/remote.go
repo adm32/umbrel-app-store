@@ -20,6 +20,7 @@ import (
 const (
 	cookieName  = "csaszko_remote"
 	sessionDays = 60
+	msgWeak     = "Ezt a jelszót könnyű kitalálni. Válassz mást, például három szót egymás után."
 )
 
 func hashPassword(pw, salt string) string {
@@ -103,20 +104,58 @@ func sessionCookie(r *http.Request, value string, maxAge int) string {
 	return c
 }
 
-var loginFails = map[string][]int64{}
+var logins tryLimit
 
-func tooManyFails(key string, max int, window time.Duration) bool {
-	t := time.Now().UnixMilli()
-	keep := loginFails[key][:0:0]
-	for _, x := range loginFails[key] {
-		if t-x < window.Milliseconds() {
-			keep = append(keep, x)
-		}
+// failPause: a wrong password is answered this late (the tests turn it off).
+var failPause = 600 * time.Millisecond
+
+const deviceDays = 365
+
+// deviceCookie marks a browser that knew the password once: it has its own limit on wrong tries, and
+// Bence hears about browsers without it. Callers hold mu.
+func deviceCookie(r *http.Request, id string) string {
+	v := "eszkoz." + strconv.Itoa(settings.Remote.Ver) + "." + id + "." + strconv.FormatInt(time.Now().AddDate(0, 0, deviceDays).Unix(), 10)
+	c := cookieName + "_eszkoz=" + v + "." + sign(v) + "; Path=/; HttpOnly; SameSite=Lax; Max-Age=" + strconv.Itoa(deviceDays*86400)
+	if isHTTPS(r) {
+		c += "; Secure"
 	}
-	loginFails[key] = keep
-	return len(keep) >= max
+	return c
 }
-func addFail(key string) { loginFails[key] = append(loginFails[key], time.Now().UnixMilli()) }
+
+// knownDevice: the id in that cookie, or "".
+func knownDevice(r *http.Request) string {
+	c, err := r.Cookie(cookieName + "_eszkoz")
+	if err != nil {
+		return ""
+	}
+	p := strings.Split(c.Value, ".")
+	mu.Lock()
+	defer mu.Unlock()
+	if len(p) != 5 || !remoteEnabled() || !hmac.Equal([]byte(p[4]), []byte(sign(strings.Join(p[:4], ".")))) {
+		return ""
+	}
+	exp, err := strconv.ParseInt(p[3], 10, 64)
+	if err != nil || exp < time.Now().Unix() || p[1] != strconv.Itoa(settings.Remote.Ver) {
+		return ""
+	}
+	return p[2]
+}
+
+// newDeviceAlert tells Bence that somebody logged in from a browser never seen before.
+func newDeviceAlert(country string) {
+	mu.Lock()
+	topic, link := settings.NtfyURL, settings.AdminURL
+	mu.Unlock()
+	if topic == "" {
+		return
+	}
+	where := ""
+	if len(country) == 2 && country != "XX" {
+		where = " Ország: " + country + "."
+	}
+	ntfyPrio(topic, "Új eszköz lépett be a Foglalásokba", "Az internet felől, "+fromMin(now().min)+"-kor."+where+
+		" Ha nem te voltál: Beállítások, jelszó módosítása. Az mindenkit kiléptet.", link, "high", "lock")
+}
 
 var loginFiles = map[string]string{
 	"/login": "login.html", "/login.js": "login.js", "/admin.css": "admin.css", "/icon.svg": "icon.svg",
@@ -149,7 +188,7 @@ func guardedAPI(w http.ResponseWriter, r *http.Request, remote bool) {
 			send(w, 403, obj{"error": "forbidden"})
 			return
 		}
-		if remote {
+		if remote || fromInternet(r) {
 			send(w, 403, obj{"error": "Új jelszót csak az Umbrelen keresztül lehet megadni."})
 			return
 		}
@@ -163,6 +202,10 @@ func guardedAPI(w http.ResponseWriter, r *http.Request, remote bool) {
 			send(w, 400, obj{"error": "A jelszó legyen legalább 8 karakter."})
 			return
 		}
+		if weakPassword(pw, "csaszko", "barber", "shop", "bence") {
+			send(w, 400, obj{"error": msgWeak})
+			return
+		}
 		mu.Lock()
 		if p == "/api/setup" && remoteEnabled() {
 			mu.Unlock()
@@ -170,9 +213,10 @@ func guardedAPI(w http.ResponseWriter, r *http.Request, remote bool) {
 			return
 		}
 		setRemotePassword(pw) // a reset also logs out every other device
-		s := makeSession()
+		s, dev := makeSession(), deviceCookie(r, randHex(9))
 		mu.Unlock()
 		w.Header().Add("Set-Cookie", sessionCookie(r, s, sessionDays*86400))
+		w.Header().Add("Set-Cookie", dev)
 		send(w, 200, obj{"ok": true})
 		return
 	}
@@ -181,17 +225,11 @@ func guardedAPI(w http.ResponseWriter, r *http.Request, remote bool) {
 			send(w, 403, obj{"error": "forbidden"})
 			return
 		}
-		ip := clientIP(r)
 		mu.Lock()
 		en := remoteEnabled()
-		blocked := tooManyFails("ip:"+ip, 8, 15*time.Minute) || tooManyFails("all", 40, time.Hour)
 		mu.Unlock()
 		if !en {
 			send(w, 403, obj{"error": "Még nincs jelszó. Nyisd meg az appot az Umbrelen, és ott adj meg egyet."})
-			return
-		}
-		if blocked {
-			send(w, 429, obj{"error": "Túl sok sikertelen próbálkozás. Próbáld újra 15 perc múlva."})
 			return
 		}
 		body, _, err := readBody(w, r, 4096)
@@ -199,21 +237,30 @@ func guardedAPI(w http.ResponseWriter, r *http.Request, remote bool) {
 			send(w, 400, obj{"error": "invalid"})
 			return
 		}
+		device := knownDevice(r)
+		giveBack, ok := logins.attempt(r, device)
+		if !ok {
+			send(w, 429, obj{"error": "Túl sok sikertelen próbálkozás. Próbáld újra 15 perc múlva."})
+			return
+		}
 		pw, _ := body["password"].(string)
 		if !checkPassword(pw) {
-			mu.Lock()
-			addFail("ip:" + ip)
-			addFail("all")
-			mu.Unlock()
-			time.Sleep(600 * time.Millisecond)
+			time.Sleep(failPause)
 			send(w, 401, obj{"error": "Hibás jelszó."})
 			return
 		}
+		giveBack()
+		if device == "" && fromInternet(r) {
+			go newDeviceAlert(r.Header.Get("Cf-Ipcountry"))
+		}
+		if device == "" {
+			device = randHex(9)
+		}
 		mu.Lock()
-		delete(loginFails, "ip:"+ip)
-		s := makeSession()
+		s, dev := makeSession(), deviceCookie(r, device)
 		mu.Unlock()
 		w.Header().Add("Set-Cookie", sessionCookie(r, s, sessionDays*86400))
+		w.Header().Add("Set-Cookie", dev)
 		send(w, 200, obj{"ok": true})
 		return
 	}

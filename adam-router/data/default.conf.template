@@ -1,5 +1,18 @@
+# The router only accepts changes from its own pages. This proxy has to rewrite where a request comes
+# from, so it makes that check itself: other websites can't send the router anything through it.
+map "$request_method:$http_sec_fetch_site" $kivulrol {
+    default 0;
+    "~^(POST|PUT|PATCH|DELETE):(cross-site|same-site)$" 1;
+}
+
 server {
     listen 8080;
+    server_tokens off;
+    client_max_body_size 64m;  # firmware upload
+
+    if ($kivulrol) {
+        return 403;
+    }
 
     location / {
         proxy_pass ${ROUTER_SCHEME}://${ROUTER_HOST};
@@ -13,6 +26,8 @@ server {
         proxy_hide_header X-Frame-Options;
         proxy_hide_header Content-Security-Policy;
         proxy_hide_header Strict-Transport-Security;
+        add_header Content-Security-Policy "frame-ancestors 'self'" always;
+        add_header Referrer-Policy "same-origin" always;
         # Keep the router's cookies working on this app's address
         proxy_cookie_domain ${ROUTER_HOST} $host;
         proxy_cookie_flags ~ nosecure;

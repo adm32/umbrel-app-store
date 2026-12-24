@@ -2,7 +2,7 @@ manifestVersion: 1
 id: adam-router
 category: networking
 name: Router
-version: "1.0.2"
+version: "1.0.3"
 tagline: Open your Telekom router's admin page from Umbrel
 icon: https://raw.githubusercontent.com/adm32/umbrel-app-store/main/adam-router/icon.svg
 description: >-
@@ -21,4 +21,7 @@ defaultUsername: ""
 defaultPassword: ""
 submitter: Adam
 submission: https://github.com/adm32/umbrel-app-store
-releaseNotes: Points at the router on 10.0.0.1, fixes cookies and redirects through the proxy, and adds an icon.
+releaseNotes: >-
+  1.0.3 – Security: current nginx, and other websites can no longer send anything to the router through this app.
+
+  1.0.2 – Points at the router on 10.0.0.1, fixes cookies and redirects through the proxy, and adds an icon.

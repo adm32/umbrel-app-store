@@ -157,7 +157,7 @@ func adminAPI(w http.ResponseWriter, r *http.Request, remote bool) {
 
 	case p == "/api/admin/remote" && r.Method == "POST":
 		// the remote password can only be set from the Umbrel-protected address, never through the tunnel
-		if remote {
+		if remote || fromInternet(r) {
 			send(w, 403, obj{"error": "A távoli jelszót csak az Umbrelen keresztül lehet módosítani."})
 			return
 		}
@@ -180,6 +180,10 @@ func adminAPI(w http.ResponseWriter, r *http.Request, remote bool) {
 			}
 			if len([]rune(pw)) > 200 {
 				send(w, 400, obj{"error": "Túl hosszú jelszó."})
+				return
+			}
+			if weakPassword(pw, "csaszko", "barber", "shop", "bence") {
+				send(w, 400, obj{"error": msgWeak})
 				return
 			}
 			setRemotePassword(pw)

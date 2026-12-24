@@ -262,3 +262,20 @@ func TestMachine(t *testing.T) {
 		t.Errorf("%+v", s)
 	}
 }
+
+// A device in the network that keeps connections open can't keep the PC out.
+func TestOneDeviceCantFillThePort(t *testing.T) {
+	var r reports
+	for i := range 20 {
+		if got := r.enter("10.0.0.66"); got != (i < 2) {
+			t.Fatalf("try %d: %v", i, got)
+		}
+	}
+	if !r.enter("10.0.0.10") {
+		t.Fatal("the PC is kept out")
+	}
+	r.leave("10.0.0.66")
+	if !r.enter("10.0.0.66") || len(r.from) != 2 {
+		t.Fatal("places aren't given back")
+	}
+}

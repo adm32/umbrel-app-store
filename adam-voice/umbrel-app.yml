@@ -2,7 +2,7 @@ manifestVersion: 1
 id: adam-voice
 category: automation
 name: Voice
-version: "1.0.0"
+version: "1.0.1"
 tagline: Speech for Home Assistant that stays on your Umbrel
 icon: https://raw.githubusercontent.com/adm32/umbrel-app-store/main/adam-voice/icon.svg
 description: >-
@@ -29,4 +29,5 @@ defaultPassword: ""
 submitter: Adam
 submission: https://github.com/adm32/umbrel-app-store
 releaseNotes: >-
+  1.0.1 – biztonság: friss webszerver.
   1.0.0 – első kiadás: beszédfelismerés és felolvasás a Home Assistanthoz, felhő nélkül.

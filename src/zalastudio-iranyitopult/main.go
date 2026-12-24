@@ -28,7 +28,7 @@ import (
 	"unicode/utf8"
 )
 
-const version = "2.4.1"
+const version = "2.4.2"
 
 //go:embed web
 var webFS embed.FS
@@ -58,6 +58,9 @@ func handler(w http.ResponseWriter, r *http.Request) {
 		}
 	}()
 	secHeaders(w)
+	if secure(r) {
+		w.Header().Set("Strict-Transport-Security", "max-age=15552000") // only https from then on
+	}
 	p := r.URL.Path
 	if p == "/healthz" {
 		io.WriteString(w, "ok")

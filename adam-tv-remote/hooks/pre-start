@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+# Umbrel only copies docker-compose.yml, umbrel-app.yml and hooks/ on update. This copies the
+# program from the app store before every start, so an update really runs the new one.
+src="${SCRIPT_APP_REPO_DIR:-}"
+dst="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+if [[ -f "${src}/server.js" && "${src}" != "${dst}" ]]; then
+  cp -f "${src}/server.js" "${src}/Dockerfile" "${dst}/"
+fi
+exit 0

@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+# Umbrel only copies docker-compose.yml, umbrel-app.yml and hooks/ on update. This copies the
+# proxy's settings from the app store before every start, so a fix in them really arrives.
+src="${SCRIPT_APP_REPO_DIR:-}"
+dst="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+if [[ -f "${src}/data/default.conf.template" && "${src}" != "${dst}" ]]; then
+  mkdir -p "${dst}/data"
+  cp -f "${src}/data/default.conf.template" "${dst}/data/default.conf.template"
+fi
+exit 0

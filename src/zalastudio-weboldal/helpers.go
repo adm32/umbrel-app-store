@@ -68,6 +68,14 @@ func secHeaders(w http.ResponseWriter) {
 	h.Set("X-Frame-Options", "DENY")
 	h.Set("Content-Security-Policy", "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' https://static.cloudflareinsights.com; connect-src 'self' https://cloudflareinsights.com; font-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'")
 }
+
+// onlyHTTPS: a browser that came through Cloudflare opens the site only over https from then on, so nobody
+// on a public Wi-Fi can put a fake one in its place. At home (http) it isn't sent.
+func onlyHTTPS(h http.Header, r *http.Request) {
+	if r.Header.Get("Cf-Connecting-Ip") != "" || r.Header.Get("X-Forwarded-Proto") == "https" {
+		h.Set("Strict-Transport-Security", "max-age=15552000")
+	}
+}
 func sendJSON(w http.ResponseWriter, code int, v any) {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	if w.Header().Get("Cache-Control") == "" {

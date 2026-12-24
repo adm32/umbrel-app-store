@@ -6,6 +6,7 @@ import (
 	"log"
 	"net/http"
 	"net/url"
+	"strconv"
 	"strings"
 	"time"
 )
@@ -122,6 +123,49 @@ func sendCustomer(id, kind, message string) *MailRec {
 	saveDB()
 	mu.Unlock()
 	return rec
+}
+
+/* ---------------------------------------------------------------- floods */
+
+const (
+	openPerGuest = 3  // future web bookings with the same phone number or e-mail address
+	webPerDay    = 60 // web bookings in 24 hours, far above a busy day
+)
+
+func phoneKey(p string) string {
+	d := strings.Map(func(c rune) rune {
+		if c < '0' || c > '9' {
+			return -1
+		}
+		return c
+	}, p)
+	return d[max(0, len(d)-9):]
+}
+
+// floodLocked: would b be one booking too many? Without this somebody could fill the whole calendar,
+// or have confirmations sent to a stranger's address. "guest", "day" or "". Callers hold mu.
+func floodLocked(b *Booking) string {
+	today, dayAgo := now().date, time.Now().Add(-24*time.Hour)
+	open, day := 0, 0
+	for _, x := range db.Bookings {
+		if x.Source != "web" {
+			continue
+		}
+		if t, err := time.Parse(time.RFC3339, x.CreatedAt); err == nil && t.After(dayAgo) {
+			day++
+		}
+		if x.Date >= today && (x.Status == "pending" || x.Status == "confirmed") &&
+			(phoneKey(x.Phone) == phoneKey(b.Phone) || strings.EqualFold(x.Email, b.Email)) {
+			open++
+		}
+	}
+	switch {
+	case open >= openPerGuest:
+		return "guest"
+	case day >= webPerDay:
+		return "day"
+	}
+	return ""
 }
 
 /* ============================================================ PUBLIC API */
@@ -265,6 +309,16 @@ func createWebBooking(w http.ResponseWriter, r *http.Request) {
 	if len(fields) > 0 {
 		mu.Unlock()
 		send(w, 400, obj{"error": "invalid", "fields": fields})
+		return
+	}
+	if why := floodLocked(b); why != "" {
+		tell := settings.NtfyURL != "" && why == "day" && !limited("alert", 1, time.Hour, false)
+		topic, link := settings.NtfyURL, settings.AdminURL
+		mu.Unlock()
+		if tell {
+			go ntfyPrio(topic, "Szokatlanul sok online foglalás", "Egy nap alatt "+strconv.Itoa(webPerDay)+" érkezett, ezért a weboldal most nem fogad többet. Nézd át a Foglalásokat.", link, "high", "warning")
+		}
+		send(w, 429, obj{"error": "rate"})
 		return
 	}
 	// the final check and the save happen under one lock: two people can never get the same time

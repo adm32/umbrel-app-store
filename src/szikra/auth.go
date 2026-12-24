@@ -14,7 +14,6 @@ import (
 	"crypto/subtle"
 	"encoding/hex"
 	"encoding/json"
-	"net"
 	"net/http"
 	"os"
 	"path/filepath"
@@ -28,7 +27,7 @@ import (
 const (
 	cookieName  = "szikra_session"
 	sessionDays = 180
-	minPassword = 6
+	minPassword = 8
 )
 
 type authFile struct {
@@ -40,10 +39,10 @@ type authFile struct {
 }
 
 type Auth struct {
-	mu    sync.Mutex
-	path  string
-	a     authFile
-	fails map[string][]int64
+	mu     sync.Mutex
+	path   string
+	a      authFile
+	logins tryLimit
 }
 
 func randHex(n int) string {
@@ -53,7 +52,7 @@ func randHex(n int) string {
 }
 
 func openAuth(dir string) (*Auth, error) {
-	au := &Auth{path: filepath.Join(dir, "auth.json"), fails: map[string][]int64{}}
+	au := &Auth{path: filepath.Join(dir, "auth.json")}
 	b, err := os.ReadFile(au.path)
 	switch {
 	case err == nil:
@@ -152,29 +151,31 @@ func (au *Auth) valid(r *http.Request) bool {
 	return err1 == nil && err2 == nil && ver == au.a.Ver && exp > time.Now().Unix()
 }
 
-// tooMany reports whether key failed max times within window (and forgets older failures).
-func (au *Auth) tooMany(key string, max int, window time.Duration) bool {
+// deviceCookie marks a browser that knew the password once, so it has its own limit on wrong tries.
+func (au *Auth) deviceCookie(r *http.Request, id string) string {
 	au.mu.Lock()
-	defer au.mu.Unlock()
-	now := time.Now().UnixMilli()
-	keep := au.fails[key][:0:0]
-	for _, t := range au.fails[key] {
-		if now-t < window.Milliseconds() {
-			keep = append(keep, t)
-		}
+	v := "eszkoz." + strconv.Itoa(au.a.Ver) + "." + id
+	v += "." + au.sign(v)
+	au.mu.Unlock()
+	c := cookieName + "_eszkoz=" + v + "; Path=/; HttpOnly; SameSite=Lax; Max-Age=" + strconv.Itoa(365*86400)
+	if isHTTPS(r) {
+		c += "; Secure"
 	}
-	if len(keep) == 0 {
-		delete(au.fails, key)
-	} else {
-		au.fails[key] = keep
-	}
-	return len(keep) >= max
+	return c
 }
 
-func (au *Auth) fail(key string) {
+func (au *Auth) knownDevice(r *http.Request) string {
+	c, err := r.Cookie(cookieName + "_eszkoz")
+	if err != nil {
+		return ""
+	}
+	p := strings.Split(c.Value, ".")
 	au.mu.Lock()
-	au.fails[key] = append(au.fails[key], time.Now().UnixMilli())
-	au.mu.Unlock()
+	defer au.mu.Unlock()
+	if len(p) != 4 || p[1] != strconv.Itoa(au.a.Ver) || !hmac.Equal([]byte(p[3]), []byte(au.sign(strings.Join(p[:3], ".")))) {
+		return ""
+	}
+	return p[2]
 }
 
 func isHTTPS(r *http.Request) bool {
@@ -187,17 +188,6 @@ func sessionCookie(r *http.Request, value string, maxAge int) string {
 		c += "; Secure"
 	}
 	return c
-}
-
-func clientIP(r *http.Request) string {
-	if ip := r.Header.Get("Cf-Connecting-Ip"); ip != "" {
-		return ip
-	}
-	if xf := r.Header.Get("X-Forwarded-For"); xf != "" {
-		return strings.TrimSpace(strings.Split(xf, ",")[0])
-	}
-	host, _, _ := net.SplitHostPort(r.RemoteAddr)
-	return host
 }
 
 func authJSON(w http.ResponseWriter, code int, v any) {
@@ -231,7 +221,7 @@ func (s *server) guard(next http.Handler, remote bool) http.Handler {
 			authJSON(w, 200, map[string]bool{"ok": true})
 			return
 		case p == "/api/password" && r.Method == http.MethodPost:
-			if remote {
+			if remote || fromInternet(r) {
 				authJSON(w, 403, map[string]string{"error": "Jelszót csak az Umbrelen (Tailscale-címen) lehet beállítani."})
 				return
 			}
@@ -251,11 +241,6 @@ func (s *server) login(w http.ResponseWriter, r *http.Request) {
 		authJSON(w, 403, map[string]string{"error": "Még nincs jelszó. Nyisd meg a Szikrát az Umbrelen, és a profiloldalon adj meg egyet."})
 		return
 	}
-	ip := clientIP(r)
-	if s.auth.tooMany("ip:"+ip, 8, 15*time.Minute) || s.auth.tooMany("all", 40, time.Hour) {
-		authJSON(w, 429, map[string]string{"error": "Túl sok rossz próbálkozás. Próbáld újra 15 perc múlva."})
-		return
-	}
 	var req struct {
 		Password string `json:"password"`
 	}
@@ -264,14 +249,23 @@ func (s *server) login(w http.ResponseWriter, r *http.Request) {
 		authJSON(w, 400, map[string]string{"error": "invalid"})
 		return
 	}
+	device := s.auth.knownDevice(r)
+	giveBack, ok := s.auth.logins.attempt(r, device)
+	if !ok {
+		authJSON(w, 429, map[string]string{"error": "Túl sok rossz próbálkozás. Próbáld újra 15 perc múlva."})
+		return
+	}
 	if !s.auth.check(req.Password) {
-		s.auth.fail("ip:" + ip)
-		s.auth.fail("all")
 		time.Sleep(400 * time.Millisecond)
 		authJSON(w, 401, map[string]string{"error": "Nem jó a jelszó."})
 		return
 	}
+	giveBack()
+	if device == "" {
+		device = randHex(9)
+	}
 	w.Header().Add("Set-Cookie", sessionCookie(r, s.auth.newSession(), sessionDays*86400))
+	w.Header().Add("Set-Cookie", s.auth.deviceCookie(r, device))
 	authJSON(w, 200, map[string]bool{"ok": true})
 }
 
@@ -285,7 +279,11 @@ func (s *server) setPassword(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if n := utf8.RuneCountInString(req.Password); n < minPassword || n > 200 {
-		authJSON(w, 400, map[string]string{"error": "A jelszó legyen legalább 6 karakter."})
+		authJSON(w, 400, map[string]string{"error": "A jelszó legyen legalább 8 karakter."})
+		return
+	}
+	if weakPassword(req.Password, "szikra", "adam", "ádám", "hanna") {
+		authJSON(w, 400, map[string]string{"error": "Ezt a jelszót könnyű kitalálni. Válassz mást, például három szót egymás után."})
 		return
 	}
 	if err := s.auth.setPassword(req.Password); err != nil {

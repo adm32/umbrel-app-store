@@ -94,6 +94,7 @@ func public(w http.ResponseWriter, r *http.Request) {
 		}
 	}()
 	secHeaders(w)
+	onlyHTTPS(w.Header(), r)
 	p := r.URL.Path
 	if r.Method == "GET" || r.Method == "HEAD" {
 		host := strings.ToLower(r.Host)

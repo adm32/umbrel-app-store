@@ -6,7 +6,6 @@ import (
 	"encoding/json"
 	"errors"
 	"io"
-	"net"
 	"net/http"
 	"sort"
 	"strings"
@@ -52,22 +51,6 @@ func readBody(w http.ResponseWriter, r *http.Request, limit int64) (obj, int, er
 		return m, 0, nil
 	}
 	return out, 0, nil
-}
-
-func clientIP(r *http.Request) string {
-	if v := strings.TrimSpace(r.Header.Get("Cf-Connecting-Ip")); v != "" {
-		return v
-	}
-	if v := r.Header.Get("X-Forwarded-For"); v != "" {
-		if f := strings.TrimSpace(strings.Split(v, ",")[0]); f != "" {
-			return f
-		}
-	}
-	h, _, err := net.SplitHostPort(r.RemoteAddr)
-	if err != nil {
-		return r.RemoteAddr
-	}
-	return h
 }
 
 func sortedBookings() []*Booking {

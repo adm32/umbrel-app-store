@@ -17,6 +17,7 @@ import (
 	"os/exec"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"sort"
 	"strconv"
 	"strings"
@@ -39,7 +40,8 @@ var (
 	reVersion = regexp.MustCompile(`(?m)^version:\s*"?([^"\n]+?)"?\s*$`)
 	rePort    = regexp.MustCompile(`(?m)^port:\s*(\d+)\s*$`)
 	// "- "4773:8082"" style host port mappings in docker-compose.yml
-	reMapped = regexp.MustCompile(`(?m)^\s*-\s*['"]?(?:[\d.]+:)?(\d{2,5}):\d{2,5}(?:/tcp)?['"]?\s*(?:#.*)?$`)
+	// (not "127.0.0.1:10300:10300": what an app keeps to the machine itself stays there)
+	reMapped = regexp.MustCompile(`(?m)^\s*-\s*['"]?(?:0\.0\.0\.0:)?(\d{2,5}):\d{2,5}(?:/tcp)?['"]?\s*(?:#.*)?$`)
 	// long syntax: "published: 4773"
 	rePublished = regexp.MustCompile(`(?m)^\s*-?\s*published:\s*['"]?(\d{2,5})['"]?\s*$`)
 )
@@ -141,11 +143,30 @@ func scanApps() map[string]LocalApp {
 	return out
 }
 
+// homeOnly: these control the home (lights, the PC, the TV, the router). They hold keys to it, and are
+// of no use on another machine, so they are neither copied to the standby nor opened on +10000.
+var homeOnly = []string{"adam-router", "adam-hub", "adam-voice", "adam-tv-remote"}
+
+// keepHome turns them off once, for a config from before 1.3.0 that has them on.
+func (n *Node) keepHome() bool {
+	if n.cfg.HomeOnly {
+		return false
+	}
+	n.cfg.HomeOnly = true
+	for _, id := range homeOnly {
+		if n.cfg.Apps[id] != "" {
+			n.cfg.Apps[id] = "off"
+		}
+	}
+	return true
+}
+
 // defaultMode decides what a newly seen app does on the main server.
 func defaultMode(id string) string {
-	switch id {
-	case "adam-router":
+	if slices.Contains(homeOnly, id) {
 		return "off"
+	}
+	switch id {
 	case "adam-vitals":
 		return "forward"
 	}
@@ -373,6 +394,7 @@ type controller interface {
 	// Endpoints maps published host ports to "containerIP:port" (nil if unknown), and lists the
 	// published host ports of each app.
 	Endpoints() (map[int]string, map[string][]int)
+	Networks() []*net.IPNet
 }
 
 func newController() controller {
@@ -498,6 +520,7 @@ func (d *dockerCtl) Endpoints() (map[int]string, map[string][]int) {
 			PrivatePort int    `json:"PrivatePort"`
 			PublicPort  int    `json:"PublicPort"`
 			Type        string `json:"Type"`
+			IP          string `json:"IP"`
 		} `json:"Ports"`
 		NetworkSettings struct {
 			Networks map[string]struct {
@@ -511,6 +534,14 @@ func (d *dockerCtl) Endpoints() (map[int]string, map[string][]int) {
 	out := map[int]string{}
 	byApp := map[string][]int{}
 	for _, c := range cs {
+		c.Ports = slices.DeleteFunc(c.Ports, func(p struct {
+			PrivatePort int    `json:"PrivatePort"`
+			PublicPort  int    `json:"PublicPort"`
+			Type        string `json:"Type"`
+			IP          string `json:"IP"`
+		}) bool {
+			return strings.HasPrefix(p.IP, "127.") || p.IP == "::1"
+		})
 		if app := c.Labels["com.docker.compose.project"]; app != "" {
 			for _, p := range c.Ports {
 				if p.Type == "tcp" && p.PublicPort > 0 {

@@ -2,7 +2,7 @@ manifestVersion: 1
 id: adam-hub
 category: automation
 name: Hub
-version: "1.2.0"
+version: "1.2.1"
 tagline: Everything you own on one home screen
 icon: https://raw.githubusercontent.com/adm32/umbrel-app-store/main/adam-hub/icon.svg
 description: >-
@@ -34,5 +34,6 @@ defaultPassword: ""
 submitter: Adam
 submission: https://github.com/adm32/umbrel-app-store
 releaseNotes: >-
+  1.2.1 – biztonság: egy eszköz a hálózaton nem tudja lefoglalni a PC kapcsolatát.
   1.2.0 – a LED-ek színe és fényereje a PC asztaláról is állítható, és a lámpacsoport tagjai nem jelennek
   meg külön (ehhez a PC-re is az új Hub program kell).

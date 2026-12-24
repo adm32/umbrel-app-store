@@ -11,6 +11,7 @@ import (
 	"errors"
 	"io"
 	"log"
+	"net"
 	"net/http"
 	"os"
 	"path/filepath"
@@ -187,18 +188,49 @@ func (p *PC) Send(name string) error {
 	return nil
 }
 
+// reports counts the reports being read. They can be big, and are only known to be from the PC at the
+// end, so one device in the network can't take all the places.
+type reports struct {
+	mutex sync.Mutex
+	from  map[string]int
+	all   int
+}
+
+func (r *reports) enter(address string) bool {
+	r.mutex.Lock()
+	defer r.mutex.Unlock()
+	if r.all >= 6 || r.from[address] >= 2 {
+		return false
+	}
+	if r.from == nil {
+		r.from = map[string]int{}
+	}
+	r.from[address]++
+	r.all++
+	return true
+}
+
+func (r *reports) leave(address string) {
+	r.mutex.Lock()
+	defer r.mutex.Unlock()
+	r.all--
+	if r.from[address]--; r.from[address] == 0 {
+		delete(r.from, address)
+	}
+}
+
 // Handler is what the PC talks to. It is open to the network, so everything needs the key.
 func (p *PC) Handler(watching func() bool) http.Handler {
 	mux := http.NewServeMux()
-	busy := make(chan struct{}, 4) // Reports can be big
+	var busy reports
 	mux.HandleFunc("POST /agent", func(w http.ResponseWriter, r *http.Request) {
-		select {
-		case busy <- struct{}{}:
-			defer func() { <-busy }()
-		default:
+		address, _, _ := net.SplitHostPort(r.RemoteAddr)
+		if !busy.enter(address) {
 			http.Error(w, "busy", http.StatusServiceUnavailable)
 			return
 		}
+		defer busy.leave(address)
+		http.NewResponseController(w).SetReadDeadline(time.Now().Add(20 * time.Second))
 		body, err := io.ReadAll(http.MaxBytesReader(w, r.Body, largestBody))
 		key := p.store.Settings().AgentKey
 		if err != nil || len(key) == 0 {

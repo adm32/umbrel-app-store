@@ -106,8 +106,12 @@ func (n *Node) endpointLoop() {
 
 func (n *Node) refreshEndpoints() {
 	eps, byApp := n.ctl.Endpoints()
+	nets := n.ctl.Networks()
 	n.mu.Lock()
 	n.endpoints = eps
+	if nets != nil {
+		n.dockerNets = nets
+	}
 	n.mu.Unlock()
 	if rememberPorts(byApp) {
 		n.mu.Lock()
@@ -231,7 +235,12 @@ func (n *Node) proxyHandler(port int) http.Handler {
 		if n.serveWho(w, r) {
 			return
 		}
-		hop := r.Header.Get("X-Tukor-Hop") != ""
+		peer := remoteIP(r)
+		if !n.believed(peer) {
+			stripOrigin(r.Header)
+		}
+		// only the other Umbrel passes requests on (over Tailscale); from anybody else the mark means nothing
+		hop := r.Header.Get("X-Tukor-Hop") != "" && peer != nil && (cgnat.Contains(peer) || peer.IsLoopback())
 		target, why, isLocal := n.targetEx(port, hop)
 		n.mu.Lock()
 		n.hits[port]++

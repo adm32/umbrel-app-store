@@ -45,6 +45,19 @@ type Thing struct {
 	Kind string `json:"kind"`
 	On   bool   `json:"on"`
 	Gone bool   `json:"gone"`
+
+	Color      bool  `json:"color,omitempty"`      // Can have any colour
+	Dim        bool  `json:"dim,omitempty"`        // Can be dimmed
+	RGB        []int `json:"rgb,omitempty"`        // Its colour while it is on
+	Brightness int   `json:"brightness,omitempty"` // 1 to 100 while it is on
+}
+
+// Switch turns a light or plug on or off. Turning on can come with a colour and brightness.
+type Switch struct {
+	ID         string `json:"id"`
+	Action     string `json:"action"`
+	RGB        []int  `json:"rgb,omitempty"`
+	Brightness int    `json:"brightness,omitempty"` // 1 to 100
 }
 
 type entity struct {
@@ -147,9 +160,14 @@ func (e entity) name() string {
 
 func sortHome(entities []entity) HomeState {
 	state := HomeState{Batteries: []Battery{}, Things: []Thing{}, Wakers: []Thing{}}
-	byID := map[string]entity{}
+	byID, inGroup := map[string]entity{}, map[any]bool{}
 	for _, e := range entities {
 		byID[e.ID] = e
+		if members, ok := e.Attributes["entity_id"].([]any); ok && strings.HasPrefix(e.ID, "light.") {
+			for _, id := range members {
+				inGroup[id] = true
+			}
+		}
 	}
 	for _, e := range entities {
 		domain, id, _ := strings.Cut(e.ID, ".")
@@ -172,8 +190,11 @@ func sortHome(entities []entity) HomeState {
 			}
 			state.Batteries = append(state.Batteries, b)
 		}
-		thing := Thing{e.ID, e.name(), domain, e.State == "on", gone}
-		if domain == "light" || domain == "switch" && !strings.Contains(id, "child_lock") {
+		thing := Thing{ID: e.ID, Name: e.name(), Kind: domain, On: e.State == "on", Gone: gone}
+		if domain == "light" {
+			thing.look(e.Attributes)
+		}
+		if domain == "light" && !inGroup[e.ID] || domain == "switch" && !strings.Contains(id, "child_lock") {
 			state.Things = append(state.Things, thing)
 		}
 		if domain == "button" || domain == "input_button" || domain == "script" || domain == "switch" {
@@ -186,14 +207,48 @@ func sortHome(entities []entity) HomeState {
 	return state
 }
 
+// look reads what a light can do and how it shines.
+func (t *Thing) look(attributes map[string]any) {
+	modes, _ := attributes["supported_color_modes"].([]any)
+	for _, mode := range modes {
+		t.Dim = t.Dim || mode != "onoff"
+		t.Color = t.Color || mode == "rgb" || mode == "rgbw" || mode == "rgbww" || mode == "hs" || mode == "xy"
+	}
+	if level, ok := attributes["brightness"].(float64); ok && t.Dim {
+		t.Brightness = min(100, max(1, int(level*100/255+0.5)))
+	}
+	if rgb, _ := attributes["rgb_color"].([]any); len(rgb) == 3 && t.Color {
+		for _, part := range rgb {
+			value, _ := part.(float64)
+			t.RGB = append(t.RGB, int(value))
+		}
+	}
+}
+
 // Do only switches lights and plugs that Home Assistant listed.
-func (h *Home) Do(id, what string) error {
-	if what != "turn_on" && what != "turn_off" {
+func (h *Home) Do(s Switch) error {
+	if s.Action != "turn_on" && s.Action != "turn_off" {
 		return errors.New("Unknown action")
 	}
 	for _, thing := range h.State().Things {
-		if thing.ID == id {
-			_, err := call(h.store.Settings(), "POST", "/api/services/"+thing.Kind+"/"+what, map[string]string{"entity_id": id})
+		if thing.ID == s.ID {
+			body := map[string]any{"entity_id": s.ID}
+			if s.RGB != nil || s.Brightness != 0 {
+				wrong := s.Action != "turn_on" || s.Brightness < 0 || s.Brightness > 100 || s.RGB != nil && (!thing.Color || len(s.RGB) != 3) || s.Brightness != 0 && !thing.Dim
+				for _, part := range s.RGB {
+					wrong = wrong || part < 0 || part > 255
+				}
+				if wrong {
+					return errors.New("That light can't do this")
+				}
+				if s.RGB != nil {
+					body["rgb_color"] = s.RGB
+				}
+				if s.Brightness != 0 {
+					body["brightness_pct"] = s.Brightness
+				}
+			}
+			_, err := call(h.store.Settings(), "POST", "/api/services/"+thing.Kind+"/"+s.Action, body)
 			h.now()
 			return err
 		}

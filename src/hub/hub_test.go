@@ -104,7 +104,8 @@ const states = `[
 {"entity_id":"sensor.iphone_battery_state","state":"Charging","attributes":{"friendly_name":"iPhone Battery State"}},
 {"entity_id":"sensor.macbook_primary_battery_level","state":"unavailable","attributes":{"device_class":"battery","unit_of_measurement":"%"}},
 {"entity_id":"sensor.ipad_battery","state":"40.0","attributes":{"device_class":"battery","unit_of_measurement":"%","friendly_name":"iPad Battery"}},
-{"entity_id":"light.leds","state":"on","attributes":{"friendly_name":"LEDs"}},
+{"entity_id":"light.leds","state":"on","attributes":{"friendly_name":"LEDs","entity_id":["light.strip"],"supported_color_modes":["rgb"],"brightness":128,"rgb_color":[255,0,10]}},
+{"entity_id":"light.strip","state":"on","attributes":{"friendly_name":"Strip","supported_color_modes":["rgb"]}},
 {"entity_id":"switch.tv","state":"off","attributes":{"friendly_name":"TV"}},
 {"entity_id":"switch.tv_child_lock","state":"off","attributes":{}},
 {"entity_id":"button.wake_pc","state":"unknown","attributes":{"friendly_name":"Wake PC"}}]`
@@ -140,9 +141,9 @@ func TestHome(t *testing.T) {
 	if len(s.Things) != 2 || !s.Things[0].On {
 		t.Errorf("%+v", s.Things)
 	}
-	hub.home.Do("light.leds", "turn_off")
+	hub.home.Do(Switch{ID: "light.leds", Action: "turn_off"})
 	hub.home.Wake("")
-	if hub.home.Do("lock.door", "turn_off") == nil {
+	if hub.home.Do(Switch{ID: "lock.door", Action: "turn_off"}) == nil {
 		t.Error("switched something that isn't listed")
 	}
 	if len(calls) != 2 || calls[0] != `/api/services/light/turn_off{"entity_id":"light.leds"}` || calls[1] != `/api/services/button/press{"entity_id":"button.wake_pc"}` {
@@ -194,9 +195,25 @@ func TestDesktop(t *testing.T) {
 	if !hub.pc.Desktop() {
 		t.Error("doesn't know that the desktop is showing")
 	}
-	ask(Report{Switch: []Switch{{"light.leds", "turn_off"}, {"lock.door", "turn_off"}, {"light.leds", "toggle"}}})
+	ask(Report{Switch: []Switch{{ID: "light.leds", Action: "turn_off"}, {ID: "lock.door", Action: "turn_off"}, {ID: "light.leds", Action: "toggle"}}})
 	if len(calls) != 1 || <-calls != `/api/services/light/turn_off{"entity_id":"light.leds"}` {
 		t.Error("switched wrong")
+	}
+	if light := answer.Readings.Home.Things[0]; !light.Color || !light.Dim || light.Brightness != 50 || len(light.RGB) != 3 || light.RGB[2] != 10 {
+		t.Error("light", light)
+	}
+	ask(Report{Switch: []Switch{{ID: "light.leds", Action: "turn_on", RGB: []int{0, 120, 255}, Brightness: 40}}})
+	if len(calls) != 1 || <-calls != `/api/services/light/turn_on{"brightness_pct":40,"entity_id":"light.leds","rgb_color":[0,120,255]}` {
+		t.Error("coloured wrong")
+	}
+	for _, s := range []Switch{{ID: "light.leds", Action: "turn_on", RGB: []int{0, 300, 0}}, {ID: "light.leds", Action: "turn_on", RGB: []int{1}}, {ID: "light.leds", Action: "turn_off", Brightness: 5},
+		{ID: "light.leds", Action: "turn_on", Brightness: 101}, {ID: "switch.tv", Action: "turn_on", Brightness: 50}} {
+		if hub.home.Do(s) == nil {
+			t.Error("accepted", s)
+		}
+	}
+	if len(calls) != 0 {
+		t.Error("sent something wrong to Home Assistant")
 	}
 	if hub.store.data.PC.Switch != nil || hub.store.data.PC.Desktop {
 		t.Error("kept what was only for once")

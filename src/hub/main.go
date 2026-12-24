@@ -16,7 +16,7 @@ import (
 	"time"
 )
 
-const version = "1.1.0"
+const version = "1.2.0"
 
 //go:embed web
 var webFiles embed.FS
@@ -86,7 +86,7 @@ func (h *Hub) page() http.Handler {
 	})
 	mux.HandleFunc("GET /api/paper", func(w http.ResponseWriter, r *http.Request) { serveBlob(w, r, h.store.Paper()) })
 
-	action(mux, "home", func(in struct{ ID, Action string }) error { return h.home.Do(in.ID, in.Action) })
+	action(mux, "home", h.home.Do)
 	action(mux, "pc", func(in struct{ Command string }) error { return h.pc.Send(in.Command) })
 	action(mux, "wake", func(struct{}) error { return h.home.Wake(h.pc.MAC()) })
 	action(mux, "order", func(in struct{ Order []string }) error {

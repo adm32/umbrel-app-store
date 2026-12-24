@@ -38,11 +38,6 @@ type Report struct {
 	Switch    []Switch `json:"switch,omitempty"`  // Lights and plugs that were pressed on it
 }
 
-type Switch struct {
-	ID     string `json:"id"`
-	Action string `json:"action"`
-}
-
 type Stats struct {
 	CPU         float64         `json:"cpu"`
 	MemoryUsed  uint64          `json:"memoryUsed"`
@@ -123,10 +118,10 @@ type PC struct {
 
 	desktopAt time.Time
 	readings  func() Readings
-	turn      func(id, action string) error
+	turn      func(Switch) error
 }
 
-func newPC(store *Store, readings func() Readings, turn func(id, action string) error) *PC {
+func newPC(store *Store, readings func() Readings, turn func(Switch) error) *PC {
 	return &PC{store: store, nonces: map[string]time.Time{}, now: time.Now, readings: readings, turn: turn}
 }
 
@@ -223,7 +218,7 @@ func (p *PC) Handler(watching func() bool) http.Handler {
 		}
 		answer.Watching = watching()
 		for _, s := range report.Switch[:min(len(report.Switch), mostSwitches)] {
-			if err := p.turn(s.ID, s.Action); err != nil {
+			if err := p.turn(s); err != nil {
 				log.Print(err)
 			}
 		}

@@ -30,7 +30,9 @@ nav button { height: 58px; display: grid; justify-items: center; align-content: 
 .panel { display: grid; gap: 8px; } .panel button { min-height: 46px; display: grid; place-items: center; }
 #media { grid-template-columns: repeat(3, 1fr); } #media button { height: 56px; } .big { font-size: 28px; font-weight: 500; }
 #keys { grid-template-columns: repeat(6, 1fr); font-size: 14px; }
-#text { grid-column: span 5; height: 46px; resize: none; padding: 12px 14px; border: 0; border-radius: 14px; background: rgb(255 255 255 / .94); color: #111; font: 500 16px/22px inherit; font-family: inherit; overflow: hidden; -webkit-user-select: text; user-select: text; }
+#field { grid-column: span 5; position: relative; } #field span { position: absolute; left: 14px; top: 12px; font: 500 16px/22px Inter, "Segoe UI", sans-serif; color: rgb(0 0 0 / .42); pointer-events: none; } .apple #field span { font-family: -apple-system, system-ui, sans-serif; } #field:focus-within span { display: none; }
+#text:focus { outline: 2px solid var(--blue); outline-offset: 0; }
+#text { display: block; width: 100%; height: 46px; resize: none; padding: 12px 14px; border: 0; border-radius: 14px; background: rgb(255 255 255 / .94); color: #111; font: 500 16px/22px inherit; font-family: inherit; overflow: hidden; -webkit-user-select: text; user-select: text; }
 #shortcuts { grid-column: 1 / -1; display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; margin: 0 -12px; padding: 0 12px; } #shortcuts::-webkit-scrollbar { display: none; }
 #shortcuts button { flex: none; min-height: 40px; padding: 0 14px; border-radius: 20px; font-size: 13px; }
 .typing #keys { gap: 6px; } .typing nav { display: none; } .typing #keys button { min-height: 40px; }
@@ -47,7 +49,7 @@ input[type=range] { flex: 1; max-width: 200px; accent-color: var(--blue); } inpu
 #toast { position: absolute; left: 50%; top: calc(env(safe-area-inset-top) + 58px); transform: translateX(-50%); width: max-content; max-width: 88%; padding: 10px 18px; border-radius: 20px; background: #2a3444; text-align: center; font-size: 14px; pointer-events: none; }
 
 /* A phone on its side: the trackpad left, everything else right */
-@media (orientation: landscape) and (max-height: 520px) {
+@media (orientation: landscape) and (max-height: 520px) and (min-width: 560px) {
   #app { display: grid; grid-template-columns: 1fr minmax(290px, 42%); grid-template-rows: auto 1fr auto auto; gap: 8px 12px; }
   header { grid-area: 1 / 2; } #pad { grid-area: 1 / 1 / 4 / 2; } #buttons { grid-area: 4 / 1; } #buttons button { height: 48px; } nav { grid-area: 4 / 2; } nav button { height: 48px; font-size: 0; }
   .panel { grid-area: 2 / 2 / 4 / 3; align-content: end; overflow: hidden auto; scrollbar-width: none; } .panel button { min-height: 40px; }

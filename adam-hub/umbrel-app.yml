@@ -2,7 +2,7 @@ manifestVersion: 1
 id: adam-hub
 category: automation
 name: Hub
-version: "1.3.0"
+version: "1.3.1"
 tagline: Everything you own on one home screen
 icon: https://raw.githubusercontent.com/adm32/umbrel-app-store/main/adam-hub/icon.svg
 description: >-
@@ -35,6 +35,7 @@ defaultPassword: ""
 submitter: Adam
 submission: https://github.com/adm32/umbrel-app-store
 releaseNotes: >-
+  1.3.1 – a távirányítóban a szövegmezőre koppintva iPhone-on is megjelenik a billentyűzet.
   1.3.0 – távirányító: telefonról vagy tabletről egérpad, billentyűzet, Windows gomb, hangerő és kilépés a
   játékból. A PC-n az új Hub program kell hozzá, és ott be kell kapcsolni (Remote).
   1.2.1 – biztonság: egy eszköz a hálózaton nem tudja lefoglalni a PC kapcsolatát.

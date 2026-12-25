@@ -138,7 +138,7 @@ pad.addEventListener('pointerdown', event => {
   event.preventDefault()
   try { pad.setPointerCapture(event.pointerId) } catch {}
   cancelAnimationFrame(glide)
-  if (document.activeElement === $('text') && innerHeight < 420) $('text').blur()
+  if (keyboard && visualViewport.height < 420) field.blur() // Else there is hardly any trackpad left
   root.classList.add('used')
   if (!fingers.size) {
     most = far = 0
@@ -241,7 +241,7 @@ document.addEventListener('click', event => {
       document.querySelector(`[data-panel=${other}]`).setAttribute('aria-pressed', open)
     }
     clearHolding()
-    if (!$('keys').hidden) $('text').focus(); else $('text').blur()
+    if ($('keys').hidden) field.blur(); else openKeyboard()
   }
 })
 // With the arrow keys and Enter of a real keyboard
@@ -255,12 +255,29 @@ document.addEventListener('keydown', event => {
 
 const MARK = '\u200b', field = $('text')
 let typed = MARK, composing = false
-function restart() { field.value = typed = MARK; field.setSelectionRange(1, 1) }
+function restart() { field.value = typed = MARK; if (document.activeElement === field) field.setSelectionRange(1, 1) }
 restart()
+
+// An iPhone only shows its keyboard when a tap selects the field. If it is selected already, for
+// example because a script did that, a tap does nothing. So it is never left selected without a keyboard.
+let keyboard = false
+const tallest = {}
+field.addEventListener('pointerdown', () => { if (!keyboard && document.activeElement === field) field.blur() })
+function openKeyboard() {
+  field.focus({ preventScroll: true })
+  setTimeout(() => { if (!keyboard && !field.dataset.tapped) field.blur() }, 900)
+}
+field.addEventListener('click', () => { field.dataset.tapped = 1; if (document.activeElement !== field) field.focus({ preventScroll: true }) })
 field.addEventListener('input', () => {
   const now = field.value
-  if (!now.startsWith(MARK)) { // Backspace took the mark, or everything was replaced
+  if (!now.startsWith(MARK)) {
     const rest = now.replaceAll(MARK, '')
+    if (now.includes(MARK)) { // Typed in front of the mark
+      field.value = MARK + rest
+      field.setSelectionRange(field.value.length, field.value.length)
+      return change(field.value)
+    }
+    // Backspace took the mark, or everything was replaced
     send({ x: Math.max(1, [...typed].length - 1), t: rest })
     field.value = typed = MARK + rest
     field.setSelectionRange(field.value.length, field.value.length)
@@ -291,10 +308,16 @@ function change(now) {
   if (erase || text) send({ ...(erase ? { x: erase } : {}), ...(text ? { t: text } : {}) })
   typed = now
 }
-field.addEventListener('focus', () => { root.classList.add('typing'); restart(); fit() })
-field.addEventListener('blur', () => { root.classList.remove('typing'); restart(); fit() })
+// Nothing moves while the finger is still on the field, so this only follows the keyboard itself
+field.addEventListener('focus', () => setTimeout(() => { if (document.activeElement === field && field.selectionStart < 1) field.setSelectionRange(field.value.length, field.value.length) }, 60))
+field.addEventListener('blur', () => { delete field.dataset.tapped; restart(); setTimeout(fit, 60) })
 function fit() {
   const v = visualViewport
+  if (v) {
+    tallest[innerWidth] = Math.max(tallest[innerWidth] || 0, v.height)
+    keyboard = document.activeElement === field && tallest[innerWidth] - v.height > 120
+    root.classList.toggle('typing', keyboard)
+  }
   root.style.setProperty('--height', (v ? v.height : innerHeight) + 'px')
   $('app').style.transform = v?.offsetTop ? `translateY(${v.offsetTop}px)` : ''
   scrollTo(0, 0)

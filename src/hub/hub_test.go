@@ -106,18 +106,24 @@ const states = `[
 {"entity_id":"sensor.ipad_battery","state":"40.0","attributes":{"device_class":"battery","unit_of_measurement":"%","friendly_name":"iPad Battery"}},
 {"entity_id":"light.leds","state":"on","attributes":{"friendly_name":"LEDs","entity_id":["light.strip"],"supported_color_modes":["rgb"],"brightness":128,"rgb_color":[255,0,10]}},
 {"entity_id":"light.strip","state":"on","attributes":{"friendly_name":"Strip","supported_color_modes":["rgb"]}},
+{"entity_id":"light.raw","state":"on","attributes":{"friendly_name":"Raw strip","supported_color_modes":["rgb"]}},
 {"entity_id":"switch.tv","state":"off","attributes":{"friendly_name":"TV"}},
 {"entity_id":"switch.tv_child_lock","state":"off","attributes":{}},
 {"entity_id":"button.wake_pc","state":"unknown","attributes":{"friendly_name":"Wake PC"}}]`
 
 func TestHome(t *testing.T) {
 	var calls []string
+	hidden := `["light.raw"]`
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.Header.Get("Authorization") != "Bearer good" {
 			w.WriteHeader(401)
 			return
 		}
 		body, _ := io.ReadAll(r.Body)
+		if r.URL.Path == "/api/template" {
+			io.WriteString(w, hidden)
+			return
+		}
 		if r.Method == "POST" {
 			calls = append(calls, r.URL.Path+string(body))
 		}
@@ -143,8 +149,14 @@ func TestHome(t *testing.T) {
 	}
 	hub.home.Do(Switch{ID: "light.leds", Action: "turn_off"})
 	hub.home.Wake("")
-	if hub.home.Do(Switch{ID: "lock.door", Action: "turn_off"}) == nil {
-		t.Error("switched something that isn't listed")
+	for _, id := range []string{"lock.door", "light.raw"} {
+		if hub.home.Do(Switch{ID: id, Action: "turn_off"}) == nil {
+			t.Error("switched something that isn't listed", id)
+		}
+	}
+	hidden = "403: Forbidden" // Without an answer every light is shown
+	if hub.home.refresh(); len(hub.home.State().Things) != 3 {
+		t.Errorf("%+v", hub.home.State().Things)
 	}
 	if len(calls) != 2 || calls[0] != `/api/services/light/turn_off{"entity_id":"light.leds"}` || calls[1] != `/api/services/button/press{"entity_id":"button.wake_pc"}` {
 		t.Error(calls)
@@ -155,6 +167,10 @@ func TestHome(t *testing.T) {
 func TestDesktop(t *testing.T) {
 	calls := make(chan string, 5)
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path == "/api/template" {
+			io.WriteString(w, `["light.raw"]`)
+			return
+		}
 		if body, _ := io.ReadAll(r.Body); r.Method == "POST" {
 			calls <- r.URL.Path + string(body)
 		}

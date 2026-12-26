@@ -146,7 +146,22 @@ func readHome(settings Settings) (HomeState, error) {
 	if err = json.Unmarshal(content, &entities); err != nil {
 		return HomeState{}, errors.New("that isn't Home Assistant")
 	}
-	return sortHome(entities), nil
+	return sortHome(entities, hiddenLights(settings)), nil
+}
+
+// hiddenLights lists the lights that are marked as hidden in Home Assistant, such as an LED strip that another
+// light controls with corrected colours. Hub shows every light if Home Assistant doesn't say.
+func hiddenLights(settings Settings) map[string]bool {
+	content, err := call(settings, "POST", "/api/template", map[string]string{"template": "{{ states.light | map(attribute='entity_id') | select('is_hidden_entity') | list | tojson }}"})
+	var ids []string
+	if err != nil || json.Unmarshal(content, &ids) != nil {
+		return nil
+	}
+	hidden := map[string]bool{}
+	for _, id := range ids {
+		hidden[id] = true
+	}
+	return hidden
 }
 
 var batteryWords = regexp.MustCompile(`(?i)\s*(primary |internal |internalbattery-\d+ )?battery( level)?$`)
@@ -158,7 +173,7 @@ func (e entity) name() string {
 	return e.ID
 }
 
-func sortHome(entities []entity) HomeState {
+func sortHome(entities []entity, hidden map[string]bool) HomeState {
 	state := HomeState{Batteries: []Battery{}, Things: []Thing{}, Wakers: []Thing{}}
 	byID, inGroup := map[string]entity{}, map[any]bool{}
 	for _, e := range entities {
@@ -194,7 +209,7 @@ func sortHome(entities []entity) HomeState {
 		if domain == "light" {
 			thing.look(e.Attributes)
 		}
-		if domain == "light" && !inGroup[e.ID] || domain == "switch" && !strings.Contains(id, "child_lock") {
+		if domain == "light" && !inGroup[e.ID] && !hidden[e.ID] || domain == "switch" && !strings.Contains(id, "child_lock") {
 			state.Things = append(state.Things, thing)
 		}
 		if domain == "button" || domain == "input_button" || domain == "script" || domain == "switch" {
